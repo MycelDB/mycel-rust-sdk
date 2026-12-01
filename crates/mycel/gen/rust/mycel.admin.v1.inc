@@ -5126,6 +5126,44 @@ pub struct GetClusterHealthResponse {
     pub unreachable_peers: i32,
     #[prost(message, optional, tag = "6")]
     pub readiness: ::core::option::Option<ClusterReadiness>,
+    /// Stronger, local workload-readiness signal. The legacy fields above are
+    /// unchanged. Absent when unsupported or the caller lacks cluster.read.
+    #[prost(message, optional, tag = "7")]
+    pub application_readiness: ::core::option::Option<ApplicationReadiness>,
+}
+/// ApplicationReadiness is the responding daemon's view, not a cluster-wide
+/// guarantee or permission to restart a voter.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplicationReadiness {
+    /// ready, degraded (a known blocker), or unknown (incomplete evidence).
+    #[prost(string, tag = "1")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(bool, tag = "2")]
+    pub ready: bool,
+    /// Machine-readable primary reason; empty when ready.
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "4")]
+    pub blocking_groups: ::prost::alloc::vec::Vec<ApplicationReadinessBlocker>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplicationReadinessBlocker {
+    #[prost(string, tag = "1")]
+    pub group_id: ::prost::alloc::string::String,
+    /// Absent for the system group. Graph partition IDs are zero-based.
+    #[prost(uint32, optional, tag = "2")]
+    pub partition_id: ::core::option::Option<u32>,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    /// This daemon's known Raft leader, or zero when unknown.
+    #[prost(uint64, tag = "4")]
+    pub known_leader_node_id: u64,
+    /// Intended placement (Raft node IDs), not voter reachability or proof of quorum.
+    #[prost(uint64, repeated, tag = "5")]
+    pub placed_replica_node_ids: ::prost::alloc::vec::Vec<u64>,
+    /// Age of the last probe associated with this route; absent if never sampled.
+    #[prost(uint64, optional, tag = "6")]
+    pub observation_age_ms: ::core::option::Option<u64>,
 }
 /// ClusterEngine describes the clustering engine implementation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -5684,7 +5722,8 @@ pub mod admin_cluster_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// GetClusterHealth returns an operator-oriented aggregate cluster health summary.
+        /// GetClusterHealth returns an operator-oriented health summary. The optional
+        /// application-readiness details require the cluster.read capability.
         pub async fn get_cluster_health(
             &mut self,
             request: impl tonic::IntoRequest<super::GetClusterHealthRequest>,
