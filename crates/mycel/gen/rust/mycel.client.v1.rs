@@ -3894,10 +3894,15 @@ pub struct ApplyGraphOperationsResponse {
 }
 /// ReadOptions carries explicit read-consistency options. Stale reads require
 /// daemon support and are rejected unless both request and daemon config opt in.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReadOptions {
     #[prost(bool, tag = "1")]
     pub allow_stale: bool,
+    /// read_context selects latest, exact, minimum or read-only-transaction data.
+    /// When omitted on an existing transaction-scoped RPC, the transaction's
+    /// pinned graph snapshot remains authoritative.
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
 }
 /// ReadMetadata describes the consistency proof/context for graph-derived reads.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3924,6 +3929,25 @@ pub struct ReadMetadata {
     pub revision_witness: ::prost::alloc::vec::Vec<u8>,
     #[prost(string, tag = "8")]
     pub stale_reason: ::prost::alloc::string::String,
+    /// Public data revisions are committed consistency-domain transaction
+    /// revisions. Raft read/applied indexes above are transitional diagnostics and
+    /// must not be used as data revisions.
+    #[prost(message, optional, tag = "10")]
+    pub requested_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub served_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "12")]
+    pub visible_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "13")]
+    pub security_evidence: ::core::option::Option<
+        super::super::common::v1::ReadSecurityEvidence,
+    >,
 }
 /// Node is the client-visible graph node representation.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3944,6 +3968,14 @@ pub struct Node {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "9")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub entity_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, repeated, tag = "11")]
+    pub data_revisions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DataRevisionEvidence,
+    >,
 }
 /// NodeCreate is the payload used to create or upsert a node.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3983,6 +4015,14 @@ pub struct Edge {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "10")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub entity_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, repeated, tag = "12")]
+    pub data_revisions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DataRevisionEvidence,
+    >,
 }
 /// EdgeCreate is the payload used to create an edge.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -7805,6 +7845,13 @@ pub struct BeginTransactionRequest {
     /// TransactionCommit.
     #[prost(string, tag = "3")]
     pub operation_id: ::prost::alloc::string::String,
+    /// Optional read selector for a read-only transaction. latest pins the current
+    /// committed revision, exact_revision pins an available historical revision,
+    /// minimum_revision waits boundedly for at least that revision, and
+    /// read_only_transaction_id returns the matching active transaction without
+    /// creating a new snapshot identity.
+    #[prost(message, optional, tag = "4")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BeginTransactionResponse {

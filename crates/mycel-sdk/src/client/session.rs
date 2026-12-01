@@ -5,6 +5,7 @@ use mycel::client::v1::{
     CommitTransactionRequest, CommitTransactionResponse, GetDomainRequest, GraphTransaction,
     OpenSessionRequest, TransactionCommit, TransactionMode,
 };
+use mycel::common::v1::ReadContext;
 
 use crate::{
     auth::is_expired_unauthenticated,
@@ -187,12 +188,45 @@ impl Client {
                     session_id: session_id.clone(),
                     mode: mode as i32,
                     operation_id: operation_id.clone(),
+                    read_context: None,
                 })),
             self.transaction
                 .begin_transaction(self.auth_request(BeginTransactionRequest {
                     session_id,
                     mode: mode as i32,
                     operation_id,
+                    read_context: None,
+                }))
+        )?
+        .into_inner();
+        res.transaction.ok_or_else(|| {
+            Error::Message("begin transaction response did not include a transaction".into())
+        })
+    }
+
+    /// Creates or selects a bounded read-only snapshot using a latest, exact,
+    /// minimum, or read-only-transaction selector.
+    pub async fn begin_read_only_transaction_with_context(
+        &mut self,
+        session_id: impl Into<String>,
+        read_context: ReadContext,
+    ) -> Result<GraphTransaction> {
+        let session_id = session_id.into();
+        let res = client_call_with_refresh!(
+            self,
+            self.transaction
+                .begin_transaction(self.auth_request(BeginTransactionRequest {
+                    session_id: session_id.clone(),
+                    mode: TransactionMode::ReadOnly as i32,
+                    operation_id: String::new(),
+                    read_context: Some(read_context.clone()),
+                })),
+            self.transaction
+                .begin_transaction(self.auth_request(BeginTransactionRequest {
+                    session_id,
+                    mode: TransactionMode::ReadOnly as i32,
+                    operation_id: String::new(),
+                    read_context: Some(read_context),
                 }))
         )?
         .into_inner();

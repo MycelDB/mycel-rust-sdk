@@ -5,6 +5,8 @@ use std::io;
 use prost::Message;
 use prost_types::Any;
 
+use mycel::common::v1::{MycelErrorDetail, RetryDisposition};
+
 #[derive(Clone, PartialEq, Message)]
 struct RpcStatus {
     #[prost(int32, tag = "1")]
@@ -169,6 +171,56 @@ impl std::fmt::Display for ErrorSeverity {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.as_str())
     }
+}
+
+/// SDK error classification with stable kind, severity, and preserved detail.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredError {
+    pub code: tonic::Code,
+    pub reason: String,
+    pub domain: String,
+    pub retry_disposition: RetryDisposition,
+    pub metadata: HashMap<String, String>,
+}
+
+/// Decodes Mycel's stable expected-error details without relying on message text.
+pub fn structured_error(err: &Error) -> Option<StructuredError> {
+    let Error::Status(status) = err else {
+        return None;
+    };
+    let rpc_status = RpcStatus::decode(status.details()).ok()?;
+    let mut out = StructuredError {
+        code: status.code(),
+        reason: String::new(),
+        domain: String::new(),
+        retry_disposition: RetryDisposition::Unspecified,
+        metadata: HashMap::new(),
+    };
+    for detail in rpc_status.details {
+        match detail.type_url.as_str() {
+            "type.googleapis.com/google.rpc.ErrorInfo" => {
+                if let Ok(info) = ErrorInfo::decode(detail.value.as_slice()) {
+                    out.reason = info.reason;
+                    out.domain = info.domain;
+                    out.metadata = info.metadata;
+                }
+            }
+            "type.googleapis.com/mycel.common.v1.MycelErrorDetail" => {
+                if let Ok(value) = MycelErrorDetail::decode(detail.value.as_slice()) {
+                    if out.reason.is_empty() {
+                        out.reason = value.reason;
+                    }
+                    out.retry_disposition = RetryDisposition::try_from(value.retry_disposition)
+                        .unwrap_or(RetryDisposition::Unspecified);
+                    if out.metadata.is_empty() {
+                        out.metadata = value.metadata;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    (!out.reason.is_empty()).then_some(out)
 }
 
 /// SDK error classification with stable kind, severity, and preserved detail.

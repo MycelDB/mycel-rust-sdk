@@ -5,6 +5,7 @@ pub mod config;
 pub mod error;
 pub mod operation;
 pub mod query;
+pub mod revision;
 pub mod semantic;
 mod transport;
 
@@ -13,9 +14,9 @@ pub use config::{Config, DEFAULT_ADDR};
 pub use error::{
     auth_session_invalid_reason, backup_quiesce_reason, classify_error, classify_status,
     is_auth_session_invalid, is_cluster_quiesced, is_transaction_aborted_by_quiesce,
-    is_usage_limit_exceeded, is_usage_write_gate_blocked, usage_admission_reason, ClassifiedError,
-    Error, ErrorKind, ErrorSeverity, Result, AUTH_ERROR_INFO_DOMAIN,
-    AUTH_REASON_AUTH_SESSION_EXPIRED, AUTH_REASON_AUTH_SESSION_INVALID,
+    is_usage_limit_exceeded, is_usage_write_gate_blocked, structured_error, usage_admission_reason,
+    ClassifiedError, Error, ErrorKind, ErrorSeverity, Result, StructuredError,
+    AUTH_ERROR_INFO_DOMAIN, AUTH_REASON_AUTH_SESSION_EXPIRED, AUTH_REASON_AUTH_SESSION_INVALID,
     AUTH_REASON_AUTH_SESSION_REVOKED, AUTH_REASON_REFRESH_SESSION_INVALID,
     BACKUP_ERROR_INFO_DOMAIN, BACKUP_REASON_CLUSTER_QUIESCED,
     BACKUP_REASON_TRANSACTION_ABORTED_BY_QUIESCE, USAGE_ERROR_INFO_DOMAIN,
@@ -29,7 +30,13 @@ pub use client::session::{
     IdempotentCommitRetryPolicy, IdempotentCommitRetryPredicate, IdempotentTransaction,
 };
 pub use client::Client;
-pub use operation::new_operation_id;
+pub use operation::{
+    new_operation_id, operation_intent_revision, operation_is_terminal, OperationWatchCursor,
+};
+pub use revision::{
+    exact_read_context, latest_read_context, minimum_read_context, read_only_transaction_context,
+    DomainRevision, OpaqueAuthorizationRevision,
+};
 
 pub async fn dial(cfg: Config) -> Result<Client> {
     Client::dial(cfg).await

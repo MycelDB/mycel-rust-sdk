@@ -14,8 +14,9 @@ use mycel::client::v1::{
 };
 use mycel::common::v1::{
     auth_service_client::AuthServiceClient, AccessScope, AuthPrincipal, ClientInfo,
-    GetMyAccessRequest, GetMyAccessResponse, LoginRequest, LoginResponse, LogoutRequest,
-    LogoutResponse, RefreshRequest, RefreshResponse, WhoAmIRequest,
+    GetMyAccessRequest, GetMyAccessResponse, GetServerCompatibilityRequest, LoginRequest,
+    LoginResponse, LogoutRequest, LogoutResponse, RefreshRequest, RefreshResponse,
+    ServerCompatibility, WhoAmIRequest,
 };
 use tokio::sync::Mutex;
 use tonic::{service::interceptor::InterceptedService, transport::Channel, Request};
@@ -233,6 +234,33 @@ impl Client {
                     .await?
                     .into_inner();
                 Ok(principal_info(res.principal))
+            }
+            Err(status) => Err(status.into()),
+        }
+    }
+
+    pub async fn get_server_compatibility(&mut self) -> Result<ServerCompatibility> {
+        self.refresh_if_needed().await?;
+        let generation = self.tokens.generation();
+        match self
+            .auth
+            .get_server_compatibility(self.auth_request(GetServerCompatibilityRequest {}))
+            .await
+        {
+            Ok(res) => res
+                .into_inner()
+                .compatibility
+                .ok_or_else(|| Error::Message("server compatibility response is missing".into())),
+            Err(status) if is_expired_unauthenticated(&status) && self.tokens.can_refresh() => {
+                self.refresh_after_expired(generation).await?;
+                self.auth
+                    .get_server_compatibility(self.auth_request(GetServerCompatibilityRequest {}))
+                    .await?
+                    .into_inner()
+                    .compatibility
+                    .ok_or_else(|| {
+                        Error::Message("server compatibility response is missing".into())
+                    })
             }
             Err(status) => Err(status.into()),
         }

@@ -1321,6 +1321,26 @@ impl IntelligenceAccessUsageStatus {
         }
     }
 }
+/// ServerCompatibility is the authenticated, non-sensitive compatibility
+/// handshake returned before clients enable mutations.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ServerCompatibility {
+    #[prost(string, tag = "1")]
+    pub daemon_build_version: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub api_contract_id: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "3")]
+    pub feature_contract_versions: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, repeated, tag = "4")]
+    pub enabled_services: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "5")]
+    pub gql_retrieval_extension_version: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub planner_resource_policy_version: ::prost::alloc::string::String,
+}
 /// AuthPrincipal is the authenticated principal summary embedded in auth
 /// responses. Detailed lifecycle/admin fields are exposed by admin principal APIs.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1444,6 +1464,13 @@ pub struct GetMyAccessRequest {
 /// GetMyAccessResponse reports current-principal access for diagnostics and UX.
 /// Clients may use this for navigation hints, but daemon authorization remains
 /// authoritative for every request.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct GetServerCompatibilityRequest {}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetServerCompatibilityResponse {
+    #[prost(message, optional, tag = "1")]
+    pub compatibility: ::core::option::Option<ServerCompatibility>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetMyAccessResponse {
     #[prost(message, optional, tag = "1")]
@@ -1784,6 +1811,37 @@ pub mod auth_service_client {
                 .insert(GrpcMethod::new("mycel.common.v1.AuthService", "GetMyAccess"));
             self.inner.unary(req, path, codec).await
         }
+        /// GetServerCompatibility returns the authenticated, non-sensitive contract
+        /// handshake clients must validate before enabling mutations.
+        pub async fn get_server_compatibility(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetServerCompatibilityRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetServerCompatibilityResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.common.v1.AuthService/GetServerCompatibility",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.common.v1.AuthService",
+                        "GetServerCompatibility",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn list_auth_sessions(
             &mut self,
             request: impl tonic::IntoRequest<super::ListAuthSessionsRequest>,
@@ -1864,6 +1922,425 @@ pub mod auth_service_client {
                     ),
                 );
             self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// DomainRevision is an ordered committed-transaction revision within one data
+/// consistency domain. It is not a Raft log index and is opaque outside its
+/// consistency_domain_id.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DomainRevision {
+    #[prost(string, tag = "1")]
+    pub consistency_domain_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub revision: u64,
+}
+/// ReadContext selects one data snapshot. Clients must set exactly one selector;
+/// authorization is always evaluated against current security state.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReadContext {
+    #[prost(oneof = "read_context::Selector", tags = "1, 2, 3, 4")]
+    pub selector: ::core::option::Option<read_context::Selector>,
+}
+/// Nested message and enum types in `ReadContext`.
+pub mod read_context {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Selector {
+        #[prost(message, tag = "1")]
+        Latest(()),
+        #[prost(message, tag = "2")]
+        ExactRevision(super::DomainRevision),
+        #[prost(message, tag = "3")]
+        MinimumRevision(super::DomainRevision),
+        #[prost(string, tag = "4")]
+        ReadOnlyTransactionId(::prost::alloc::string::String),
+    }
+}
+/// ReadSecurityEvidence binds a finalized read to the current authorization
+/// context. authorization_revision is an opaque server token; clients must not
+/// parse, order, synthesize, or use it as proof of continuing access.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReadSecurityEvidence {
+    #[prost(bytes = "vec", tag = "1")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "2")]
+    pub principal_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub auth_session_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<AccessScope>,
+    #[prost(string, tag = "5")]
+    pub security_population_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub evaluated_at: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// DataRef is a transport-neutral stable reference to authoritative data.
+/// Declared fields use field_id. Undeclared permissive values use dynamic_path.
+/// subpath is a canonical JSON Pointer below a declared root field.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DataRef {
+    #[prost(enumeration = "EntityKind", tag = "1")]
+    pub entity_kind: i32,
+    #[prost(string, tag = "2")]
+    pub entity_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "DataKind", tag = "3")]
+    pub kind: i32,
+    #[prost(string, tag = "4")]
+    pub field_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub dynamic_path: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub subpath: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub collection_id: ::prost::alloc::string::String,
+}
+/// DataRevisionEvidence reports the last committed transaction revision that
+/// logically changed one data reference.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DataRevisionEvidence {
+    #[prost(message, optional, tag = "1")]
+    pub r#ref: ::core::option::Option<DataRef>,
+    #[prost(message, optional, tag = "2")]
+    pub revision: ::core::option::Option<DomainRevision>,
+}
+/// SourceSnapshot pins one source reference and revision used by a derivation.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SourceSnapshot {
+    #[prost(message, optional, tag = "1")]
+    pub r#ref: ::core::option::Option<DataRef>,
+    #[prost(message, optional, tag = "2")]
+    pub revision: ::core::option::Option<DomainRevision>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+/// DerivationProvenance describes the immutable source and contract evidence
+/// attached to one published derived value.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DerivationProvenance {
+    #[prost(string, tag = "1")]
+    pub definition_version_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "2")]
+    pub sources: ::prost::alloc::vec::Vec<SourceSnapshot>,
+    #[prost(message, optional, tag = "3")]
+    pub published_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "4")]
+    pub generated_at: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub contract_fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+/// DependencyEdge declares that target freshness depends on source.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DependencyEdge {
+    #[prost(message, optional, tag = "1")]
+    pub source: ::core::option::Option<DataRef>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<DataRef>,
+}
+/// SourcePrecondition is checked atomically when publishing derived data.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SourcePrecondition {
+    #[prost(message, optional, tag = "1")]
+    pub source: ::core::option::Option<DataRef>,
+    #[prost(message, optional, tag = "2")]
+    pub expected_revision: ::core::option::Option<DomainRevision>,
+    #[prost(bool, tag = "3")]
+    pub require_current: bool,
+}
+/// EntityKind identifies the authoritative graph entity addressed by a data
+/// reference.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EntityKind {
+    Unspecified = 0,
+    Node = 1,
+    Edge = 2,
+}
+impl EntityKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ENTITY_KIND_UNSPECIFIED",
+            Self::Node => "ENTITY_KIND_NODE",
+            Self::Edge => "ENTITY_KIND_EDGE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ENTITY_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "ENTITY_KIND_NODE" => Some(Self::Node),
+            "ENTITY_KIND_EDGE" => Some(Self::Edge),
+            _ => None,
+        }
+    }
+}
+/// DataKind identifies the logical portion of an entity or collection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DataKind {
+    Unspecified = 0,
+    Entity = 1,
+    Labels = 2,
+    Endpoints = 3,
+    Property = 4,
+    Payload = 5,
+    Meta = 6,
+    CollectionMembership = 7,
+}
+impl DataKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DATA_KIND_UNSPECIFIED",
+            Self::Entity => "DATA_KIND_ENTITY",
+            Self::Labels => "DATA_KIND_LABELS",
+            Self::Endpoints => "DATA_KIND_ENDPOINTS",
+            Self::Property => "DATA_KIND_PROPERTY",
+            Self::Payload => "DATA_KIND_PAYLOAD",
+            Self::Meta => "DATA_KIND_META",
+            Self::CollectionMembership => "DATA_KIND_COLLECTION_MEMBERSHIP",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DATA_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "DATA_KIND_ENTITY" => Some(Self::Entity),
+            "DATA_KIND_LABELS" => Some(Self::Labels),
+            "DATA_KIND_ENDPOINTS" => Some(Self::Endpoints),
+            "DATA_KIND_PROPERTY" => Some(Self::Property),
+            "DATA_KIND_PAYLOAD" => Some(Self::Payload),
+            "DATA_KIND_META" => Some(Self::Meta),
+            "DATA_KIND_COLLECTION_MEMBERSHIP" => Some(Self::CollectionMembership),
+            _ => None,
+        }
+    }
+}
+/// Freshness is the effective state of a derived value at a selected data
+/// revision plus current security context.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Freshness {
+    Unspecified = 0,
+    Missing = 1,
+    Current = 2,
+    Stale = 3,
+    Invalid = 4,
+}
+impl Freshness {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FRESHNESS_UNSPECIFIED",
+            Self::Missing => "FRESHNESS_MISSING",
+            Self::Current => "FRESHNESS_CURRENT",
+            Self::Stale => "FRESHNESS_STALE",
+            Self::Invalid => "FRESHNESS_INVALID",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FRESHNESS_UNSPECIFIED" => Some(Self::Unspecified),
+            "FRESHNESS_MISSING" => Some(Self::Missing),
+            "FRESHNESS_CURRENT" => Some(Self::Current),
+            "FRESHNESS_STALE" => Some(Self::Stale),
+            "FRESHNESS_INVALID" => Some(Self::Invalid),
+            _ => None,
+        }
+    }
+}
+/// MycelErrorDetail is the typed companion to google.rpc.ErrorInfo domain
+/// "myceldb.io". Metadata must not contain credentials, tokens, provider bodies,
+/// query text, source text, prompts, or raw vectors.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MycelErrorDetail {
+    #[prost(string, tag = "1")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(enumeration = "RetryDisposition", tag = "2")]
+    pub retry_disposition: i32,
+    #[prost(map = "string, string", tag = "3")]
+    pub metadata: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub revision: ::core::option::Option<DomainRevision>,
+    #[prost(string, tag = "5")]
+    pub resource_type: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub resource_id: ::prost::alloc::string::String,
+}
+/// RetryDisposition tells clients whether and how an expected failure may be
+/// retried. It never authorizes automatic mutation replay by itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetryDisposition {
+    Unspecified = 0,
+    SameIdentity = 1,
+    NewIdentity = 2,
+    AfterStateChange = 3,
+    OperatorAction = 4,
+    NoRetry = 5,
+}
+impl RetryDisposition {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRY_DISPOSITION_UNSPECIFIED",
+            Self::SameIdentity => "RETRY_DISPOSITION_SAME_IDENTITY",
+            Self::NewIdentity => "RETRY_DISPOSITION_NEW_IDENTITY",
+            Self::AfterStateChange => "RETRY_DISPOSITION_AFTER_STATE_CHANGE",
+            Self::OperatorAction => "RETRY_DISPOSITION_OPERATOR_ACTION",
+            Self::NoRetry => "RETRY_DISPOSITION_NO_RETRY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRY_DISPOSITION_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRY_DISPOSITION_SAME_IDENTITY" => Some(Self::SameIdentity),
+            "RETRY_DISPOSITION_NEW_IDENTITY" => Some(Self::NewIdentity),
+            "RETRY_DISPOSITION_AFTER_STATE_CHANGE" => Some(Self::AfterStateChange),
+            "RETRY_DISPOSITION_OPERATOR_ACTION" => Some(Self::OperatorAction),
+            "RETRY_DISPOSITION_NO_RETRY" => Some(Self::NoRetry),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OperationScope {
+    #[prost(string, tag = "1")]
+    pub space_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub domain_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OperationTarget {
+    #[prost(string, tag = "1")]
+    pub resource_type: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub resource_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OperationProgress {
+    #[prost(uint64, tag = "1")]
+    pub completed_units: u64,
+    #[prost(uint64, tag = "2")]
+    pub total_units: u64,
+    #[prost(string, tag = "3")]
+    pub unit: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub stage: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OperationNodeProgress {
+    #[prost(uint64, tag = "1")]
+    pub node_id: u64,
+    #[prost(enumeration = "OperationState", tag = "2")]
+    pub state: i32,
+    #[prost(message, optional, tag = "3")]
+    pub progress: ::core::option::Option<OperationProgress>,
+    #[prost(message, optional, tag = "4")]
+    pub error: ::core::option::Option<MycelErrorDetail>,
+}
+/// OperationWatchCursor resumes a monotonic operation event stream. token is
+/// opaque and contains no credentials, query text, source text, or raw vectors.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OperationWatchCursor {
+    #[prost(string, tag = "1")]
+    pub operation_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub event_sequence: u64,
+    #[prost(bytes = "vec", tag = "3")]
+    pub token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LongRunningOperation {
+    #[prost(string, tag = "1")]
+    pub operation_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub operation_type: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub scope: ::core::option::Option<OperationScope>,
+    #[prost(message, optional, tag = "4")]
+    pub target: ::core::option::Option<OperationTarget>,
+    #[prost(enumeration = "OperationState", tag = "5")]
+    pub state: i32,
+    #[prost(message, optional, tag = "6")]
+    pub progress: ::core::option::Option<OperationProgress>,
+    #[prost(bool, tag = "7")]
+    pub cancellable: bool,
+    #[prost(message, optional, tag = "8")]
+    pub logical_intent_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, repeated, tag = "9")]
+    pub node_progress: ::prost::alloc::vec::Vec<OperationNodeProgress>,
+    #[prost(message, optional, tag = "10")]
+    pub terminal_error: ::core::option::Option<MycelErrorDetail>,
+    #[prost(message, optional, tag = "11")]
+    pub watch_cursor: ::core::option::Option<OperationWatchCursor>,
+    #[prost(message, optional, tag = "12")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "13")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// OperationState is the lifecycle of a common long-running operation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum OperationState {
+    Unspecified = 0,
+    Pending = 1,
+    Running = 2,
+    WaitingForConfirmation = 3,
+    Succeeded = 4,
+    Failed = 5,
+    Cancelled = 6,
+}
+impl OperationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "OPERATION_STATE_UNSPECIFIED",
+            Self::Pending => "OPERATION_STATE_PENDING",
+            Self::Running => "OPERATION_STATE_RUNNING",
+            Self::WaitingForConfirmation => "OPERATION_STATE_WAITING_FOR_CONFIRMATION",
+            Self::Succeeded => "OPERATION_STATE_SUCCEEDED",
+            Self::Failed => "OPERATION_STATE_FAILED",
+            Self::Cancelled => "OPERATION_STATE_CANCELLED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "OPERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "OPERATION_STATE_PENDING" => Some(Self::Pending),
+            "OPERATION_STATE_RUNNING" => Some(Self::Running),
+            "OPERATION_STATE_WAITING_FOR_CONFIRMATION" => {
+                Some(Self::WaitingForConfirmation)
+            }
+            "OPERATION_STATE_SUCCEEDED" => Some(Self::Succeeded),
+            "OPERATION_STATE_FAILED" => Some(Self::Failed),
+            "OPERATION_STATE_CANCELLED" => Some(Self::Cancelled),
+            _ => None,
         }
     }
 }
