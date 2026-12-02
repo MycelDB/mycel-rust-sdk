@@ -167,6 +167,20 @@ pub enum Capability {
     UsageReconcile = 262,
     UsageLimitManage = 263,
     UsageLimitOverride = 264,
+    /// Semantic refactoring catalog and schema capabilities.
+    EmbeddingTypeRead = 300,
+    EmbeddingTypeManage = 301,
+    EmbeddingDefinitionRead = 302,
+    EmbeddingDefinitionManage = 303,
+    AnalyzerRead = 304,
+    AnalyzerManage = 305,
+    SchemaRead = 306,
+    SchemaManage = 307,
+    InferenceAuthorizationRead = 308,
+    InferenceAuthorizationManage = 309,
+    InferenceBudgetRead = 310,
+    InferenceBudgetManage = 311,
+    InferenceAttemptRead = 312,
 }
 impl Capability {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -234,6 +248,21 @@ impl Capability {
             Self::UsageReconcile => "CAPABILITY_USAGE_RECONCILE",
             Self::UsageLimitManage => "CAPABILITY_USAGE_LIMIT_MANAGE",
             Self::UsageLimitOverride => "CAPABILITY_USAGE_LIMIT_OVERRIDE",
+            Self::EmbeddingTypeRead => "CAPABILITY_EMBEDDING_TYPE_READ",
+            Self::EmbeddingTypeManage => "CAPABILITY_EMBEDDING_TYPE_MANAGE",
+            Self::EmbeddingDefinitionRead => "CAPABILITY_EMBEDDING_DEFINITION_READ",
+            Self::EmbeddingDefinitionManage => "CAPABILITY_EMBEDDING_DEFINITION_MANAGE",
+            Self::AnalyzerRead => "CAPABILITY_ANALYZER_READ",
+            Self::AnalyzerManage => "CAPABILITY_ANALYZER_MANAGE",
+            Self::SchemaRead => "CAPABILITY_SCHEMA_READ",
+            Self::SchemaManage => "CAPABILITY_SCHEMA_MANAGE",
+            Self::InferenceAuthorizationRead => "CAPABILITY_INFERENCE_AUTHORIZATION_READ",
+            Self::InferenceAuthorizationManage => {
+                "CAPABILITY_INFERENCE_AUTHORIZATION_MANAGE"
+            }
+            Self::InferenceBudgetRead => "CAPABILITY_INFERENCE_BUDGET_READ",
+            Self::InferenceBudgetManage => "CAPABILITY_INFERENCE_BUDGET_MANAGE",
+            Self::InferenceAttemptRead => "CAPABILITY_INFERENCE_ATTEMPT_READ",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -300,6 +329,25 @@ impl Capability {
             "CAPABILITY_USAGE_RECONCILE" => Some(Self::UsageReconcile),
             "CAPABILITY_USAGE_LIMIT_MANAGE" => Some(Self::UsageLimitManage),
             "CAPABILITY_USAGE_LIMIT_OVERRIDE" => Some(Self::UsageLimitOverride),
+            "CAPABILITY_EMBEDDING_TYPE_READ" => Some(Self::EmbeddingTypeRead),
+            "CAPABILITY_EMBEDDING_TYPE_MANAGE" => Some(Self::EmbeddingTypeManage),
+            "CAPABILITY_EMBEDDING_DEFINITION_READ" => Some(Self::EmbeddingDefinitionRead),
+            "CAPABILITY_EMBEDDING_DEFINITION_MANAGE" => {
+                Some(Self::EmbeddingDefinitionManage)
+            }
+            "CAPABILITY_ANALYZER_READ" => Some(Self::AnalyzerRead),
+            "CAPABILITY_ANALYZER_MANAGE" => Some(Self::AnalyzerManage),
+            "CAPABILITY_SCHEMA_READ" => Some(Self::SchemaRead),
+            "CAPABILITY_SCHEMA_MANAGE" => Some(Self::SchemaManage),
+            "CAPABILITY_INFERENCE_AUTHORIZATION_READ" => {
+                Some(Self::InferenceAuthorizationRead)
+            }
+            "CAPABILITY_INFERENCE_AUTHORIZATION_MANAGE" => {
+                Some(Self::InferenceAuthorizationManage)
+            }
+            "CAPABILITY_INFERENCE_BUDGET_READ" => Some(Self::InferenceBudgetRead),
+            "CAPABILITY_INFERENCE_BUDGET_MANAGE" => Some(Self::InferenceBudgetManage),
+            "CAPABILITY_INFERENCE_ATTEMPT_READ" => Some(Self::InferenceAttemptRead),
             _ => None,
         }
     }
