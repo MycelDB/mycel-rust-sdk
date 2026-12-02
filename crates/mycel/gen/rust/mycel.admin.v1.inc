@@ -9300,6 +9300,10 @@ pub struct InferenceAttempt {
     pub completed_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "34")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "35")]
+    pub price_definition_version_id: ::prost::alloc::string::String,
+    #[prost(int64, tag = "36")]
+    pub reserved_cost_micros: i64,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InferenceAttemptWatchCursor {
@@ -10909,6 +10913,35 @@ pub struct InferenceCapability {
     #[prost(message, optional, tag = "10")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
 }
+/// InferencePriceDefinition is a stable logical pricing identity. Immutable
+/// versions bind exact capability versions so route failover cannot silently
+/// apply pricing from another provider contract.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferencePriceDefinition {
+    #[prost(string, tag = "1")]
+    pub inference_price_definition_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InferenceEndpointVersion {
     #[prost(string, tag = "1")]
@@ -10992,6 +11025,23 @@ pub struct InferenceCapabilityVersion {
         super::super::common::v1::ParameterValue,
     >,
 }
+/// Costs are denominated in integer currency micros. Token rates are per one
+/// million tokens and are rounded upward during authoritative accounting.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferencePriceDefinitionVersion {
+    #[prost(string, tag = "1")]
+    pub currency: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "2")]
+    pub capability_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(int64, tag = "3")]
+    pub fixed_request_micros: i64,
+    #[prost(int64, tag = "4")]
+    pub batch_item_micros: i64,
+    #[prost(int64, tag = "5")]
+    pub input_micros_per_million_tokens: i64,
+    #[prost(int64, tag = "6")]
+    pub output_micros_per_million_tokens: i64,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InferenceCatalogVersion {
     #[prost(string, tag = "1")]
@@ -11024,7 +11074,7 @@ pub struct InferenceCatalogVersion {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "16")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(oneof = "inference_catalog_version::Contract", tags = "6, 7, 8")]
+    #[prost(oneof = "inference_catalog_version::Contract", tags = "6, 7, 8, 17")]
     pub contract: ::core::option::Option<inference_catalog_version::Contract>,
 }
 /// Nested message and enum types in `InferenceCatalogVersion`.
@@ -11037,6 +11087,8 @@ pub mod inference_catalog_version {
         Model(super::InferenceModelVersion),
         #[prost(message, tag = "8")]
         Capability(super::InferenceCapabilityVersion),
+        #[prost(message, tag = "17")]
+        PriceDefinition(super::InferencePriceDefinitionVersion),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -11221,6 +11273,65 @@ pub struct ListInferenceCapabilitiesResponse {
     pub next_page_token: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferencePriceDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_price_definition_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub initial_version: ::core::option::Option<InferencePriceDefinitionVersion>,
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferencePriceDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_price_definition: ::core::option::Option<InferencePriceDefinition>,
+    #[prost(message, optional, tag = "2")]
+    pub initial_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferencePriceDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_price_definition_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferencePriceDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_price_definition: ::core::option::Option<InferencePriceDefinition>,
+    #[prost(message, optional, tag = "2")]
+    pub active_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferencePriceDefinitionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferencePriceDefinitionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_price_definitions: ::prost::alloc::vec::Vec<InferencePriceDefinition>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateInferenceCatalogVersionRequest {
     #[prost(message, optional, tag = "1")]
     pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
@@ -11238,7 +11349,7 @@ pub struct CreateInferenceCatalogVersionRequest {
     pub idempotency_key: ::prost::alloc::string::String,
     #[prost(
         oneof = "create_inference_catalog_version_request::Contract",
-        tags = "5, 6, 7"
+        tags = "5, 6, 7, 10"
     )]
     pub contract: ::core::option::Option<
         create_inference_catalog_version_request::Contract,
@@ -11254,6 +11365,8 @@ pub mod create_inference_catalog_version_request {
         Model(super::InferenceModelVersion),
         #[prost(message, tag = "7")]
         Capability(super::InferenceCapabilityVersion),
+        #[prost(message, tag = "10")]
+        PriceDefinition(super::InferencePriceDefinitionVersion),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -11340,6 +11453,7 @@ pub enum InferenceCatalogResourceKind {
     Endpoint = 1,
     Model = 2,
     Capability = 3,
+    PriceDefinition = 4,
 }
 impl InferenceCatalogResourceKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -11352,6 +11466,7 @@ impl InferenceCatalogResourceKind {
             Self::Endpoint => "INFERENCE_CATALOG_RESOURCE_KIND_ENDPOINT",
             Self::Model => "INFERENCE_CATALOG_RESOURCE_KIND_MODEL",
             Self::Capability => "INFERENCE_CATALOG_RESOURCE_KIND_CAPABILITY",
+            Self::PriceDefinition => "INFERENCE_CATALOG_RESOURCE_KIND_PRICE_DEFINITION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -11361,6 +11476,9 @@ impl InferenceCatalogResourceKind {
             "INFERENCE_CATALOG_RESOURCE_KIND_ENDPOINT" => Some(Self::Endpoint),
             "INFERENCE_CATALOG_RESOURCE_KIND_MODEL" => Some(Self::Model),
             "INFERENCE_CATALOG_RESOURCE_KIND_CAPABILITY" => Some(Self::Capability),
+            "INFERENCE_CATALOG_RESOURCE_KIND_PRICE_DEFINITION" => {
+                Some(Self::PriceDefinition)
+            }
             _ => None,
         }
     }
@@ -11717,6 +11835,95 @@ pub mod admin_inference_catalog_service_client {
                     GrpcMethod::new(
                         "mycel.admin.v1.AdminInferenceCatalogService",
                         "ListInferenceCapabilities",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_price_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateInferencePriceDefinitionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferencePriceDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/CreateInferencePriceDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "CreateInferencePriceDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_price_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferencePriceDefinitionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferencePriceDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/GetInferencePriceDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "GetInferencePriceDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_price_definitions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferencePriceDefinitionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferencePriceDefinitionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ListInferencePriceDefinitions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ListInferencePriceDefinitions",
                     ),
                 );
             self.inner.unary(req, path, codec).await
