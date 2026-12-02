@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod auth;
+pub mod catalog;
 pub mod client;
 pub mod config;
 pub mod error;
@@ -25,6 +26,7 @@ pub use error::{
 pub use mycel as proto;
 
 pub use admin::AdminClient;
+pub use catalog::{EmbeddingTypeLifecycle, OpaqueEtag};
 pub use client::session::{
     is_ambiguous_commit_error, CommitTransactionOptions, IdempotentCommitBackoff,
     IdempotentCommitRetryPolicy, IdempotentCommitRetryPredicate, IdempotentTransaction,
