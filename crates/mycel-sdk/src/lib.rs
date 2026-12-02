@@ -4,6 +4,7 @@ pub mod catalog;
 pub mod client;
 pub mod config;
 pub mod error;
+pub mod inference;
 pub mod operation;
 pub mod query;
 pub mod revision;
@@ -32,6 +33,10 @@ pub use client::session::{
     IdempotentCommitRetryPolicy, IdempotentCommitRetryPredicate, IdempotentTransaction,
 };
 pub use client::Client;
+pub use inference::{
+    inference_attempt_is_terminal, OpaqueInferenceAttemptCursorToken,
+    OpaqueInferenceAuthorizationRevision,
+};
 pub use operation::{
     new_operation_id, operation_intent_revision, operation_is_terminal, OperationWatchCursor,
 };
