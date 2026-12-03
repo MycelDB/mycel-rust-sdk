@@ -1,16 +1,27 @@
 use std::collections::{HashMap, HashSet};
 
 use mycel::admin::v1::{
-    Analyzer, AnalyzerVersion, ApplySchemaResponse, CreateEmbeddingTypeRequest,
+    ActivateAnalyzerVersionRequest, ActivateAnalyzerVersionResponse,
+    ActivateEmbeddingDefinitionVersionRequest, ActivateEmbeddingDefinitionVersionResponse,
+    Analyzer, AnalyzerVersion, ApplySchemaResponse, CreateAnalyzerRequest, CreateAnalyzerResponse,
+    CreateAnalyzerVersionRequest, CreateAnalyzerVersionResponse, CreateEmbeddingDefinitionRequest,
+    CreateEmbeddingDefinitionResponse, CreateEmbeddingDefinitionVersionRequest,
+    CreateEmbeddingDefinitionVersionResponse, CreateEmbeddingTypeRequest,
     CreateEmbeddingTypeResponse, CreateInferenceCredentialRequest,
-    CreateInferenceCredentialResponse, DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse,
-    DeprecateEmbeddingTypeRequest, DeprecateEmbeddingTypeResponse, EmbeddingDefinition,
-    EmbeddingDefinitionVersion, EmbeddingType, EmbeddingTypeUsageClaim, GetEmbeddingTypeRequest,
+    CreateInferenceCredentialResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
+    DeleteEmbeddingDefinitionRequest, DeleteEmbeddingDefinitionResponse,
+    DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse, DeprecateAnalyzerVersionRequest,
+    DeprecateAnalyzerVersionResponse, DeprecateEmbeddingDefinitionVersionRequest,
+    DeprecateEmbeddingDefinitionVersionResponse, DeprecateEmbeddingTypeRequest,
+    DeprecateEmbeddingTypeResponse, EmbeddingDefinition, EmbeddingDefinitionVersion, EmbeddingType,
+    EmbeddingTypeUsageClaim, GetAnalyzerRequest, GetAnalyzerVersionRequest,
+    GetEmbeddingDefinitionRequest, GetEmbeddingDefinitionVersionRequest, GetEmbeddingTypeRequest,
     InferenceAttempt, InferenceAuthorizationPolicy, InferenceBudgetPolicy,
     InferenceBudgetPolicyVersion, InferenceCapability, InferenceCatalogModel,
     InferenceCatalogVersion, InferenceCredentialGrant, InferenceCredentialMetadata,
     InferenceEndpoint, InferencePriceDefinition, InferenceProfile, InferenceProfileVersion,
-    ListAnalyzerVersionsRequest, ListAnalyzersRequest, ListEmbeddingDefinitionVersionsRequest,
+    ListAnalyzerUsageRequest, ListAnalyzerVersionsRequest, ListAnalyzersRequest,
+    ListEmbeddingDefinitionUsageRequest, ListEmbeddingDefinitionVersionsRequest,
     ListEmbeddingDefinitionsRequest, ListEmbeddingTypeUsageClaimsRequest,
     ListEmbeddingTypesRequest, ListInferenceAttemptsRequest,
     ListInferenceAuthorizationPoliciesRequest, ListInferenceBudgetPoliciesRequest,
@@ -19,8 +30,12 @@ use mycel::admin::v1::{
     ListInferenceCredentialsRequest, ListInferenceEndpointsRequest, ListInferenceModelsRequest,
     ListInferencePriceDefinitionsRequest, ListInferenceProfileVersionsRequest,
     ListInferenceProfilesRequest, PlanSchemaRequest, PlanSchemaResponse,
+    ReactivateAnalyzerVersionRequest, ReactivateAnalyzerVersionResponse,
+    ReactivateEmbeddingDefinitionVersionRequest, ReactivateEmbeddingDefinitionVersionResponse,
     ReactivateEmbeddingTypeRequest, ReactivateEmbeddingTypeResponse,
     ReconcileEmbeddingTypeUsageClaimsRequest, ReconcileEmbeddingTypeUsageClaimsResponse,
+    RetireAnalyzerVersionRequest, RetireAnalyzerVersionResponse,
+    RetireEmbeddingDefinitionVersionRequest, RetireEmbeddingDefinitionVersionResponse,
     RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RotateInferenceCredentialRequest,
     RotateInferenceCredentialResponse, UpdateEmbeddingTypeMetadataRequest,
     UpdateEmbeddingTypeMetadataResponse, ValidateSchemaRequest, ValidateSchemaResponse,
@@ -146,6 +161,314 @@ impl AdminClient {
             })
         })
         .await
+    }
+
+    pub async fn create_managed_analyzer(
+        &mut self,
+        request: CreateAnalyzerRequest,
+    ) -> Result<CreateAnalyzerResponse> {
+        authenticated_unary!(self, request, analyzers, create_analyzer)
+    }
+
+    pub async fn get_managed_analyzer(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        analyzer_id: impl Into<String>,
+    ) -> Result<Analyzer> {
+        let response = authenticated_unary!(
+            self,
+            GetAnalyzerRequest {
+                scope: Some(scope),
+                analyzer_id: analyzer_id.into(),
+            },
+            analyzers,
+            get_analyzer
+        )?;
+        response
+            .analyzer
+            .ok_or_else(|| Error::Message("analyzer response did not include a resource".into()))
+    }
+
+    pub async fn create_managed_analyzer_version(
+        &mut self,
+        current: &Analyzer,
+        mut request: CreateAnalyzerVersionRequest,
+    ) -> Result<CreateAnalyzerVersionResponse> {
+        request.scope = current.scope.clone();
+        request.analyzer_id = current.analyzer_id.clone();
+        request.analyzer_precondition = analyzer_precondition(current)?;
+        authenticated_unary!(self, request, analyzers, create_analyzer_version)
+    }
+
+    pub async fn get_managed_analyzer_version(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        analyzer_version_id: impl Into<String>,
+    ) -> Result<AnalyzerVersion> {
+        let response = authenticated_unary!(
+            self,
+            GetAnalyzerVersionRequest {
+                scope: Some(scope),
+                analyzer_version_id: analyzer_version_id.into(),
+            },
+            analyzers,
+            get_analyzer_version
+        )?;
+        response.analyzer_version.ok_or_else(|| {
+            Error::Message("analyzer version response did not include a resource".into())
+        })
+    }
+
+    pub async fn activate_managed_analyzer_version(
+        &mut self,
+        current: &AnalyzerVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ActivateAnalyzerVersionResponse> {
+        authenticated_unary!(
+            self,
+            ActivateAnalyzerVersionRequest {
+                scope: current.scope.clone(),
+                analyzer_version_id: current.analyzer_version_id.clone(),
+                precondition: analyzer_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            analyzers,
+            activate_analyzer_version
+        )
+    }
+
+    pub async fn deprecate_managed_analyzer_version(
+        &mut self,
+        current: &AnalyzerVersion,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeprecateAnalyzerVersionResponse> {
+        authenticated_unary!(
+            self,
+            DeprecateAnalyzerVersionRequest {
+                scope: current.scope.clone(),
+                analyzer_version_id: current.analyzer_version_id.clone(),
+                reason: reason.into(),
+                precondition: analyzer_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            analyzers,
+            deprecate_analyzer_version
+        )
+    }
+
+    pub async fn reactivate_managed_analyzer_version(
+        &mut self,
+        current: &AnalyzerVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ReactivateAnalyzerVersionResponse> {
+        authenticated_unary!(
+            self,
+            ReactivateAnalyzerVersionRequest {
+                scope: current.scope.clone(),
+                analyzer_version_id: current.analyzer_version_id.clone(),
+                precondition: analyzer_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            analyzers,
+            reactivate_analyzer_version
+        )
+    }
+
+    pub async fn retire_managed_analyzer_version(
+        &mut self,
+        current: &AnalyzerVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<RetireAnalyzerVersionResponse> {
+        authenticated_unary!(
+            self,
+            RetireAnalyzerVersionRequest {
+                scope: current.scope.clone(),
+                analyzer_version_id: current.analyzer_version_id.clone(),
+                precondition: analyzer_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            analyzers,
+            retire_analyzer_version
+        )
+    }
+
+    pub async fn delete_managed_analyzer(
+        &mut self,
+        current: &Analyzer,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeleteAnalyzerResponse> {
+        authenticated_unary!(
+            self,
+            DeleteAnalyzerRequest {
+                scope: current.scope.clone(),
+                analyzer_id: current.analyzer_id.clone(),
+                precondition: analyzer_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            analyzers,
+            delete_analyzer
+        )
+    }
+
+    pub async fn create_managed_embedding_definition(
+        &mut self,
+        request: CreateEmbeddingDefinitionRequest,
+    ) -> Result<CreateEmbeddingDefinitionResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            embedding_definitions,
+            create_embedding_definition
+        )
+    }
+
+    pub async fn get_managed_embedding_definition(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        embedding_definition_id: impl Into<String>,
+    ) -> Result<EmbeddingDefinition> {
+        let response = authenticated_unary!(
+            self,
+            GetEmbeddingDefinitionRequest {
+                scope: Some(scope),
+                embedding_definition_id: embedding_definition_id.into(),
+            },
+            embedding_definitions,
+            get_embedding_definition
+        )?;
+        response.embedding_definition.ok_or_else(|| {
+            Error::Message("embedding definition response did not include a resource".into())
+        })
+    }
+
+    pub async fn create_managed_embedding_definition_version(
+        &mut self,
+        current: &EmbeddingDefinition,
+        mut request: CreateEmbeddingDefinitionVersionRequest,
+    ) -> Result<CreateEmbeddingDefinitionVersionResponse> {
+        request.scope = current.scope.clone();
+        request.embedding_definition_id = current.embedding_definition_id.clone();
+        request.definition_precondition = embedding_definition_precondition(current)?;
+        authenticated_unary!(
+            self,
+            request,
+            embedding_definitions,
+            create_embedding_definition_version
+        )
+    }
+
+    pub async fn get_managed_embedding_definition_version(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        embedding_definition_version_id: impl Into<String>,
+    ) -> Result<EmbeddingDefinitionVersion> {
+        let response = authenticated_unary!(
+            self,
+            GetEmbeddingDefinitionVersionRequest {
+                scope: Some(scope),
+                embedding_definition_version_id: embedding_definition_version_id.into(),
+            },
+            embedding_definitions,
+            get_embedding_definition_version
+        )?;
+        response.embedding_definition_version.ok_or_else(|| {
+            Error::Message(
+                "embedding definition version response did not include a resource".into(),
+            )
+        })
+    }
+
+    pub async fn activate_managed_embedding_definition_version(
+        &mut self,
+        current: &EmbeddingDefinitionVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ActivateEmbeddingDefinitionVersionResponse> {
+        authenticated_unary!(
+            self,
+            ActivateEmbeddingDefinitionVersionRequest {
+                scope: current.scope.clone(),
+                embedding_definition_version_id: current.embedding_definition_version_id.clone(),
+                precondition: embedding_definition_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_definitions,
+            activate_embedding_definition_version
+        )
+    }
+
+    pub async fn deprecate_managed_embedding_definition_version(
+        &mut self,
+        current: &EmbeddingDefinitionVersion,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeprecateEmbeddingDefinitionVersionResponse> {
+        authenticated_unary!(
+            self,
+            DeprecateEmbeddingDefinitionVersionRequest {
+                scope: current.scope.clone(),
+                embedding_definition_version_id: current.embedding_definition_version_id.clone(),
+                reason: reason.into(),
+                precondition: embedding_definition_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_definitions,
+            deprecate_embedding_definition_version
+        )
+    }
+
+    pub async fn reactivate_managed_embedding_definition_version(
+        &mut self,
+        current: &EmbeddingDefinitionVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ReactivateEmbeddingDefinitionVersionResponse> {
+        authenticated_unary!(
+            self,
+            ReactivateEmbeddingDefinitionVersionRequest {
+                scope: current.scope.clone(),
+                embedding_definition_version_id: current.embedding_definition_version_id.clone(),
+                precondition: embedding_definition_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_definitions,
+            reactivate_embedding_definition_version
+        )
+    }
+
+    pub async fn retire_managed_embedding_definition_version(
+        &mut self,
+        current: &EmbeddingDefinitionVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<RetireEmbeddingDefinitionVersionResponse> {
+        authenticated_unary!(
+            self,
+            RetireEmbeddingDefinitionVersionRequest {
+                scope: current.scope.clone(),
+                embedding_definition_version_id: current.embedding_definition_version_id.clone(),
+                precondition: embedding_definition_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_definitions,
+            retire_embedding_definition_version
+        )
+    }
+
+    pub async fn delete_managed_embedding_definition(
+        &mut self,
+        current: &EmbeddingDefinition,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeleteEmbeddingDefinitionResponse> {
+        authenticated_unary!(
+            self,
+            DeleteEmbeddingDefinitionRequest {
+                scope: current.scope.clone(),
+                embedding_definition_id: current.embedding_definition_id.clone(),
+                precondition: embedding_definition_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_definitions,
+            delete_embedding_definition
+        )
     }
 
     pub async fn create_managed_embedding_type(
@@ -316,6 +639,14 @@ impl AdminClient {
         embedding_definition_versions
     );
     list_all!(
+        list_all_embedding_definition_usage,
+        ListEmbeddingDefinitionUsageRequest,
+        mycel::common::v1::UsageReference,
+        embedding_definitions,
+        list_embedding_definition_usage,
+        usage
+    );
+    list_all!(
         list_all_analyzers,
         ListAnalyzersRequest,
         Analyzer,
@@ -330,6 +661,14 @@ impl AdminClient {
         analyzers,
         list_analyzer_versions,
         analyzer_versions
+    );
+    list_all!(
+        list_all_analyzer_usage,
+        ListAnalyzerUsageRequest,
+        mycel::common::v1::UsageReference,
+        analyzers,
+        list_analyzer_usage,
+        usage
     );
     list_all!(
         list_all_inference_endpoints,
@@ -481,13 +820,43 @@ impl AdminClient {
     }
 }
 
+fn analyzer_precondition(
+    current: &Analyzer,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "analyzer")
+}
+
+fn analyzer_version_precondition(
+    current: &AnalyzerVersion,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "analyzer version")
+}
+
+fn embedding_definition_precondition(
+    current: &EmbeddingDefinition,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "embedding definition")
+}
+
+fn embedding_definition_version_precondition(
+    current: &EmbeddingDefinitionVersion,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "embedding definition version")
+}
+
 fn embedding_type_precondition(
     current: &EmbeddingType,
 ) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
-    let etag = OpaqueEtag::from(current);
+    required_precondition(OpaqueEtag::from(current), "embedding type")
+}
+
+fn required_precondition(
+    etag: OpaqueEtag,
+    resource: &str,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
     etag.precondition()
         .map(Some)
-        .ok_or_else(|| Error::Message("embedding type did not include an etag".into()))
+        .ok_or_else(|| Error::Message(format!("{resource} did not include an etag")))
 }
 
 fn install_write_only_secret(target: &mut Vec<u8>, secret: &mut Vec<u8>) {
@@ -498,6 +867,41 @@ fn install_write_only_secret(target: &mut Vec<u8>, secret: &mut Vec<u8>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn analyzer_mutations_require_server_etags() {
+        assert!(analyzer_precondition(&Analyzer::default()).is_err());
+        assert!(analyzer_version_precondition(&AnalyzerVersion::default()).is_err());
+        assert_eq!(
+            analyzer_precondition(&Analyzer {
+                etag: vec![7],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![7]
+        );
+    }
+
+    #[test]
+    fn embedding_definition_mutations_require_server_etags() {
+        assert!(embedding_definition_precondition(&EmbeddingDefinition::default()).is_err());
+        assert!(
+            embedding_definition_version_precondition(&EmbeddingDefinitionVersion::default())
+                .is_err()
+        );
+        assert_eq!(
+            embedding_definition_version_precondition(&EmbeddingDefinitionVersion {
+                etag: vec![8],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![8]
+        );
+    }
 
     #[test]
     fn embedding_type_mutations_require_server_etags() {

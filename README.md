@@ -313,8 +313,14 @@ methods consume replacement catalog/inference pagination without mutating the
 original request. Embedding-type lifecycle helpers create, fetch, update,
 deprecate, reactivate, retire, delete, and reconcile usage claims through the
 SDK authentication-refresh boundary; mutations require an etag derived from the
-current server resource. Managed credential create/rotate helpers take a mutable
-secret buffer and empty the caller-owned buffer before awaiting the RPC.
+current server resource. Analyzer helpers cover parent creation, immutable
+pipeline versions, activation, deprecation/reactivation, retirement, deletion,
+usage pagination, and server-derived etag fencing through the same refresh
+boundary. Embedding-definition helpers provide the equivalent parent/version,
+activation, deprecation/reactivation, retirement, deletion, and usage lifecycle
+while retaining exact type-claim and profile dependency identities. Managed
+credential create/rotate helpers take a mutable secret buffer
+and empty the caller-owned buffer before awaiting the RPC.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 
