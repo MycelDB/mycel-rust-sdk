@@ -319,7 +319,11 @@ usage pagination, and server-derived etag fencing through the same refresh
 boundary. Embedding-definition helpers provide the equivalent parent/version,
 activation, deprecation/reactivation, retirement, deletion, and usage lifecycle
 while retaining exact type-claim and profile dependency identities. Managed
-credential create/rotate helpers take a mutable secret buffer
+inference-profile helpers provide parent/version creation, exact server model
+contracts, route/privacy/budget dependencies, activation, lifecycle operations,
+deletion, and usage pagination. Profile and version mutations derive opaque etag
+preconditions only from server resources. Managed credential create/rotate
+helpers take a mutable secret buffer
 and empty the caller-owned buffer before awaiting the RPC.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:

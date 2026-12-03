@@ -1,42 +1,50 @@
 use std::collections::{HashMap, HashSet};
 
 use mycel::admin::v1::{
-    ActivateAnalyzerVersionRequest, ActivateAnalyzerVersionResponse,
+    inference_catalog_version, ActivateAnalyzerVersionRequest, ActivateAnalyzerVersionResponse,
     ActivateEmbeddingDefinitionVersionRequest, ActivateEmbeddingDefinitionVersionResponse,
-    Analyzer, AnalyzerVersion, ApplySchemaResponse, CreateAnalyzerRequest, CreateAnalyzerResponse,
+    ActivateInferenceProfileVersionRequest, ActivateInferenceProfileVersionResponse, Analyzer,
+    AnalyzerVersion, ApplySchemaResponse, CreateAnalyzerRequest, CreateAnalyzerResponse,
     CreateAnalyzerVersionRequest, CreateAnalyzerVersionResponse, CreateEmbeddingDefinitionRequest,
     CreateEmbeddingDefinitionResponse, CreateEmbeddingDefinitionVersionRequest,
     CreateEmbeddingDefinitionVersionResponse, CreateEmbeddingTypeRequest,
     CreateEmbeddingTypeResponse, CreateInferenceCredentialRequest,
-    CreateInferenceCredentialResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
+    CreateInferenceCredentialResponse, CreateInferenceProfileRequest,
+    CreateInferenceProfileResponse, CreateInferenceProfileVersionRequest,
+    CreateInferenceProfileVersionResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
     DeleteEmbeddingDefinitionRequest, DeleteEmbeddingDefinitionResponse,
-    DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse, DeprecateAnalyzerVersionRequest,
+    DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse, DeleteInferenceProfileRequest,
+    DeleteInferenceProfileResponse, DeprecateAnalyzerVersionRequest,
     DeprecateAnalyzerVersionResponse, DeprecateEmbeddingDefinitionVersionRequest,
     DeprecateEmbeddingDefinitionVersionResponse, DeprecateEmbeddingTypeRequest,
-    DeprecateEmbeddingTypeResponse, EmbeddingDefinition, EmbeddingDefinitionVersion, EmbeddingType,
-    EmbeddingTypeUsageClaim, GetAnalyzerRequest, GetAnalyzerVersionRequest,
+    DeprecateEmbeddingTypeResponse, DeprecateInferenceProfileVersionRequest,
+    DeprecateInferenceProfileVersionResponse, EmbeddingDefinition, EmbeddingDefinitionVersion,
+    EmbeddingType, EmbeddingTypeUsageClaim, GetAnalyzerRequest, GetAnalyzerVersionRequest,
     GetEmbeddingDefinitionRequest, GetEmbeddingDefinitionVersionRequest, GetEmbeddingTypeRequest,
-    InferenceAttempt, InferenceAuthorizationPolicy, InferenceBudgetPolicy,
-    InferenceBudgetPolicyVersion, InferenceCapability, InferenceCatalogModel,
-    InferenceCatalogVersion, InferenceCredentialGrant, InferenceCredentialMetadata,
-    InferenceEndpoint, InferencePriceDefinition, InferenceProfile, InferenceProfileVersion,
-    ListAnalyzerUsageRequest, ListAnalyzerVersionsRequest, ListAnalyzersRequest,
-    ListEmbeddingDefinitionUsageRequest, ListEmbeddingDefinitionVersionsRequest,
-    ListEmbeddingDefinitionsRequest, ListEmbeddingTypeUsageClaimsRequest,
-    ListEmbeddingTypesRequest, ListInferenceAttemptsRequest,
+    GetInferenceCatalogVersionRequest, GetInferenceProfileRequest,
+    GetInferenceProfileVersionRequest, InferenceAttempt, InferenceAuthorizationPolicy,
+    InferenceBudgetPolicy, InferenceBudgetPolicyVersion, InferenceCapability,
+    InferenceCatalogModel, InferenceCatalogVersion, InferenceCredentialGrant,
+    InferenceCredentialMetadata, InferenceEndpoint, InferencePriceDefinition, InferenceProfile,
+    InferenceProfileVersion, ListAnalyzerUsageRequest, ListAnalyzerVersionsRequest,
+    ListAnalyzersRequest, ListEmbeddingDefinitionUsageRequest,
+    ListEmbeddingDefinitionVersionsRequest, ListEmbeddingDefinitionsRequest,
+    ListEmbeddingTypeUsageClaimsRequest, ListEmbeddingTypesRequest, ListInferenceAttemptsRequest,
     ListInferenceAuthorizationPoliciesRequest, ListInferenceBudgetPoliciesRequest,
     ListInferenceBudgetPolicyVersionsRequest, ListInferenceCapabilitiesRequest,
     ListInferenceCatalogVersionsRequest, ListInferenceCredentialGrantsRequest,
     ListInferenceCredentialsRequest, ListInferenceEndpointsRequest, ListInferenceModelsRequest,
-    ListInferencePriceDefinitionsRequest, ListInferenceProfileVersionsRequest,
-    ListInferenceProfilesRequest, PlanSchemaRequest, PlanSchemaResponse,
-    ReactivateAnalyzerVersionRequest, ReactivateAnalyzerVersionResponse,
+    ListInferencePriceDefinitionsRequest, ListInferenceProfileUsageRequest,
+    ListInferenceProfileVersionsRequest, ListInferenceProfilesRequest, PlanSchemaRequest,
+    PlanSchemaResponse, ReactivateAnalyzerVersionRequest, ReactivateAnalyzerVersionResponse,
     ReactivateEmbeddingDefinitionVersionRequest, ReactivateEmbeddingDefinitionVersionResponse,
     ReactivateEmbeddingTypeRequest, ReactivateEmbeddingTypeResponse,
+    ReactivateInferenceProfileVersionRequest, ReactivateInferenceProfileVersionResponse,
     ReconcileEmbeddingTypeUsageClaimsRequest, ReconcileEmbeddingTypeUsageClaimsResponse,
     RetireAnalyzerVersionRequest, RetireAnalyzerVersionResponse,
     RetireEmbeddingDefinitionVersionRequest, RetireEmbeddingDefinitionVersionResponse,
-    RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RotateInferenceCredentialRequest,
+    RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RetireInferenceProfileVersionRequest,
+    RetireInferenceProfileVersionResponse, RotateInferenceCredentialRequest,
     RotateInferenceCredentialResponse, UpdateEmbeddingTypeMetadataRequest,
     UpdateEmbeddingTypeMetadataResponse, ValidateSchemaRequest, ValidateSchemaResponse,
 };
@@ -606,6 +614,191 @@ impl AdminClient {
         )
     }
 
+    pub async fn create_managed_inference_profile(
+        &mut self,
+        request: CreateInferenceProfileRequest,
+    ) -> Result<CreateInferenceProfileResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            managed_inference_profiles,
+            create_inference_profile
+        )
+    }
+
+    pub async fn get_managed_inference_profile(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_profile_id: impl Into<String>,
+    ) -> Result<InferenceProfile> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceProfileRequest {
+                scope: Some(scope),
+                inference_profile_id: inference_profile_id.into(),
+            },
+            managed_inference_profiles,
+            get_inference_profile
+        )?;
+        response.inference_profile.ok_or_else(|| {
+            Error::Message("inference profile response did not include a resource".into())
+        })
+    }
+
+    pub async fn get_managed_inference_catalog_version(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_catalog_version_id: impl Into<String>,
+    ) -> Result<InferenceCatalogVersion> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceCatalogVersionRequest {
+                scope: Some(scope),
+                inference_catalog_version_id: inference_catalog_version_id.into(),
+            },
+            inference_catalog,
+            get_inference_catalog_version
+        )?;
+        response.inference_catalog_version.ok_or_else(|| {
+            Error::Message("inference catalog version response did not include a resource".into())
+        })
+    }
+
+    pub async fn create_managed_inference_profile_version(
+        &mut self,
+        current: &InferenceProfile,
+        mut request: CreateInferenceProfileVersionRequest,
+    ) -> Result<CreateInferenceProfileVersionResponse> {
+        let scope = current
+            .scope
+            .clone()
+            .ok_or_else(|| Error::Message("inference profile did not include a scope".into()))?;
+        request.scope = Some(scope.clone());
+        request.inference_profile_id = current.inference_profile_id.clone();
+        request.profile_precondition = inference_profile_precondition(current)?;
+        let model_version = self
+            .get_managed_inference_catalog_version(scope, request.model_version_id.clone())
+            .await?;
+        install_profile_model_contracts(&mut request, model_version)?;
+        authenticated_unary!(
+            self,
+            request,
+            managed_inference_profiles,
+            create_inference_profile_version
+        )
+    }
+
+    pub async fn get_managed_inference_profile_version(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_profile_version_id: impl Into<String>,
+    ) -> Result<InferenceProfileVersion> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceProfileVersionRequest {
+                scope: Some(scope),
+                inference_profile_version_id: inference_profile_version_id.into(),
+            },
+            managed_inference_profiles,
+            get_inference_profile_version
+        )?;
+        response.inference_profile_version.ok_or_else(|| {
+            Error::Message("inference profile version response did not include a resource".into())
+        })
+    }
+
+    pub async fn activate_managed_inference_profile_version(
+        &mut self,
+        current: &InferenceProfileVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ActivateInferenceProfileVersionResponse> {
+        authenticated_unary!(
+            self,
+            ActivateInferenceProfileVersionRequest {
+                scope: current.scope.clone(),
+                inference_profile_version_id: current.inference_profile_version_id.clone(),
+                precondition: inference_profile_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_profiles,
+            activate_inference_profile_version
+        )
+    }
+
+    pub async fn deprecate_managed_inference_profile_version(
+        &mut self,
+        current: &InferenceProfileVersion,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeprecateInferenceProfileVersionResponse> {
+        authenticated_unary!(
+            self,
+            DeprecateInferenceProfileVersionRequest {
+                scope: current.scope.clone(),
+                inference_profile_version_id: current.inference_profile_version_id.clone(),
+                reason: reason.into(),
+                precondition: inference_profile_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_profiles,
+            deprecate_inference_profile_version
+        )
+    }
+
+    pub async fn reactivate_managed_inference_profile_version(
+        &mut self,
+        current: &InferenceProfileVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ReactivateInferenceProfileVersionResponse> {
+        authenticated_unary!(
+            self,
+            ReactivateInferenceProfileVersionRequest {
+                scope: current.scope.clone(),
+                inference_profile_version_id: current.inference_profile_version_id.clone(),
+                precondition: inference_profile_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_profiles,
+            reactivate_inference_profile_version
+        )
+    }
+
+    pub async fn retire_managed_inference_profile_version(
+        &mut self,
+        current: &InferenceProfileVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<RetireInferenceProfileVersionResponse> {
+        authenticated_unary!(
+            self,
+            RetireInferenceProfileVersionRequest {
+                scope: current.scope.clone(),
+                inference_profile_version_id: current.inference_profile_version_id.clone(),
+                precondition: inference_profile_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_profiles,
+            retire_inference_profile_version
+        )
+    }
+
+    pub async fn delete_managed_inference_profile(
+        &mut self,
+        current: &InferenceProfile,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeleteInferenceProfileResponse> {
+        authenticated_unary!(
+            self,
+            DeleteInferenceProfileRequest {
+                scope: current.scope.clone(),
+                inference_profile_id: current.inference_profile_id.clone(),
+                precondition: inference_profile_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_profiles,
+            delete_inference_profile
+        )
+    }
+
     list_all!(
         list_all_embedding_types,
         ListEmbeddingTypesRequest,
@@ -725,6 +918,14 @@ impl AdminClient {
         managed_inference_profiles,
         list_inference_profile_versions,
         inference_profile_versions
+    );
+    list_all!(
+        list_all_managed_inference_profile_usage,
+        ListInferenceProfileUsageRequest,
+        mycel::common::v1::UsageReference,
+        managed_inference_profiles,
+        list_inference_profile_usage,
+        usage
     );
     list_all!(
         list_all_managed_inference_credentials,
@@ -850,6 +1051,40 @@ fn embedding_type_precondition(
     required_precondition(OpaqueEtag::from(current), "embedding type")
 }
 
+fn inference_profile_precondition(
+    current: &InferenceProfile,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "inference profile")
+}
+
+fn inference_profile_version_precondition(
+    current: &InferenceProfileVersion,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "inference profile version")
+}
+
+fn install_profile_model_contracts(
+    request: &mut CreateInferenceProfileVersionRequest,
+    model_version: InferenceCatalogVersion,
+) -> Result<()> {
+    if model_version.inference_catalog_version_id != request.model_version_id {
+        return Err(Error::Message(
+            "profile model version response did not match the requested identity".into(),
+        ));
+    }
+    let model = match model_version.contract {
+        Some(inference_catalog_version::Contract::Model(model)) => model,
+        _ => {
+            return Err(Error::Message(
+                "profile model version did not contain a model contract".into(),
+            ))
+        }
+    };
+    request.preprocessing_contract = model.preprocessing_contract;
+    request.output_contract = model.output_contract;
+    Ok(())
+}
+
 fn required_precondition(
     etag: OpaqueEtag,
     resource: &str,
@@ -901,6 +1136,69 @@ mod tests {
             .etag,
             vec![8]
         );
+    }
+
+    #[test]
+    fn inference_profile_mutations_require_server_etags() {
+        assert!(inference_profile_precondition(&InferenceProfile::default()).is_err());
+        assert!(
+            inference_profile_version_precondition(&InferenceProfileVersion::default()).is_err()
+        );
+        assert_eq!(
+            inference_profile_version_precondition(&InferenceProfileVersion {
+                etag: vec![9],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![9]
+        );
+    }
+
+    #[test]
+    fn profile_model_contracts_are_installed_from_the_server_version() {
+        let mut request = CreateInferenceProfileVersionRequest {
+            model_version_id: "model-version-1".into(),
+            preprocessing_contract: Some(Default::default()),
+            output_contract: Some(Default::default()),
+            ..Default::default()
+        };
+        let preprocessing = mycel::common::v1::InferencePreprocessingContract {
+            contract_id: "preprocessing-1".into(),
+            structural_fingerprint: vec![1, 2],
+            ..Default::default()
+        };
+        let output = mycel::common::v1::InferenceOutputContract {
+            output_schema_id: "output-1".into(),
+            structural_fingerprint: vec![3, 4],
+            ..Default::default()
+        };
+        install_profile_model_contracts(
+            &mut request,
+            InferenceCatalogVersion {
+                inference_catalog_version_id: "model-version-1".into(),
+                contract: Some(inference_catalog_version::Contract::Model(
+                    mycel::admin::v1::InferenceModelVersion {
+                        preprocessing_contract: Some(preprocessing.clone()),
+                        output_contract: Some(output.clone()),
+                        ..Default::default()
+                    },
+                )),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(request.preprocessing_contract, Some(preprocessing));
+        assert_eq!(request.output_contract, Some(output));
+        assert!(install_profile_model_contracts(
+            &mut request,
+            InferenceCatalogVersion {
+                inference_catalog_version_id: "other".into(),
+                ..Default::default()
+            },
+        )
+        .is_err());
     }
 
     #[test]
