@@ -18,7 +18,8 @@ use mycel::admin::v1::{
     CreateInferenceProfileResponse, CreateInferenceProfileVersionRequest,
     CreateInferenceProfileVersionResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
     DeleteEmbeddingDefinitionRequest, DeleteEmbeddingDefinitionResponse,
-    DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse, DeleteInferenceProfileRequest,
+    DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse, DeleteInferenceCredentialRequest,
+    DeleteInferenceCredentialResponse, DeleteInferenceProfileRequest,
     DeleteInferenceProfileResponse, DeprecateAnalyzerVersionRequest,
     DeprecateAnalyzerVersionResponse, DeprecateEmbeddingDefinitionVersionRequest,
     DeprecateEmbeddingDefinitionVersionResponse, DeprecateEmbeddingTypeRequest,
@@ -30,10 +31,10 @@ use mycel::admin::v1::{
     GetInferenceAuthorizationPolicyRequest, GetInferenceBudgetPolicyRequest,
     GetInferenceBudgetPolicyVersionRequest, GetInferenceBudgetUsageRequest,
     GetInferenceBudgetUsageResponse, GetInferenceCatalogVersionRequest,
-    GetInferenceCredentialGrantRequest, GetInferenceProfileRequest,
-    GetInferenceProfileVersionRequest, InferenceAttempt, InferenceAuthorizationPolicy,
-    InferenceBudgetPolicy, InferenceBudgetPolicyVersion, InferenceCapability,
-    InferenceCatalogModel, InferenceCatalogVersion, InferenceCredentialGrant,
+    GetInferenceCredentialGrantRequest, GetInferenceCredentialMetadataRequest,
+    GetInferenceProfileRequest, GetInferenceProfileVersionRequest, InferenceAttempt,
+    InferenceAuthorizationPolicy, InferenceBudgetPolicy, InferenceBudgetPolicyVersion,
+    InferenceCapability, InferenceCatalogModel, InferenceCatalogVersion, InferenceCredentialGrant,
     InferenceCredentialMetadata, InferenceEndpoint, InferencePriceDefinition, InferenceProfile,
     InferenceProfileVersion, ListAnalyzerUsageRequest, ListAnalyzerVersionsRequest,
     ListAnalyzersRequest, ListEmbeddingDefinitionUsageRequest,
@@ -55,7 +56,8 @@ use mycel::admin::v1::{
     RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RetireInferenceProfileVersionRequest,
     RetireInferenceProfileVersionResponse, RevokeInferenceCredentialGrantRequest,
     RevokeInferenceCredentialGrantResponse, RotateInferenceCredentialRequest,
-    RotateInferenceCredentialResponse, UpdateEmbeddingTypeMetadataRequest,
+    RotateInferenceCredentialResponse, SetInferenceCredentialStatusRequest,
+    SetInferenceCredentialStatusResponse, UpdateEmbeddingTypeMetadataRequest,
     UpdateEmbeddingTypeMetadataResponse, ValidateSchemaRequest, ValidateSchemaResponse,
 };
 
@@ -1187,6 +1189,34 @@ impl AdminClient {
         attempts
     );
 
+    pub async fn get_managed_inference_credential(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_credential_id: impl Into<String>,
+    ) -> Result<InferenceCredentialMetadata> {
+        let inference_credential_id = inference_credential_id.into();
+        let response = authenticated_unary!(
+            self,
+            GetInferenceCredentialMetadataRequest {
+                scope: Some(scope.clone()),
+                inference_credential_id: inference_credential_id.clone(),
+            },
+            managed_inference_credentials,
+            get_inference_credential_metadata
+        )?;
+        let credential = response.credential.ok_or_else(|| {
+            Error::Message("inference credential response did not include metadata".into())
+        })?;
+        if credential.inference_credential_id != inference_credential_id
+            || credential.scope.as_ref() != Some(&scope)
+        {
+            return Err(Error::Message(
+                "inference credential response did not include matching scoped metadata".into(),
+            ));
+        }
+        Ok(credential)
+    }
+
     /// Sends secret material only in the create request and empties the
     /// caller-owned buffer before awaiting the RPC.
     pub async fn create_managed_inference_credential(
@@ -1213,9 +1243,13 @@ impl AdminClient {
     /// caller-owned buffer before awaiting the RPC.
     pub async fn rotate_managed_inference_credential(
         &mut self,
+        current: &InferenceCredentialMetadata,
         mut request: RotateInferenceCredentialRequest,
         secret: &mut Vec<u8>,
     ) -> Result<RotateInferenceCredentialResponse> {
+        request.scope = current.scope.clone();
+        request.inference_credential_id = current.inference_credential_id.clone();
+        request.precondition = inference_credential_precondition(current)?;
         install_write_only_secret(&mut request.secret_value, secret);
         self.authenticated_call(|client| {
             let request = request.clone();
@@ -1229,6 +1263,46 @@ impl AdminClient {
             })
         })
         .await
+    }
+
+    pub async fn set_managed_inference_credential_status(
+        &mut self,
+        current: &InferenceCredentialMetadata,
+        status: mycel::common::v1::InferenceCredentialStatus,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<SetInferenceCredentialStatusResponse> {
+        authenticated_unary!(
+            self,
+            SetInferenceCredentialStatusRequest {
+                scope: current.scope.clone(),
+                inference_credential_id: current.inference_credential_id.clone(),
+                status: status.into(),
+                reason: reason.into(),
+                precondition: inference_credential_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_credentials,
+            set_inference_credential_status
+        )
+    }
+
+    pub async fn delete_managed_inference_credential(
+        &mut self,
+        current: &InferenceCredentialMetadata,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeleteInferenceCredentialResponse> {
+        authenticated_unary!(
+            self,
+            DeleteInferenceCredentialRequest {
+                scope: current.scope.clone(),
+                inference_credential_id: current.inference_credential_id.clone(),
+                precondition: inference_credential_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            managed_inference_credentials,
+            delete_inference_credential
+        )
     }
 }
 
@@ -1272,6 +1346,17 @@ fn inference_credential_grant_precondition(
     current: &InferenceCredentialGrant,
 ) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
     required_precondition(OpaqueEtag::from(current), "inference credential grant")
+}
+
+fn inference_credential_precondition(
+    current: &InferenceCredentialMetadata,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    if current.scope.is_none() || current.inference_credential_id.trim().is_empty() {
+        return Err(Error::Message(
+            "inference credential metadata requires scope and identity".into(),
+        ));
+    }
+    required_precondition(OpaqueEtag::from(current), "inference credential")
 }
 
 fn inference_budget_policy_precondition(
@@ -1370,6 +1455,25 @@ mod tests {
             .unwrap()
             .etag,
             vec![8]
+        );
+    }
+
+    #[test]
+    fn inference_credential_mutations_require_server_etags() {
+        assert!(
+            inference_credential_precondition(&InferenceCredentialMetadata::default()).is_err()
+        );
+        assert_eq!(
+            inference_credential_precondition(&InferenceCredentialMetadata {
+                scope: Some(Default::default()),
+                inference_credential_id: "credential-1".into(),
+                etag: vec![13],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![13]
         );
     }
 

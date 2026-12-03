@@ -327,8 +327,11 @@ parent/version creation, activation, exact limit and price-version contracts,
 and scoped authoritative usage reads with server-derived etag fencing. Managed
 credential-grant and authorization-policy helpers cover create/get/list plus
 revocation or expiration, deriving mandatory optimistic preconditions only from
-fresh server resources. Managed credential create/rotate helpers take a mutable
-secret buffer and empty the caller-owned buffer before awaiting the RPC.
+fresh server resources. Managed credential helpers cover metadata reads,
+create/rotate, active/disabled/revoked status transitions, and deletion. Rotate,
+status, and delete operations derive mandatory optimistic preconditions from the
+current server metadata. Create/rotate take a mutable secret buffer and empty the
+caller-owned buffer before awaiting the RPC.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 
