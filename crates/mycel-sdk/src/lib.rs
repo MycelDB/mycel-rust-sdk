@@ -6,6 +6,8 @@ pub mod config;
 pub mod error;
 pub mod inference;
 pub mod operation;
+pub mod phase3;
+mod phase3_admin;
 pub mod query;
 pub mod revision;
 pub mod semantic;
@@ -34,11 +36,15 @@ pub use client::session::{
 };
 pub use client::Client;
 pub use inference::{
-    inference_attempt_is_terminal, OpaqueInferenceAttemptCursorToken,
+    inference_attempt_is_terminal, InferenceAttemptWatchCursor, OpaqueInferenceAttemptCursorToken,
     OpaqueInferenceAuthorizationRevision,
 };
 pub use operation::{
     new_operation_id, operation_intent_revision, operation_is_terminal, OperationWatchCursor,
+};
+pub use phase3::{
+    plan_schema_request, validate_schema_request, EffectiveCapabilities, ResourceLifecycle,
+    SchemaPlanHandle,
 };
 pub use revision::{
     exact_read_context, latest_read_context, minimum_read_context, read_only_transaction_context,

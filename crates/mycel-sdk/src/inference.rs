@@ -1,5 +1,8 @@
 use mycel::{
-    admin::v1::{InferenceAttempt, InferenceAttemptWatchCursor},
+    admin::v1::{
+        InferenceAttempt, InferenceAttemptWatchCursor as ProtoInferenceAttemptWatchCursor,
+        WatchInferenceAttemptsRequest,
+    },
     common::v1::InferenceAttemptState,
 };
 
@@ -28,7 +31,7 @@ impl OpaqueInferenceAuthorizationRevision {
 pub struct OpaqueInferenceAttemptCursorToken(Vec<u8>);
 
 impl OpaqueInferenceAttemptCursorToken {
-    pub fn from_cursor(cursor: &InferenceAttemptWatchCursor) -> Option<Self> {
+    pub fn from_cursor(cursor: &ProtoInferenceAttemptWatchCursor) -> Option<Self> {
         (!cursor.token.is_empty()).then(|| Self(cursor.token.clone()))
     }
 
@@ -38,6 +41,57 @@ impl OpaqueInferenceAttemptCursorToken {
 
     pub fn into_bytes(self) -> Vec<u8> {
         self.0
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct InferenceAttemptWatchCursor {
+    sequence: String,
+    token: Vec<u8>,
+    expire_time: Option<prost_types::Timestamp>,
+}
+
+impl InferenceAttemptWatchCursor {
+    pub fn from_proto(cursor: ProtoInferenceAttemptWatchCursor) -> crate::Result<Self> {
+        if cursor.sequence == 0 || cursor.token.is_empty() {
+            return Err(crate::Error::Message(
+                "inference attempt watch cursor requires a sequence and opaque token".into(),
+            ));
+        }
+        Ok(Self {
+            sequence: cursor.sequence.to_string(),
+            token: cursor.token,
+            expire_time: cursor.expire_time,
+        })
+    }
+
+    pub fn sequence(&self) -> &str {
+        &self.sequence
+    }
+
+    pub fn to_proto(&self) -> crate::Result<ProtoInferenceAttemptWatchCursor> {
+        let sequence = self
+            .sequence
+            .parse::<u64>()
+            .map_err(|_| crate::Error::Message("invalid inference attempt watch cursor".into()))?;
+        if sequence == 0 || self.token.is_empty() {
+            return Err(crate::Error::Message(
+                "invalid inference attempt watch cursor".into(),
+            ));
+        }
+        Ok(ProtoInferenceAttemptWatchCursor {
+            sequence,
+            token: self.token.clone(),
+            expire_time: self.expire_time,
+        })
+    }
+
+    pub fn resume_request(
+        &self,
+        mut request: WatchInferenceAttemptsRequest,
+    ) -> crate::Result<WatchInferenceAttemptsRequest> {
+        request.cursor = Some(self.to_proto()?);
+        Ok(request)
     }
 }
 
@@ -68,12 +122,21 @@ mod tests {
         assert_eq!(revision.as_bytes(), &[1, 2, 3]);
         assert!(inference_attempt_is_terminal(&attempt));
 
-        let mut cursor = InferenceAttemptWatchCursor {
+        let mut cursor = ProtoInferenceAttemptWatchCursor {
             token: vec![4, 5, 6],
             ..Default::default()
         };
         let token = OpaqueInferenceAttemptCursorToken::from_cursor(&cursor).unwrap();
         cursor.token[0] = 0;
         assert_eq!(token.as_bytes(), &[4, 5, 6]);
+
+        let cursor = InferenceAttemptWatchCursor::from_proto(ProtoInferenceAttemptWatchCursor {
+            sequence: u64::MAX,
+            token: vec![7, 8, 9],
+            expire_time: None,
+        })
+        .unwrap();
+        assert_eq!(cursor.sequence(), "18446744073709551615");
+        assert_eq!(cursor.to_proto().unwrap().token, vec![7, 8, 9]);
     }
 }

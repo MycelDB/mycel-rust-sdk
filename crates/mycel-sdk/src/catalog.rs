@@ -1,14 +1,11 @@
-use mycel::{
-    admin::v1::EmbeddingType,
-    common::v1::{EtagPrecondition, ResourceLifecycle},
-};
+use mycel::{admin::v1::EmbeddingType, common::v1::EtagPrecondition};
 
 /// Optimistic-concurrency token whose contents are intentionally opaque.
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default)]
 pub struct OpaqueEtag(Vec<u8>);
 
 impl OpaqueEtag {
-    pub fn new(value: impl Into<Vec<u8>>) -> Self {
+    pub(crate) fn from_server_bytes(value: impl Into<Vec<u8>>) -> Self {
         Self(value.into())
     }
 
@@ -33,31 +30,11 @@ impl OpaqueEtag {
 
 impl From<&EmbeddingType> for OpaqueEtag {
     fn from(value: &EmbeddingType) -> Self {
-        Self::new(value.etag.clone())
+        Self::from_server_bytes(value.etag.clone())
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum EmbeddingTypeLifecycle {
-    Active,
-    Deprecated,
-    Retired,
-    Deleted,
-}
-
-impl TryFrom<ResourceLifecycle> for EmbeddingTypeLifecycle {
-    type Error = &'static str;
-
-    fn try_from(value: ResourceLifecycle) -> Result<Self, Self::Error> {
-        match value {
-            ResourceLifecycle::Active => Ok(Self::Active),
-            ResourceLifecycle::Deprecated => Ok(Self::Deprecated),
-            ResourceLifecycle::Retired => Ok(Self::Retired),
-            ResourceLifecycle::Deleted => Ok(Self::Deleted),
-            ResourceLifecycle::Unspecified => Err("resource lifecycle is unspecified"),
-        }
-    }
-}
+pub type EmbeddingTypeLifecycle = crate::phase3::ResourceLifecycle;
 
 #[cfg(test)]
 mod tests {
@@ -65,7 +42,10 @@ mod tests {
 
     #[test]
     fn opaque_etag_copies_into_precondition() {
-        let etag = OpaqueEtag::new(vec![1, 2, 3]);
+        let etag = OpaqueEtag::from(&EmbeddingType {
+            etag: vec![1, 2, 3],
+            ..Default::default()
+        });
         let mut precondition = etag.precondition().expect("precondition");
         precondition.etag[0] = 9;
         assert_eq!(etag.as_bytes(), &[1, 2, 3]);
@@ -74,9 +54,12 @@ mod tests {
     #[test]
     fn lifecycle_is_typed() {
         assert_eq!(
-            EmbeddingTypeLifecycle::try_from(ResourceLifecycle::Deprecated),
+            EmbeddingTypeLifecycle::try_from(mycel::common::v1::ResourceLifecycle::Deprecated),
             Ok(EmbeddingTypeLifecycle::Deprecated)
         );
-        assert!(EmbeddingTypeLifecycle::try_from(ResourceLifecycle::Unspecified).is_err());
+        assert!(EmbeddingTypeLifecycle::try_from(
+            mycel::common::v1::ResourceLifecycle::Unspecified
+        )
+        .is_err());
     }
 }

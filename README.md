@@ -304,6 +304,15 @@ while let Some(msg) = stream.message().await? {
 
 Watch helpers refresh/retry only while opening the stream. They do not automatically reconnect or resume if a long-lived stream ends later. Track the last received `event.revision`, reconnect with `after_revision`, and handle `gap` by invalidating or rebuilding local derived state. Dropping the returned stream stops reading; cancel/drop the parent task when stopping early. Global `call_timeout` / `MYCEL_CALL_TIMEOUT` applies to watch streams, so long-lived watchers should usually avoid a short global call timeout.
 
+### Managed catalog and inference helpers
+
+Phase 3 helpers preserve opaque etags, authorization revisions, and reconnectable
+attempt-watch cursors. `SchemaPlanHandle::from_plan` builds fenced apply requests,
+`EffectiveCapabilities` provides typed UX gating, and `AdminClient::list_all_*`
+methods consume replacement catalog/inference pagination without mutating the
+original request. Managed credential create/rotate helpers take a mutable secret
+buffer and empty the caller-owned buffer before awaiting the RPC.
+
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 
 ```rust
