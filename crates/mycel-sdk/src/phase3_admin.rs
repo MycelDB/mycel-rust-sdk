@@ -3,12 +3,15 @@ use std::collections::{HashMap, HashSet};
 use mycel::admin::v1::{
     inference_catalog_version, ActivateAnalyzerVersionRequest, ActivateAnalyzerVersionResponse,
     ActivateEmbeddingDefinitionVersionRequest, ActivateEmbeddingDefinitionVersionResponse,
+    ActivateInferenceBudgetPolicyVersionRequest, ActivateInferenceBudgetPolicyVersionResponse,
     ActivateInferenceProfileVersionRequest, ActivateInferenceProfileVersionResponse, Analyzer,
     AnalyzerVersion, ApplySchemaResponse, CreateAnalyzerRequest, CreateAnalyzerResponse,
     CreateAnalyzerVersionRequest, CreateAnalyzerVersionResponse, CreateEmbeddingDefinitionRequest,
     CreateEmbeddingDefinitionResponse, CreateEmbeddingDefinitionVersionRequest,
     CreateEmbeddingDefinitionVersionResponse, CreateEmbeddingTypeRequest,
-    CreateEmbeddingTypeResponse, CreateInferenceCredentialRequest,
+    CreateEmbeddingTypeResponse, CreateInferenceBudgetPolicyRequest,
+    CreateInferenceBudgetPolicyResponse, CreateInferenceBudgetPolicyVersionRequest,
+    CreateInferenceBudgetPolicyVersionResponse, CreateInferenceCredentialRequest,
     CreateInferenceCredentialResponse, CreateInferenceProfileRequest,
     CreateInferenceProfileResponse, CreateInferenceProfileVersionRequest,
     CreateInferenceProfileVersionResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
@@ -21,6 +24,8 @@ use mycel::admin::v1::{
     DeprecateInferenceProfileVersionResponse, EmbeddingDefinition, EmbeddingDefinitionVersion,
     EmbeddingType, EmbeddingTypeUsageClaim, GetAnalyzerRequest, GetAnalyzerVersionRequest,
     GetEmbeddingDefinitionRequest, GetEmbeddingDefinitionVersionRequest, GetEmbeddingTypeRequest,
+    GetInferenceBudgetPolicyRequest, GetInferenceBudgetPolicyVersionRequest,
+    GetInferenceBudgetUsageRequest, GetInferenceBudgetUsageResponse,
     GetInferenceCatalogVersionRequest, GetInferenceProfileRequest,
     GetInferenceProfileVersionRequest, InferenceAttempt, InferenceAuthorizationPolicy,
     InferenceBudgetPolicy, InferenceBudgetPolicyVersion, InferenceCapability,
@@ -799,6 +804,101 @@ impl AdminClient {
         )
     }
 
+    pub async fn create_managed_inference_budget_policy(
+        &mut self,
+        request: CreateInferenceBudgetPolicyRequest,
+    ) -> Result<CreateInferenceBudgetPolicyResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            inference_budgets,
+            create_inference_budget_policy
+        )
+    }
+
+    pub async fn get_managed_inference_budget_policy(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_budget_policy_id: impl Into<String>,
+    ) -> Result<InferenceBudgetPolicy> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceBudgetPolicyRequest {
+                scope: Some(scope),
+                inference_budget_policy_id: inference_budget_policy_id.into(),
+            },
+            inference_budgets,
+            get_inference_budget_policy
+        )?;
+        response.inference_budget_policy.ok_or_else(|| {
+            Error::Message("inference budget policy response did not include a resource".into())
+        })
+    }
+
+    pub async fn create_managed_inference_budget_policy_version(
+        &mut self,
+        current: &InferenceBudgetPolicy,
+        mut request: CreateInferenceBudgetPolicyVersionRequest,
+    ) -> Result<CreateInferenceBudgetPolicyVersionResponse> {
+        request.scope = current.scope.clone();
+        request.inference_budget_policy_id = current.inference_budget_policy_id.clone();
+        request.policy_precondition = inference_budget_policy_precondition(current)?;
+        authenticated_unary!(
+            self,
+            request,
+            inference_budgets,
+            create_inference_budget_policy_version
+        )
+    }
+
+    pub async fn get_managed_inference_budget_policy_version(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_budget_policy_version_id: impl Into<String>,
+    ) -> Result<InferenceBudgetPolicyVersion> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceBudgetPolicyVersionRequest {
+                scope: Some(scope),
+                inference_budget_policy_version_id: inference_budget_policy_version_id.into(),
+            },
+            inference_budgets,
+            get_inference_budget_policy_version
+        )?;
+        response.inference_budget_policy_version.ok_or_else(|| {
+            Error::Message(
+                "inference budget policy version response did not include a resource".into(),
+            )
+        })
+    }
+
+    pub async fn activate_managed_inference_budget_policy_version(
+        &mut self,
+        current: &InferenceBudgetPolicyVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ActivateInferenceBudgetPolicyVersionResponse> {
+        authenticated_unary!(
+            self,
+            ActivateInferenceBudgetPolicyVersionRequest {
+                scope: current.scope.clone(),
+                inference_budget_policy_version_id: current
+                    .inference_budget_policy_version_id
+                    .clone(),
+                precondition: inference_budget_policy_version_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            inference_budgets,
+            activate_inference_budget_policy_version
+        )
+    }
+
+    pub async fn get_managed_inference_budget_usage(
+        &mut self,
+        request: GetInferenceBudgetUsageRequest,
+    ) -> Result<GetInferenceBudgetUsageResponse> {
+        authenticated_unary!(self, request, inference_budgets, get_inference_budget_usage)
+    }
+
     list_all!(
         list_all_embedding_types,
         ListEmbeddingTypesRequest,
@@ -1051,6 +1151,18 @@ fn embedding_type_precondition(
     required_precondition(OpaqueEtag::from(current), "embedding type")
 }
 
+fn inference_budget_policy_precondition(
+    current: &InferenceBudgetPolicy,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "inference budget policy")
+}
+
+fn inference_budget_policy_version_precondition(
+    current: &InferenceBudgetPolicyVersion,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "inference budget policy version")
+}
+
 fn inference_profile_precondition(
     current: &InferenceProfile,
 ) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
@@ -1135,6 +1247,25 @@ mod tests {
             .unwrap()
             .etag,
             vec![8]
+        );
+    }
+
+    #[test]
+    fn inference_budget_mutations_require_server_etags() {
+        assert!(inference_budget_policy_precondition(&InferenceBudgetPolicy::default()).is_err());
+        assert!(inference_budget_policy_version_precondition(
+            &InferenceBudgetPolicyVersion::default()
+        )
+        .is_err());
+        assert_eq!(
+            inference_budget_policy_version_precondition(&InferenceBudgetPolicyVersion {
+                etag: vec![10],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![10]
         );
     }
 

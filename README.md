@@ -322,8 +322,10 @@ while retaining exact type-claim and profile dependency identities. Managed
 inference-profile helpers provide parent/version creation, exact server model
 contracts, route/privacy/budget dependencies, activation, lifecycle operations,
 deletion, and usage pagination. Profile and version mutations derive opaque etag
-preconditions only from server resources. Managed credential create/rotate
-helpers take a mutable secret buffer
+preconditions only from server resources. Managed budget helpers provide
+parent/version creation, activation, exact limit and price-version contracts,
+and scoped authoritative usage reads with server-derived etag fencing. Managed
+credential create/rotate helpers take a mutable secret buffer
 and empty the caller-owned buffer before awaiting the RPC.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
