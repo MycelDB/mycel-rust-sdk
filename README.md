@@ -331,7 +331,13 @@ fresh server resources. Managed credential helpers cover metadata reads,
 create/rotate, active/disabled/revoked status transitions, and deletion. Rotate,
 status, and delete operations derive mandatory optimistic preconditions from the
 current server metadata. Create/rotate take a mutable secret buffer and empty the
-caller-owned buffer before awaiting the RPC.
+caller-owned buffer before awaiting the RPC. Replacement inference catalog
+helpers cover endpoint, model, capability, and price-definition roots plus
+immutable version creation, activation, and retirement. Version mutations
+re-read current scoped resources before deriving mandatory etag preconditions.
+Model preprocessing,
+output, embedding-type evidence, and fingerprints are installed from an exact
+server model version rather than accepted from UI clients.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 

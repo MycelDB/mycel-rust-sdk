@@ -1,9 +1,11 @@
 use std::collections::{HashMap, HashSet};
 
 use mycel::admin::v1::{
-    inference_catalog_version, ActivateAnalyzerVersionRequest, ActivateAnalyzerVersionResponse,
+    create_inference_catalog_version_request, inference_catalog_version,
+    ActivateAnalyzerVersionRequest, ActivateAnalyzerVersionResponse,
     ActivateEmbeddingDefinitionVersionRequest, ActivateEmbeddingDefinitionVersionResponse,
     ActivateInferenceBudgetPolicyVersionRequest, ActivateInferenceBudgetPolicyVersionResponse,
+    ActivateInferenceCatalogVersionRequest, ActivateInferenceCatalogVersionResponse,
     ActivateInferenceProfileVersionRequest, ActivateInferenceProfileVersionResponse, Analyzer,
     AnalyzerVersion, ApplySchemaResponse, CreateAnalyzerRequest, CreateAnalyzerResponse,
     CreateAnalyzerVersionRequest, CreateAnalyzerVersionResponse, CreateEmbeddingDefinitionRequest,
@@ -12,15 +14,19 @@ use mycel::admin::v1::{
     CreateEmbeddingTypeResponse, CreateInferenceAuthorizationPolicyRequest,
     CreateInferenceAuthorizationPolicyResponse, CreateInferenceBudgetPolicyRequest,
     CreateInferenceBudgetPolicyResponse, CreateInferenceBudgetPolicyVersionRequest,
-    CreateInferenceBudgetPolicyVersionResponse, CreateInferenceCredentialGrantRequest,
+    CreateInferenceBudgetPolicyVersionResponse, CreateInferenceCapabilityRequest,
+    CreateInferenceCapabilityResponse, CreateInferenceCatalogVersionRequest,
+    CreateInferenceCatalogVersionResponse, CreateInferenceCredentialGrantRequest,
     CreateInferenceCredentialGrantResponse, CreateInferenceCredentialRequest,
-    CreateInferenceCredentialResponse, CreateInferenceProfileRequest,
-    CreateInferenceProfileResponse, CreateInferenceProfileVersionRequest,
-    CreateInferenceProfileVersionResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
-    DeleteEmbeddingDefinitionRequest, DeleteEmbeddingDefinitionResponse,
-    DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse, DeleteInferenceCredentialRequest,
-    DeleteInferenceCredentialResponse, DeleteInferenceProfileRequest,
-    DeleteInferenceProfileResponse, DeprecateAnalyzerVersionRequest,
+    CreateInferenceCredentialResponse, CreateInferenceEndpointRequest,
+    CreateInferenceEndpointResponse, CreateInferenceModelRequest, CreateInferenceModelResponse,
+    CreateInferencePriceDefinitionRequest, CreateInferencePriceDefinitionResponse,
+    CreateInferenceProfileRequest, CreateInferenceProfileResponse,
+    CreateInferenceProfileVersionRequest, CreateInferenceProfileVersionResponse,
+    DeleteAnalyzerRequest, DeleteAnalyzerResponse, DeleteEmbeddingDefinitionRequest,
+    DeleteEmbeddingDefinitionResponse, DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse,
+    DeleteInferenceCredentialRequest, DeleteInferenceCredentialResponse,
+    DeleteInferenceProfileRequest, DeleteInferenceProfileResponse, DeprecateAnalyzerVersionRequest,
     DeprecateAnalyzerVersionResponse, DeprecateEmbeddingDefinitionVersionRequest,
     DeprecateEmbeddingDefinitionVersionResponse, DeprecateEmbeddingTypeRequest,
     DeprecateEmbeddingTypeResponse, DeprecateInferenceProfileVersionRequest,
@@ -30,16 +36,19 @@ use mycel::admin::v1::{
     GetEmbeddingDefinitionRequest, GetEmbeddingDefinitionVersionRequest, GetEmbeddingTypeRequest,
     GetInferenceAuthorizationPolicyRequest, GetInferenceBudgetPolicyRequest,
     GetInferenceBudgetPolicyVersionRequest, GetInferenceBudgetUsageRequest,
-    GetInferenceBudgetUsageResponse, GetInferenceCatalogVersionRequest,
-    GetInferenceCredentialGrantRequest, GetInferenceCredentialMetadataRequest,
-    GetInferenceProfileRequest, GetInferenceProfileVersionRequest, InferenceAttempt,
-    InferenceAuthorizationPolicy, InferenceBudgetPolicy, InferenceBudgetPolicyVersion,
-    InferenceCapability, InferenceCatalogModel, InferenceCatalogVersion, InferenceCredentialGrant,
-    InferenceCredentialMetadata, InferenceEndpoint, InferencePriceDefinition, InferenceProfile,
-    InferenceProfileVersion, ListAnalyzerUsageRequest, ListAnalyzerVersionsRequest,
-    ListAnalyzersRequest, ListEmbeddingDefinitionUsageRequest,
-    ListEmbeddingDefinitionVersionsRequest, ListEmbeddingDefinitionsRequest,
-    ListEmbeddingTypeUsageClaimsRequest, ListEmbeddingTypesRequest, ListInferenceAttemptsRequest,
+    GetInferenceBudgetUsageResponse, GetInferenceCapabilityRequest,
+    GetInferenceCatalogVersionRequest, GetInferenceCredentialGrantRequest,
+    GetInferenceCredentialMetadataRequest, GetInferenceEndpointRequest, GetInferenceModelRequest,
+    GetInferencePriceDefinitionRequest, GetInferenceProfileRequest,
+    GetInferenceProfileVersionRequest, InferenceAttempt, InferenceAuthorizationPolicy,
+    InferenceBudgetPolicy, InferenceBudgetPolicyVersion, InferenceCapability,
+    InferenceCatalogModel, InferenceCatalogResourceKind, InferenceCatalogVersion,
+    InferenceCredentialGrant, InferenceCredentialMetadata, InferenceEndpoint,
+    InferenceModelVersion, InferencePriceDefinition, InferenceProfile, InferenceProfileVersion,
+    ListAnalyzerUsageRequest, ListAnalyzerVersionsRequest, ListAnalyzersRequest,
+    ListEmbeddingDefinitionUsageRequest, ListEmbeddingDefinitionVersionsRequest,
+    ListEmbeddingDefinitionsRequest, ListEmbeddingTypeUsageClaimsRequest,
+    ListEmbeddingTypesRequest, ListInferenceAttemptsRequest,
     ListInferenceAuthorizationPoliciesRequest, ListInferenceBudgetPoliciesRequest,
     ListInferenceBudgetPolicyVersionsRequest, ListInferenceCapabilitiesRequest,
     ListInferenceCatalogVersionsRequest, ListInferenceCredentialGrantsRequest,
@@ -53,7 +62,8 @@ use mycel::admin::v1::{
     ReconcileEmbeddingTypeUsageClaimsRequest, ReconcileEmbeddingTypeUsageClaimsResponse,
     RetireAnalyzerVersionRequest, RetireAnalyzerVersionResponse,
     RetireEmbeddingDefinitionVersionRequest, RetireEmbeddingDefinitionVersionResponse,
-    RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RetireInferenceProfileVersionRequest,
+    RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RetireInferenceCatalogVersionRequest,
+    RetireInferenceCatalogVersionResponse, RetireInferenceProfileVersionRequest,
     RetireInferenceProfileVersionResponse, RevokeInferenceCredentialGrantRequest,
     RevokeInferenceCredentialGrantResponse, RotateInferenceCredentialRequest,
     RotateInferenceCredentialResponse, SetInferenceCredentialStatusRequest,
@@ -626,6 +636,341 @@ impl AdminClient {
         )
     }
 
+    pub async fn create_managed_inference_endpoint(
+        &mut self,
+        request: CreateInferenceEndpointRequest,
+    ) -> Result<CreateInferenceEndpointResponse> {
+        authenticated_unary!(self, request, inference_catalog, create_inference_endpoint)
+    }
+
+    pub async fn create_managed_inference_model(
+        &mut self,
+        mut request: CreateInferenceModelRequest,
+        contract_source_version_id: impl Into<String>,
+    ) -> Result<CreateInferenceModelResponse> {
+        let scope = request
+            .scope
+            .clone()
+            .ok_or_else(|| Error::Message("inference model request requires a scope".into()))?;
+        let source = self
+            .get_managed_inference_catalog_version(scope, contract_source_version_id)
+            .await?;
+        install_catalog_model_contracts(
+            request.initial_version.as_mut().ok_or_else(|| {
+                Error::Message("inference model request requires an initial version".into())
+            })?,
+            source,
+        )?;
+        authenticated_unary!(self, request, inference_catalog, create_inference_model)
+    }
+
+    pub async fn create_managed_inference_capability(
+        &mut self,
+        request: CreateInferenceCapabilityRequest,
+    ) -> Result<CreateInferenceCapabilityResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            inference_catalog,
+            create_inference_capability
+        )
+    }
+
+    pub async fn create_managed_inference_price_definition(
+        &mut self,
+        request: CreateInferencePriceDefinitionRequest,
+    ) -> Result<CreateInferencePriceDefinitionResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            inference_catalog,
+            create_inference_price_definition
+        )
+    }
+
+    pub async fn get_managed_inference_endpoint(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_endpoint_id: impl Into<String>,
+    ) -> Result<InferenceEndpoint> {
+        let inference_endpoint_id = inference_endpoint_id.into();
+        let response = authenticated_unary!(
+            self,
+            GetInferenceEndpointRequest {
+                scope: Some(scope.clone()),
+                inference_endpoint_id: inference_endpoint_id.clone(),
+            },
+            inference_catalog,
+            get_inference_endpoint
+        )?;
+        let resource = response.inference_endpoint.ok_or_else(|| {
+            Error::Message("inference endpoint response did not include a resource".into())
+        })?;
+        require_scoped_catalog_resource(
+            resource.scope.as_ref(),
+            &scope,
+            &resource.inference_endpoint_id,
+            &inference_endpoint_id,
+            "inference endpoint",
+        )?;
+        Ok(resource)
+    }
+
+    pub async fn get_managed_inference_model(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_model_id: impl Into<String>,
+    ) -> Result<InferenceCatalogModel> {
+        let inference_model_id = inference_model_id.into();
+        let response = authenticated_unary!(
+            self,
+            GetInferenceModelRequest {
+                scope: Some(scope.clone()),
+                inference_model_id: inference_model_id.clone(),
+            },
+            inference_catalog,
+            get_inference_model
+        )?;
+        let resource = response.inference_model.ok_or_else(|| {
+            Error::Message("inference model response did not include a resource".into())
+        })?;
+        require_scoped_catalog_resource(
+            resource.scope.as_ref(),
+            &scope,
+            &resource.inference_model_id,
+            &inference_model_id,
+            "inference model",
+        )?;
+        Ok(resource)
+    }
+
+    pub async fn get_managed_inference_capability(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_capability_id: impl Into<String>,
+    ) -> Result<InferenceCapability> {
+        let inference_capability_id = inference_capability_id.into();
+        let response = authenticated_unary!(
+            self,
+            GetInferenceCapabilityRequest {
+                scope: Some(scope.clone()),
+                inference_capability_id: inference_capability_id.clone(),
+            },
+            inference_catalog,
+            get_inference_capability
+        )?;
+        let resource = response.inference_capability.ok_or_else(|| {
+            Error::Message("inference capability response did not include a resource".into())
+        })?;
+        require_scoped_catalog_resource(
+            resource.scope.as_ref(),
+            &scope,
+            &resource.inference_capability_id,
+            &inference_capability_id,
+            "inference capability",
+        )?;
+        Ok(resource)
+    }
+
+    pub async fn get_managed_inference_price_definition(
+        &mut self,
+        scope: mycel::common::v1::ResourceScope,
+        inference_price_definition_id: impl Into<String>,
+    ) -> Result<InferencePriceDefinition> {
+        let inference_price_definition_id = inference_price_definition_id.into();
+        let response = authenticated_unary!(
+            self,
+            GetInferencePriceDefinitionRequest {
+                scope: Some(scope.clone()),
+                inference_price_definition_id: inference_price_definition_id.clone(),
+            },
+            inference_catalog,
+            get_inference_price_definition
+        )?;
+        let resource = response.inference_price_definition.ok_or_else(|| {
+            Error::Message("inference price definition response did not include a resource".into())
+        })?;
+        require_scoped_catalog_resource(
+            resource.scope.as_ref(),
+            &scope,
+            &resource.inference_price_definition_id,
+            &inference_price_definition_id,
+            "inference price definition",
+        )?;
+        Ok(resource)
+    }
+
+    pub async fn create_managed_inference_endpoint_version(
+        &mut self,
+        current: &InferenceEndpoint,
+        mut request: CreateInferenceCatalogVersionRequest,
+    ) -> Result<CreateInferenceCatalogVersionResponse> {
+        let scope = current
+            .scope
+            .clone()
+            .ok_or_else(|| Error::Message("inference endpoint did not include a scope".into()))?;
+        let current = self
+            .get_managed_inference_endpoint(scope, current.inference_endpoint_id.clone())
+            .await?;
+        request.scope = current.scope.clone();
+        request.resource_kind = InferenceCatalogResourceKind::Endpoint.into();
+        request.resource_id = current.inference_endpoint_id.clone();
+        request.resource_precondition = inference_endpoint_precondition(&current)?;
+        require_catalog_contract(&request.contract, InferenceCatalogResourceKind::Endpoint)?;
+        authenticated_unary!(
+            self,
+            request,
+            inference_catalog,
+            create_inference_catalog_version
+        )
+    }
+
+    pub async fn create_managed_inference_model_version(
+        &mut self,
+        current: &InferenceCatalogModel,
+        mut request: CreateInferenceCatalogVersionRequest,
+        contract_source_version_id: impl Into<String>,
+    ) -> Result<CreateInferenceCatalogVersionResponse> {
+        let scope = current
+            .scope
+            .clone()
+            .ok_or_else(|| Error::Message("inference model did not include a scope".into()))?;
+        let current = self
+            .get_managed_inference_model(scope.clone(), current.inference_model_id.clone())
+            .await?;
+        let source = self
+            .get_managed_inference_catalog_version(scope.clone(), contract_source_version_id)
+            .await?;
+        let target = match request.contract.as_mut() {
+            Some(create_inference_catalog_version_request::Contract::Model(model)) => model,
+            _ => {
+                return Err(Error::Message(
+                    "inference model version request requires a model contract".into(),
+                ))
+            }
+        };
+        install_catalog_model_contracts(target, source)?;
+        request.scope = Some(scope);
+        request.resource_kind = InferenceCatalogResourceKind::Model.into();
+        request.resource_id = current.inference_model_id.clone();
+        request.resource_precondition = inference_model_precondition(&current)?;
+        authenticated_unary!(
+            self,
+            request,
+            inference_catalog,
+            create_inference_catalog_version
+        )
+    }
+
+    pub async fn create_managed_inference_capability_version(
+        &mut self,
+        current: &InferenceCapability,
+        mut request: CreateInferenceCatalogVersionRequest,
+    ) -> Result<CreateInferenceCatalogVersionResponse> {
+        let scope = current
+            .scope
+            .clone()
+            .ok_or_else(|| Error::Message("inference capability did not include a scope".into()))?;
+        let current = self
+            .get_managed_inference_capability(scope, current.inference_capability_id.clone())
+            .await?;
+        request.scope = current.scope.clone();
+        request.resource_kind = InferenceCatalogResourceKind::Capability.into();
+        request.resource_id = current.inference_capability_id.clone();
+        request.resource_precondition = inference_capability_precondition(&current)?;
+        require_catalog_contract(&request.contract, InferenceCatalogResourceKind::Capability)?;
+        authenticated_unary!(
+            self,
+            request,
+            inference_catalog,
+            create_inference_catalog_version
+        )
+    }
+
+    pub async fn create_managed_inference_price_definition_version(
+        &mut self,
+        current: &InferencePriceDefinition,
+        mut request: CreateInferenceCatalogVersionRequest,
+    ) -> Result<CreateInferenceCatalogVersionResponse> {
+        let scope = current.scope.clone().ok_or_else(|| {
+            Error::Message("inference price definition did not include a scope".into())
+        })?;
+        let current = self
+            .get_managed_inference_price_definition(
+                scope,
+                current.inference_price_definition_id.clone(),
+            )
+            .await?;
+        request.scope = current.scope.clone();
+        request.resource_kind = InferenceCatalogResourceKind::PriceDefinition.into();
+        request.resource_id = current.inference_price_definition_id.clone();
+        request.resource_precondition = inference_price_definition_precondition(&current)?;
+        require_catalog_contract(
+            &request.contract,
+            InferenceCatalogResourceKind::PriceDefinition,
+        )?;
+        authenticated_unary!(
+            self,
+            request,
+            inference_catalog,
+            create_inference_catalog_version
+        )
+    }
+
+    pub async fn activate_managed_inference_catalog_version(
+        &mut self,
+        current: &InferenceCatalogVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ActivateInferenceCatalogVersionResponse> {
+        let scope = current.scope.clone().ok_or_else(|| {
+            Error::Message("inference catalog version did not include a scope".into())
+        })?;
+        let current = self
+            .get_managed_inference_catalog_version(
+                scope,
+                current.inference_catalog_version_id.clone(),
+            )
+            .await?;
+        authenticated_unary!(
+            self,
+            ActivateInferenceCatalogVersionRequest {
+                scope: current.scope.clone(),
+                inference_catalog_version_id: current.inference_catalog_version_id.clone(),
+                precondition: inference_catalog_version_precondition(&current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            inference_catalog,
+            activate_inference_catalog_version
+        )
+    }
+
+    pub async fn retire_managed_inference_catalog_version(
+        &mut self,
+        current: &InferenceCatalogVersion,
+        idempotency_key: impl Into<String>,
+    ) -> Result<RetireInferenceCatalogVersionResponse> {
+        let scope = current.scope.clone().ok_or_else(|| {
+            Error::Message("inference catalog version did not include a scope".into())
+        })?;
+        let current = self
+            .get_managed_inference_catalog_version(
+                scope,
+                current.inference_catalog_version_id.clone(),
+            )
+            .await?;
+        authenticated_unary!(
+            self,
+            RetireInferenceCatalogVersionRequest {
+                scope: current.scope.clone(),
+                inference_catalog_version_id: current.inference_catalog_version_id.clone(),
+                precondition: inference_catalog_version_precondition(&current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            inference_catalog,
+            retire_inference_catalog_version
+        )
+    }
+
     pub async fn create_managed_inference_profile(
         &mut self,
         request: CreateInferenceProfileRequest,
@@ -662,18 +1007,27 @@ impl AdminClient {
         scope: mycel::common::v1::ResourceScope,
         inference_catalog_version_id: impl Into<String>,
     ) -> Result<InferenceCatalogVersion> {
+        let inference_catalog_version_id = inference_catalog_version_id.into();
         let response = authenticated_unary!(
             self,
             GetInferenceCatalogVersionRequest {
-                scope: Some(scope),
-                inference_catalog_version_id: inference_catalog_version_id.into(),
+                scope: Some(scope.clone()),
+                inference_catalog_version_id: inference_catalog_version_id.clone(),
             },
             inference_catalog,
             get_inference_catalog_version
         )?;
-        response.inference_catalog_version.ok_or_else(|| {
+        let version = response.inference_catalog_version.ok_or_else(|| {
             Error::Message("inference catalog version response did not include a resource".into())
-        })
+        })?;
+        require_scoped_catalog_resource(
+            version.scope.as_ref(),
+            &scope,
+            &version.inference_catalog_version_id,
+            &inference_catalog_version_id,
+            "inference catalog version",
+        )?;
+        Ok(version)
     }
 
     pub async fn create_managed_inference_profile_version(
@@ -1359,6 +1713,137 @@ fn inference_credential_precondition(
     required_precondition(OpaqueEtag::from(current), "inference credential")
 }
 
+fn inference_endpoint_precondition(
+    current: &InferenceEndpoint,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    require_catalog_identity(
+        current.scope.as_ref(),
+        &current.inference_endpoint_id,
+        "inference endpoint",
+    )?;
+    required_precondition(OpaqueEtag::from(current), "inference endpoint")
+}
+
+fn inference_model_precondition(
+    current: &InferenceCatalogModel,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    require_catalog_identity(
+        current.scope.as_ref(),
+        &current.inference_model_id,
+        "inference model",
+    )?;
+    required_precondition(OpaqueEtag::from(current), "inference model")
+}
+
+fn inference_capability_precondition(
+    current: &InferenceCapability,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    require_catalog_identity(
+        current.scope.as_ref(),
+        &current.inference_capability_id,
+        "inference capability",
+    )?;
+    required_precondition(OpaqueEtag::from(current), "inference capability")
+}
+
+fn inference_price_definition_precondition(
+    current: &InferencePriceDefinition,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    require_catalog_identity(
+        current.scope.as_ref(),
+        &current.inference_price_definition_id,
+        "inference price definition",
+    )?;
+    required_precondition(OpaqueEtag::from(current), "inference price definition")
+}
+
+fn inference_catalog_version_precondition(
+    current: &InferenceCatalogVersion,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    require_catalog_identity(
+        current.scope.as_ref(),
+        &current.inference_catalog_version_id,
+        "inference catalog version",
+    )?;
+    required_precondition(OpaqueEtag::from(current), "inference catalog version")
+}
+
+fn require_catalog_identity(
+    scope: Option<&mycel::common::v1::ResourceScope>,
+    identity: &str,
+    resource: &str,
+) -> Result<()> {
+    if scope.is_none() || identity.trim().is_empty() {
+        return Err(Error::Message(format!(
+            "{resource} metadata requires scope and identity"
+        )));
+    }
+    Ok(())
+}
+
+fn require_scoped_catalog_resource(
+    actual_scope: Option<&mycel::common::v1::ResourceScope>,
+    expected_scope: &mycel::common::v1::ResourceScope,
+    actual_id: &str,
+    expected_id: &str,
+    resource: &str,
+) -> Result<()> {
+    if actual_scope != Some(expected_scope) || actual_id != expected_id {
+        return Err(Error::Message(format!(
+            "{resource} response did not include matching scoped metadata"
+        )));
+    }
+    Ok(())
+}
+
+fn require_catalog_contract(
+    contract: &Option<create_inference_catalog_version_request::Contract>,
+    expected: InferenceCatalogResourceKind,
+) -> Result<()> {
+    let matches = matches!(
+        (contract, expected),
+        (
+            Some(create_inference_catalog_version_request::Contract::Endpoint(_)),
+            InferenceCatalogResourceKind::Endpoint
+        ) | (
+            Some(create_inference_catalog_version_request::Contract::Model(_)),
+            InferenceCatalogResourceKind::Model
+        ) | (
+            Some(create_inference_catalog_version_request::Contract::Capability(_)),
+            InferenceCatalogResourceKind::Capability
+        ) | (
+            Some(create_inference_catalog_version_request::Contract::PriceDefinition(_)),
+            InferenceCatalogResourceKind::PriceDefinition
+        )
+    );
+    if !matches {
+        return Err(Error::Message(
+            "inference catalog version contract did not match the resource kind".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn install_catalog_model_contracts(
+    target: &mut InferenceModelVersion,
+    source: InferenceCatalogVersion,
+) -> Result<()> {
+    let source = match source.contract {
+        Some(inference_catalog_version::Contract::Model(model)) => model,
+        _ => {
+            return Err(Error::Message(
+                "model contract source did not contain a model contract".into(),
+            ))
+        }
+    };
+    target.kind = source.kind;
+    target.embedding_type_id = source.embedding_type_id;
+    target.embedding_type_fingerprint = source.embedding_type_fingerprint;
+    target.preprocessing_contract = source.preprocessing_contract;
+    target.output_contract = source.output_contract;
+    Ok(())
+}
+
 fn inference_budget_policy_precondition(
     current: &InferenceBudgetPolicy,
 ) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
@@ -1456,6 +1941,72 @@ mod tests {
             .etag,
             vec![8]
         );
+    }
+
+    #[test]
+    fn inference_catalog_mutations_require_server_etags() {
+        assert!(inference_endpoint_precondition(&InferenceEndpoint::default()).is_err());
+        assert!(
+            inference_catalog_version_precondition(&InferenceCatalogVersion::default()).is_err()
+        );
+        assert_eq!(
+            inference_endpoint_precondition(&InferenceEndpoint {
+                scope: Some(Default::default()),
+                inference_endpoint_id: "endpoint-1".into(),
+                etag: vec![11],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![11]
+        );
+        assert_eq!(
+            inference_catalog_version_precondition(&InferenceCatalogVersion {
+                scope: Some(Default::default()),
+                inference_catalog_version_id: "version-1".into(),
+                etag: vec![12],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![12]
+        );
+    }
+
+    #[test]
+    fn catalog_model_contracts_are_installed_from_the_server_version() {
+        let mut target = InferenceModelVersion {
+            kind: 999,
+            provider_model_name: "provider-model".into(),
+            embedding_type_id: "client-type".into(),
+            embedding_type_fingerprint: vec![1],
+            ..Default::default()
+        };
+        install_catalog_model_contracts(
+            &mut target,
+            InferenceCatalogVersion {
+                contract: Some(inference_catalog_version::Contract::Model(
+                    InferenceModelVersion {
+                        kind: 2,
+                        embedding_type_id: "server-type".into(),
+                        embedding_type_fingerprint: vec![2],
+                        preprocessing_contract: Some(Default::default()),
+                        output_contract: Some(Default::default()),
+                        ..Default::default()
+                    },
+                )),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(target.kind, 2);
+        assert_eq!(target.provider_model_name, "provider-model");
+        assert_eq!(target.embedding_type_id, "server-type");
+        assert_eq!(target.embedding_type_fingerprint, vec![2]);
+        assert!(target.preprocessing_contract.is_some());
+        assert!(target.output_contract.is_some());
     }
 
     #[test]
