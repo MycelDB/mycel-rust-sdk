@@ -325,8 +325,10 @@ deletion, and usage pagination. Profile and version mutations derive opaque etag
 preconditions only from server resources. Managed budget helpers provide
 parent/version creation, activation, exact limit and price-version contracts,
 and scoped authoritative usage reads with server-derived etag fencing. Managed
-credential create/rotate helpers take a mutable secret buffer
-and empty the caller-owned buffer before awaiting the RPC.
+credential-grant and authorization-policy helpers cover create/get/list plus
+revocation or expiration, deriving mandatory optimistic preconditions only from
+fresh server resources. Managed credential create/rotate helpers take a mutable
+secret buffer and empty the caller-owned buffer before awaiting the RPC.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 

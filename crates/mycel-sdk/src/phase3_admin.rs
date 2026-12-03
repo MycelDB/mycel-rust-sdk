@@ -9,9 +9,11 @@ use mycel::admin::v1::{
     CreateAnalyzerVersionRequest, CreateAnalyzerVersionResponse, CreateEmbeddingDefinitionRequest,
     CreateEmbeddingDefinitionResponse, CreateEmbeddingDefinitionVersionRequest,
     CreateEmbeddingDefinitionVersionResponse, CreateEmbeddingTypeRequest,
-    CreateEmbeddingTypeResponse, CreateInferenceBudgetPolicyRequest,
+    CreateEmbeddingTypeResponse, CreateInferenceAuthorizationPolicyRequest,
+    CreateInferenceAuthorizationPolicyResponse, CreateInferenceBudgetPolicyRequest,
     CreateInferenceBudgetPolicyResponse, CreateInferenceBudgetPolicyVersionRequest,
-    CreateInferenceBudgetPolicyVersionResponse, CreateInferenceCredentialRequest,
+    CreateInferenceBudgetPolicyVersionResponse, CreateInferenceCredentialGrantRequest,
+    CreateInferenceCredentialGrantResponse, CreateInferenceCredentialRequest,
     CreateInferenceCredentialResponse, CreateInferenceProfileRequest,
     CreateInferenceProfileResponse, CreateInferenceProfileVersionRequest,
     CreateInferenceProfileVersionResponse, DeleteAnalyzerRequest, DeleteAnalyzerResponse,
@@ -22,11 +24,13 @@ use mycel::admin::v1::{
     DeprecateEmbeddingDefinitionVersionResponse, DeprecateEmbeddingTypeRequest,
     DeprecateEmbeddingTypeResponse, DeprecateInferenceProfileVersionRequest,
     DeprecateInferenceProfileVersionResponse, EmbeddingDefinition, EmbeddingDefinitionVersion,
-    EmbeddingType, EmbeddingTypeUsageClaim, GetAnalyzerRequest, GetAnalyzerVersionRequest,
+    EmbeddingType, EmbeddingTypeUsageClaim, ExpireInferenceAuthorizationPolicyRequest,
+    ExpireInferenceAuthorizationPolicyResponse, GetAnalyzerRequest, GetAnalyzerVersionRequest,
     GetEmbeddingDefinitionRequest, GetEmbeddingDefinitionVersionRequest, GetEmbeddingTypeRequest,
-    GetInferenceBudgetPolicyRequest, GetInferenceBudgetPolicyVersionRequest,
-    GetInferenceBudgetUsageRequest, GetInferenceBudgetUsageResponse,
-    GetInferenceCatalogVersionRequest, GetInferenceProfileRequest,
+    GetInferenceAuthorizationPolicyRequest, GetInferenceBudgetPolicyRequest,
+    GetInferenceBudgetPolicyVersionRequest, GetInferenceBudgetUsageRequest,
+    GetInferenceBudgetUsageResponse, GetInferenceCatalogVersionRequest,
+    GetInferenceCredentialGrantRequest, GetInferenceProfileRequest,
     GetInferenceProfileVersionRequest, InferenceAttempt, InferenceAuthorizationPolicy,
     InferenceBudgetPolicy, InferenceBudgetPolicyVersion, InferenceCapability,
     InferenceCatalogModel, InferenceCatalogVersion, InferenceCredentialGrant,
@@ -49,7 +53,8 @@ use mycel::admin::v1::{
     RetireAnalyzerVersionRequest, RetireAnalyzerVersionResponse,
     RetireEmbeddingDefinitionVersionRequest, RetireEmbeddingDefinitionVersionResponse,
     RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RetireInferenceProfileVersionRequest,
-    RetireInferenceProfileVersionResponse, RotateInferenceCredentialRequest,
+    RetireInferenceProfileVersionResponse, RevokeInferenceCredentialGrantRequest,
+    RevokeInferenceCredentialGrantResponse, RotateInferenceCredentialRequest,
     RotateInferenceCredentialResponse, UpdateEmbeddingTypeMetadataRequest,
     UpdateEmbeddingTypeMetadataResponse, ValidateSchemaRequest, ValidateSchemaResponse,
 };
@@ -899,6 +904,112 @@ impl AdminClient {
         authenticated_unary!(self, request, inference_budgets, get_inference_budget_usage)
     }
 
+    pub async fn create_inference_credential_grant(
+        &mut self,
+        request: CreateInferenceCredentialGrantRequest,
+    ) -> Result<CreateInferenceCredentialGrantResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            inference_authorization,
+            create_inference_credential_grant
+        )
+    }
+
+    pub async fn get_inference_credential_grant(
+        &mut self,
+        resource_scope: mycel::common::v1::ResourceScope,
+        inference_credential_grant_id: impl Into<String>,
+    ) -> Result<InferenceCredentialGrant> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceCredentialGrantRequest {
+                resource_scope: Some(resource_scope),
+                inference_credential_grant_id: inference_credential_grant_id.into(),
+            },
+            inference_authorization,
+            get_inference_credential_grant
+        )?;
+        response.grant.ok_or_else(|| {
+            Error::Message("inference credential grant response did not include a resource".into())
+        })
+    }
+
+    pub async fn revoke_inference_credential_grant(
+        &mut self,
+        current: &InferenceCredentialGrant,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<RevokeInferenceCredentialGrantResponse> {
+        authenticated_unary!(
+            self,
+            RevokeInferenceCredentialGrantRequest {
+                resource_scope: current.resource_scope.clone(),
+                inference_credential_grant_id: current.inference_credential_grant_id.clone(),
+                reason: reason.into(),
+                precondition: inference_credential_grant_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            inference_authorization,
+            revoke_inference_credential_grant
+        )
+    }
+
+    pub async fn create_inference_authorization_policy(
+        &mut self,
+        request: CreateInferenceAuthorizationPolicyRequest,
+    ) -> Result<CreateInferenceAuthorizationPolicyResponse> {
+        authenticated_unary!(
+            self,
+            request,
+            inference_authorization,
+            create_inference_authorization_policy
+        )
+    }
+
+    pub async fn get_inference_authorization_policy(
+        &mut self,
+        resource_scope: mycel::common::v1::ResourceScope,
+        inference_authorization_policy_id: impl Into<String>,
+    ) -> Result<InferenceAuthorizationPolicy> {
+        let response = authenticated_unary!(
+            self,
+            GetInferenceAuthorizationPolicyRequest {
+                resource_scope: Some(resource_scope),
+                inference_authorization_policy_id: inference_authorization_policy_id.into(),
+            },
+            inference_authorization,
+            get_inference_authorization_policy
+        )?;
+        response.policy.ok_or_else(|| {
+            Error::Message(
+                "inference authorization policy response did not include a resource".into(),
+            )
+        })
+    }
+
+    pub async fn expire_inference_authorization_policy(
+        &mut self,
+        current: &InferenceAuthorizationPolicy,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ExpireInferenceAuthorizationPolicyResponse> {
+        authenticated_unary!(
+            self,
+            ExpireInferenceAuthorizationPolicyRequest {
+                resource_scope: current.resource_scope.clone(),
+                inference_authorization_policy_id: current
+                    .inference_authorization_policy_id
+                    .clone(),
+                reason: reason.into(),
+                precondition: inference_authorization_policy_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            inference_authorization,
+            expire_inference_authorization_policy
+        )
+    }
+
     list_all!(
         list_all_embedding_types,
         ListEmbeddingTypesRequest,
@@ -1151,6 +1262,18 @@ fn embedding_type_precondition(
     required_precondition(OpaqueEtag::from(current), "embedding type")
 }
 
+fn inference_authorization_policy_precondition(
+    current: &InferenceAuthorizationPolicy,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "inference authorization policy")
+}
+
+fn inference_credential_grant_precondition(
+    current: &InferenceCredentialGrant,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    required_precondition(OpaqueEtag::from(current), "inference credential grant")
+}
+
 fn inference_budget_policy_precondition(
     current: &InferenceBudgetPolicy,
 ) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
@@ -1247,6 +1370,37 @@ mod tests {
             .unwrap()
             .etag,
             vec![8]
+        );
+    }
+
+    #[test]
+    fn inference_authorization_mutations_require_server_etags() {
+        assert!(
+            inference_credential_grant_precondition(&InferenceCredentialGrant::default()).is_err()
+        );
+        assert!(inference_authorization_policy_precondition(
+            &InferenceAuthorizationPolicy::default()
+        )
+        .is_err());
+        assert_eq!(
+            inference_credential_grant_precondition(&InferenceCredentialGrant {
+                etag: vec![11],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![11]
+        );
+        assert_eq!(
+            inference_authorization_policy_precondition(&InferenceAuthorizationPolicy {
+                etag: vec![12],
+                ..Default::default()
+            })
+            .unwrap()
+            .unwrap()
+            .etag,
+            vec![12]
         );
     }
 
