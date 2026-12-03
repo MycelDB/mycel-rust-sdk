@@ -1,26 +1,53 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use mycel::admin::v1::{
-    Analyzer, AnalyzerVersion, ApplySchemaResponse, CreateInferenceCredentialRequest,
-    CreateInferenceCredentialResponse, EmbeddingDefinition, EmbeddingDefinitionVersion,
-    EmbeddingTypeUsageClaim, InferenceAttempt, InferenceAuthorizationPolicy, InferenceBudgetPolicy,
+    Analyzer, AnalyzerVersion, ApplySchemaResponse, CreateEmbeddingTypeRequest,
+    CreateEmbeddingTypeResponse, CreateInferenceCredentialRequest,
+    CreateInferenceCredentialResponse, DeleteEmbeddingTypeRequest, DeleteEmbeddingTypeResponse,
+    DeprecateEmbeddingTypeRequest, DeprecateEmbeddingTypeResponse, EmbeddingDefinition,
+    EmbeddingDefinitionVersion, EmbeddingType, EmbeddingTypeUsageClaim, GetEmbeddingTypeRequest,
+    InferenceAttempt, InferenceAuthorizationPolicy, InferenceBudgetPolicy,
     InferenceBudgetPolicyVersion, InferenceCapability, InferenceCatalogModel,
     InferenceCatalogVersion, InferenceCredentialGrant, InferenceCredentialMetadata,
     InferenceEndpoint, InferencePriceDefinition, InferenceProfile, InferenceProfileVersion,
     ListAnalyzerVersionsRequest, ListAnalyzersRequest, ListEmbeddingDefinitionVersionsRequest,
     ListEmbeddingDefinitionsRequest, ListEmbeddingTypeUsageClaimsRequest,
-    ListInferenceAttemptsRequest, ListInferenceAuthorizationPoliciesRequest,
-    ListInferenceBudgetPoliciesRequest, ListInferenceBudgetPolicyVersionsRequest,
-    ListInferenceCapabilitiesRequest, ListInferenceCatalogVersionsRequest,
-    ListInferenceCredentialGrantsRequest, ListInferenceCredentialsRequest,
-    ListInferenceEndpointsRequest, ListInferenceModelsRequest,
+    ListEmbeddingTypesRequest, ListInferenceAttemptsRequest,
+    ListInferenceAuthorizationPoliciesRequest, ListInferenceBudgetPoliciesRequest,
+    ListInferenceBudgetPolicyVersionsRequest, ListInferenceCapabilitiesRequest,
+    ListInferenceCatalogVersionsRequest, ListInferenceCredentialGrantsRequest,
+    ListInferenceCredentialsRequest, ListInferenceEndpointsRequest, ListInferenceModelsRequest,
     ListInferencePriceDefinitionsRequest, ListInferenceProfileVersionsRequest,
     ListInferenceProfilesRequest, PlanSchemaRequest, PlanSchemaResponse,
-    RotateInferenceCredentialRequest, RotateInferenceCredentialResponse, ValidateSchemaRequest,
-    ValidateSchemaResponse,
+    ReactivateEmbeddingTypeRequest, ReactivateEmbeddingTypeResponse,
+    ReconcileEmbeddingTypeUsageClaimsRequest, ReconcileEmbeddingTypeUsageClaimsResponse,
+    RetireEmbeddingTypeRequest, RetireEmbeddingTypeResponse, RotateInferenceCredentialRequest,
+    RotateInferenceCredentialResponse, UpdateEmbeddingTypeMetadataRequest,
+    UpdateEmbeddingTypeMetadataResponse, ValidateSchemaRequest, ValidateSchemaResponse,
 };
 
-use crate::{admin::AdminClient, error::Result, phase3::SchemaPlanHandle, Error};
+use crate::{
+    admin::AdminClient, catalog::OpaqueEtag, error::Result, phase3::SchemaPlanHandle, Error,
+};
+
+macro_rules! authenticated_unary {
+    ($client_self:ident, $request:expr, $service:ident, $rpc:ident) => {{
+        let request = $request;
+        $client_self
+            .authenticated_call(|client| {
+                let request = request.clone();
+                Box::pin(async move {
+                    let authenticated = client.auth_request(request);
+                    client
+                        .$service
+                        .$rpc(authenticated)
+                        .await
+                        .map(|response| response.into_inner())
+                })
+            })
+            .await
+    }};
+}
 
 macro_rules! list_all {
     ($name:ident, $request:ty, $item:ty, $client:ident, $rpc:ident, $items:ident) => {
@@ -121,6 +148,149 @@ impl AdminClient {
         .await
     }
 
+    pub async fn create_managed_embedding_type(
+        &mut self,
+        request: CreateEmbeddingTypeRequest,
+    ) -> Result<CreateEmbeddingTypeResponse> {
+        authenticated_unary!(self, request, embedding_types, create_embedding_type)
+    }
+
+    pub async fn get_managed_embedding_type(
+        &mut self,
+        embedding_type_id: impl Into<String>,
+    ) -> Result<EmbeddingType> {
+        let response = authenticated_unary!(
+            self,
+            GetEmbeddingTypeRequest {
+                embedding_type_id: embedding_type_id.into(),
+            },
+            embedding_types,
+            get_embedding_type
+        )?;
+        response.embedding_type.ok_or_else(|| {
+            Error::Message("embedding type response did not include a resource".into())
+        })
+    }
+
+    pub async fn update_managed_embedding_type_metadata(
+        &mut self,
+        current: &EmbeddingType,
+        display_name: impl Into<String>,
+        description: impl Into<String>,
+        labels: HashMap<String, String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<UpdateEmbeddingTypeMetadataResponse> {
+        authenticated_unary!(
+            self,
+            UpdateEmbeddingTypeMetadataRequest {
+                embedding_type_id: current.embedding_type_id.clone(),
+                display_name: display_name.into(),
+                description: description.into(),
+                labels,
+                precondition: embedding_type_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_types,
+            update_embedding_type_metadata
+        )
+    }
+
+    pub async fn deprecate_managed_embedding_type(
+        &mut self,
+        current: &EmbeddingType,
+        reason: impl Into<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeprecateEmbeddingTypeResponse> {
+        authenticated_unary!(
+            self,
+            DeprecateEmbeddingTypeRequest {
+                embedding_type_id: current.embedding_type_id.clone(),
+                reason: reason.into(),
+                precondition: embedding_type_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_types,
+            deprecate_embedding_type
+        )
+    }
+
+    pub async fn reactivate_managed_embedding_type(
+        &mut self,
+        current: &EmbeddingType,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ReactivateEmbeddingTypeResponse> {
+        authenticated_unary!(
+            self,
+            ReactivateEmbeddingTypeRequest {
+                embedding_type_id: current.embedding_type_id.clone(),
+                precondition: embedding_type_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_types,
+            reactivate_embedding_type
+        )
+    }
+
+    pub async fn retire_managed_embedding_type(
+        &mut self,
+        current: &EmbeddingType,
+        idempotency_key: impl Into<String>,
+    ) -> Result<RetireEmbeddingTypeResponse> {
+        authenticated_unary!(
+            self,
+            RetireEmbeddingTypeRequest {
+                embedding_type_id: current.embedding_type_id.clone(),
+                precondition: embedding_type_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_types,
+            retire_embedding_type
+        )
+    }
+
+    pub async fn delete_managed_embedding_type(
+        &mut self,
+        current: &EmbeddingType,
+        idempotency_key: impl Into<String>,
+    ) -> Result<DeleteEmbeddingTypeResponse> {
+        authenticated_unary!(
+            self,
+            DeleteEmbeddingTypeRequest {
+                embedding_type_id: current.embedding_type_id.clone(),
+                precondition: embedding_type_precondition(current)?,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_types,
+            delete_embedding_type
+        )
+    }
+
+    pub async fn reconcile_managed_embedding_type_usage_claims(
+        &mut self,
+        embedding_type_id: impl Into<String>,
+        owner_partition_ids: Vec<String>,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ReconcileEmbeddingTypeUsageClaimsResponse> {
+        authenticated_unary!(
+            self,
+            ReconcileEmbeddingTypeUsageClaimsRequest {
+                embedding_type_id: embedding_type_id.into(),
+                owner_partition_ids,
+                idempotency_key: idempotency_key.into(),
+            },
+            embedding_types,
+            reconcile_embedding_type_usage_claims
+        )
+    }
+
+    list_all!(
+        list_all_embedding_types,
+        ListEmbeddingTypesRequest,
+        EmbeddingType,
+        embedding_types,
+        list_embedding_types,
+        embedding_types
+    );
     list_all!(
         list_all_embedding_type_usage_claims,
         ListEmbeddingTypeUsageClaimsRequest,
@@ -311,6 +481,15 @@ impl AdminClient {
     }
 }
 
+fn embedding_type_precondition(
+    current: &EmbeddingType,
+) -> Result<Option<mycel::common::v1::EtagPrecondition>> {
+    let etag = OpaqueEtag::from(current);
+    etag.precondition()
+        .map(Some)
+        .ok_or_else(|| Error::Message("embedding type did not include an etag".into()))
+}
+
 fn install_write_only_secret(target: &mut Vec<u8>, secret: &mut Vec<u8>) {
     target.fill(0);
     *target = std::mem::take(secret);
@@ -319,6 +498,18 @@ fn install_write_only_secret(target: &mut Vec<u8>, secret: &mut Vec<u8>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn embedding_type_mutations_require_server_etags() {
+        assert!(embedding_type_precondition(&EmbeddingType::default()).is_err());
+        let precondition = embedding_type_precondition(&EmbeddingType {
+            etag: vec![4, 2],
+            ..Default::default()
+        })
+        .unwrap()
+        .unwrap();
+        assert_eq!(precondition.etag, vec![4, 2]);
+    }
 
     #[test]
     fn write_only_secret_empties_the_caller_buffer() {

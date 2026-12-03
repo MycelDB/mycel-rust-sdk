@@ -310,8 +310,11 @@ Phase 3 helpers preserve opaque etags, authorization revisions, and reconnectabl
 attempt-watch cursors. `SchemaPlanHandle::from_plan` builds fenced apply requests,
 `EffectiveCapabilities` provides typed UX gating, and `AdminClient::list_all_*`
 methods consume replacement catalog/inference pagination without mutating the
-original request. Managed credential create/rotate helpers take a mutable secret
-buffer and empty the caller-owned buffer before awaiting the RPC.
+original request. Embedding-type lifecycle helpers create, fetch, update,
+deprecate, reactivate, retire, delete, and reconcile usage claims through the
+SDK authentication-refresh boundary; mutations require an etag derived from the
+current server resource. Managed credential create/rotate helpers take a mutable
+secret buffer and empty the caller-owned buffer before awaiting the RPC.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 
