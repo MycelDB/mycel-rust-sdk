@@ -1,35 +1,47 @@
 use std::collections::HashSet;
 
 use mycel::admin::v1::{
-    Analyzer, AnalyzerVersion, CreateInferenceCredentialRequest, CreateInferenceCredentialResponse,
-    EmbeddingDefinition, EmbeddingDefinitionVersion, EmbeddingTypeUsageClaim, InferenceAttempt,
-    InferenceAuthorizationPolicy, InferenceBudgetPolicy, InferenceBudgetPolicyVersion,
-    InferenceCapability, InferenceCatalogModel, InferenceCatalogVersion, InferenceCredentialGrant,
-    InferenceCredentialMetadata, InferenceEndpoint, InferencePriceDefinition, InferenceProfile,
-    InferenceProfileVersion, ListAnalyzerVersionsRequest, ListAnalyzersRequest,
-    ListEmbeddingDefinitionVersionsRequest, ListEmbeddingDefinitionsRequest,
-    ListEmbeddingTypeUsageClaimsRequest, ListInferenceAttemptsRequest,
-    ListInferenceAuthorizationPoliciesRequest, ListInferenceBudgetPoliciesRequest,
-    ListInferenceBudgetPolicyVersionsRequest, ListInferenceCapabilitiesRequest,
-    ListInferenceCatalogVersionsRequest, ListInferenceCredentialGrantsRequest,
-    ListInferenceCredentialsRequest, ListInferenceEndpointsRequest, ListInferenceModelsRequest,
+    Analyzer, AnalyzerVersion, ApplySchemaResponse, CreateInferenceCredentialRequest,
+    CreateInferenceCredentialResponse, EmbeddingDefinition, EmbeddingDefinitionVersion,
+    EmbeddingTypeUsageClaim, InferenceAttempt, InferenceAuthorizationPolicy, InferenceBudgetPolicy,
+    InferenceBudgetPolicyVersion, InferenceCapability, InferenceCatalogModel,
+    InferenceCatalogVersion, InferenceCredentialGrant, InferenceCredentialMetadata,
+    InferenceEndpoint, InferencePriceDefinition, InferenceProfile, InferenceProfileVersion,
+    ListAnalyzerVersionsRequest, ListAnalyzersRequest, ListEmbeddingDefinitionVersionsRequest,
+    ListEmbeddingDefinitionsRequest, ListEmbeddingTypeUsageClaimsRequest,
+    ListInferenceAttemptsRequest, ListInferenceAuthorizationPoliciesRequest,
+    ListInferenceBudgetPoliciesRequest, ListInferenceBudgetPolicyVersionsRequest,
+    ListInferenceCapabilitiesRequest, ListInferenceCatalogVersionsRequest,
+    ListInferenceCredentialGrantsRequest, ListInferenceCredentialsRequest,
+    ListInferenceEndpointsRequest, ListInferenceModelsRequest,
     ListInferencePriceDefinitionsRequest, ListInferenceProfileVersionsRequest,
-    ListInferenceProfilesRequest, RotateInferenceCredentialRequest,
-    RotateInferenceCredentialResponse,
+    ListInferenceProfilesRequest, PlanSchemaRequest, PlanSchemaResponse,
+    RotateInferenceCredentialRequest, RotateInferenceCredentialResponse, ValidateSchemaRequest,
+    ValidateSchemaResponse,
 };
 
-use crate::{admin::AdminClient, error::Result};
+use crate::{admin::AdminClient, error::Result, phase3::SchemaPlanHandle, Error};
 
 macro_rules! list_all {
     ($name:ident, $request:ty, $item:ty, $client:ident, $rpc:ident, $items:ident) => {
         pub async fn $name(&mut self, request: Option<$request>) -> Result<Vec<$item>> {
-            self.refresh_if_needed().await?;
             let mut request = request.unwrap_or_default();
             let mut items = Vec::new();
             let mut seen_page_tokens = HashSet::new();
             loop {
-                let authenticated = self.auth_request(request.clone());
-                let response = self.$client.$rpc(authenticated).await?.into_inner();
+                let response = self
+                    .authenticated_call(|client| {
+                        let request = request.clone();
+                        Box::pin(async move {
+                            let authenticated = client.auth_request(request);
+                            client
+                                .$client
+                                .$rpc(authenticated)
+                                .await
+                                .map(|response| response.into_inner())
+                        })
+                    })
+                    .await?;
                 items.extend(response.$items);
                 if response.next_page_token.is_empty() {
                     return Ok(items);
@@ -46,6 +58,69 @@ macro_rules! list_all {
 }
 
 impl AdminClient {
+    pub async fn validate_domain_schema(
+        &mut self,
+        request: ValidateSchemaRequest,
+    ) -> Result<ValidateSchemaResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                let authenticated = client.auth_request(request);
+                client
+                    .schema
+                    .validate_schema(authenticated)
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+
+    pub async fn plan_domain_schema(
+        &mut self,
+        request: PlanSchemaRequest,
+    ) -> Result<(PlanSchemaResponse, SchemaPlanHandle)> {
+        let response = self
+            .authenticated_call(|client| {
+                let request = request.clone();
+                Box::pin(async move {
+                    let authenticated = client.auth_request(request);
+                    client
+                        .schema
+                        .plan_schema(authenticated)
+                        .await
+                        .map(|response| response.into_inner())
+                })
+            })
+            .await?;
+        let plan = response
+            .plan
+            .as_ref()
+            .ok_or_else(|| Error::Message("schema plan response did not include a plan".into()))?;
+        let handle = SchemaPlanHandle::from_plan(plan)?;
+        Ok((response, handle))
+    }
+
+    pub async fn apply_domain_schema_plan(
+        &mut self,
+        handle: &SchemaPlanHandle,
+        idempotency_key: impl Into<String>,
+    ) -> Result<ApplySchemaResponse> {
+        let request = handle.apply_request(idempotency_key)?;
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                let authenticated = client.auth_request(request);
+                client
+                    .schema
+                    .apply_schema(authenticated)
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+
     list_all!(
         list_all_embedding_type_usage_claims,
         ListEmbeddingTypeUsageClaimsRequest,
@@ -198,14 +273,19 @@ impl AdminClient {
         mut request: CreateInferenceCredentialRequest,
         secret: &mut Vec<u8>,
     ) -> Result<CreateInferenceCredentialResponse> {
-        self.refresh_if_needed().await?;
         install_write_only_secret(&mut request.secret_value, secret);
-        let authenticated = self.auth_request(request);
-        Ok(self
-            .managed_inference_credentials
-            .create_inference_credential(authenticated)
-            .await?
-            .into_inner())
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                let authenticated = client.auth_request(request);
+                client
+                    .managed_inference_credentials
+                    .create_inference_credential(authenticated)
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
     }
 
     /// Sends secret material only in the rotate request and empties the
@@ -215,14 +295,19 @@ impl AdminClient {
         mut request: RotateInferenceCredentialRequest,
         secret: &mut Vec<u8>,
     ) -> Result<RotateInferenceCredentialResponse> {
-        self.refresh_if_needed().await?;
         install_write_only_secret(&mut request.secret_value, secret);
-        let authenticated = self.auth_request(request);
-        Ok(self
-            .managed_inference_credentials
-            .rotate_inference_credential(authenticated)
-            .await?
-            .into_inner())
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                let authenticated = client.auth_request(request);
+                client
+                    .managed_inference_credentials
+                    .rotate_inference_credential(authenticated)
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
     }
 }
 
