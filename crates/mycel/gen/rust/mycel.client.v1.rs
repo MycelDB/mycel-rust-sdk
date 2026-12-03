@@ -7912,6 +7912,28 @@ pub struct CommitTransactionResponse {
     pub idempotent_replay: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetCommitOutcomeRequest {
+    /// All four fields are required. Use the original CommitTransaction values.
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    /// This is the same opaque, non-secret key accepted by CommitTransaction.
+    #[prost(string, tag = "2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub space_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub domain_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetCommitOutcomeResponse {
+    #[prost(enumeration = "CommitOutcomeStatus", tag = "1")]
+    pub status: i32,
+    /// Present only for COMMITTED. Contains the original commit metadata; the
+    /// lookup itself does not acknowledge or change any server-side state.
+    #[prost(message, optional, tag = "2")]
+    pub commit: ::core::option::Option<TransactionCommit>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RollbackTransactionRequest {
     #[prost(string, tag = "1")]
     pub transaction_id: ::prost::alloc::string::String,
@@ -8015,6 +8037,38 @@ pub struct TransactionCommit {
     /// key may create a new commit.
     #[prost(message, optional, tag = "12")]
     pub idempotency_expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CommitOutcomeStatus {
+    Unspecified = 0,
+    /// No exact retained match was found (for example, the record expired, the
+    /// key was reused, or the original request did not commit). Do not replay a
+    /// write on the strength of this result alone.
+    Unknown = 1,
+    Committed = 2,
+}
+impl CommitOutcomeStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMMIT_OUTCOME_STATUS_UNSPECIFIED",
+            Self::Unknown => "COMMIT_OUTCOME_STATUS_UNKNOWN",
+            Self::Committed => "COMMIT_OUTCOME_STATUS_COMMITTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMMIT_OUTCOME_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMMIT_OUTCOME_STATUS_UNKNOWN" => Some(Self::Unknown),
+            "COMMIT_OUTCOME_STATUS_COMMITTED" => Some(Self::Committed),
+            _ => None,
+        }
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -8505,6 +8559,42 @@ pub mod transaction_service_client {
                     GrpcMethod::new(
                         "mycel.client.v1.TransactionService",
                         "CommitTransaction",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// GetCommitOutcome reads the retained outcome of an idempotent graph commit
+        /// without using the transaction home or replaying the write. The original
+        /// authenticated principal must still have domain and graph read access.
+        /// In Raft mode call a node hosting a replica of the space partition; the
+        /// lookup requires a quorum-backed read. An unavailable read or an
+        /// authentication/authorization error is an RPC error, not an outcome. An
+        /// inconclusive result is not evidence that the write failed.
+        pub async fn get_commit_outcome(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetCommitOutcomeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetCommitOutcomeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.TransactionService/GetCommitOutcome",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.TransactionService",
+                        "GetCommitOutcome",
                     ),
                 );
             self.inner.unary(req, path, codec).await
