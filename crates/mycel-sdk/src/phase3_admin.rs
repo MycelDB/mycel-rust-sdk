@@ -94,6 +94,21 @@ macro_rules! authenticated_unary {
     }};
 }
 
+fn next_page_token(
+    seen_page_tokens: &mut HashSet<String>,
+    next_page_token: String,
+) -> Result<Option<String>> {
+    if next_page_token.is_empty() {
+        return Ok(None);
+    }
+    if !seen_page_tokens.insert(next_page_token.clone()) {
+        return Err(crate::Error::Message(
+            "pagination returned a repeated page token".into(),
+        ));
+    }
+    Ok(Some(next_page_token))
+}
+
 macro_rules! list_all {
     ($name:ident, $request:ty, $item:ty, $client:ident, $rpc:ident, $items:ident) => {
         pub async fn $name(&mut self, request: Option<$request>) -> Result<Vec<$item>> {
@@ -115,15 +130,12 @@ macro_rules! list_all {
                     })
                     .await?;
                 items.extend(response.$items);
-                if response.next_page_token.is_empty() {
+                let Some(next_page_token) =
+                    next_page_token(&mut seen_page_tokens, response.next_page_token)?
+                else {
                     return Ok(items);
-                }
-                if !seen_page_tokens.insert(response.next_page_token.clone()) {
-                    return Err(crate::Error::Message(
-                        "pagination returned a repeated page token".into(),
-                    ));
-                }
-                request.page_token = response.next_page_token;
+                };
+                request.page_token = next_page_token;
             }
         }
     };
@@ -1907,6 +1919,20 @@ fn install_write_only_secret(target: &mut Vec<u8>, secret: &mut Vec<u8>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pagination_rejects_repeated_page_tokens() {
+        let mut seen = HashSet::new();
+        assert_eq!(
+            next_page_token(&mut seen, "opaque-1".into()).unwrap(),
+            Some("opaque-1".into())
+        );
+        assert!(matches!(
+            next_page_token(&mut seen, "opaque-1".into()),
+            Err(Error::Message(message)) if message == "pagination returned a repeated page token"
+        ));
+        assert_eq!(next_page_token(&mut seen, String::new()).unwrap(), None);
+    }
 
     #[test]
     fn analyzer_mutations_require_server_etags() {
