@@ -2,7 +2,8 @@ use std::{future::Future, pin::Pin, sync::Arc, time::SystemTime};
 
 use mycel::client::v1::{
     automation_service_client::AutomationServiceClient, blob_service_client::BlobServiceClient,
-    domain_service_client::DomainServiceClient,
+    derived_data_service_client::DerivedDataServiceClient,
+    domain_service_client::DomainServiceClient, embedding_service_client::EmbeddingServiceClient,
     graph_change_service_client::GraphChangeServiceClient,
     graph_service_client::GraphServiceClient,
     import_export_service_client::ImportExportServiceClient,
@@ -57,6 +58,8 @@ pub struct Client {
     pub search: SearchServiceClient<AuthenticatedService>,
     pub semantic: SemanticServiceClient<AuthenticatedService>,
     pub graph_change: GraphChangeServiceClient<AuthenticatedService>,
+    pub embedding: EmbeddingServiceClient<AuthenticatedService>,
+    pub derived_data: DerivedDataServiceClient<AuthenticatedService>,
 
     channel: Channel,
     tokens: TokenSource,
@@ -127,7 +130,15 @@ impl Client {
             ),
             search: SearchServiceClient::with_interceptor(channel.clone(), interceptor.clone()),
             semantic: SemanticServiceClient::with_interceptor(channel.clone(), interceptor.clone()),
-            graph_change: GraphChangeServiceClient::with_interceptor(channel.clone(), interceptor),
+            graph_change: GraphChangeServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            embedding: EmbeddingServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            derived_data: DerivedDataServiceClient::with_interceptor(channel.clone(), interceptor),
             channel,
             tokens,
             refresh_lock,

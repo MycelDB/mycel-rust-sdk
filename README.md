@@ -19,6 +19,7 @@ This SDK mirrors the Go SDK shape:
 - thin graph/query convenience methods
 - structured query builders and explain helpers for common indexed/text/semantic/path/aggregate shapes
 - graph-change watch helpers
+- authoritative embedding-set and derived-data helpers with exact Float32 bytes, replay-safe bounded uploads, validated export streams, opaque publication/source evidence, and repeated-token/cursor rejection
 - Admin repository-backed deployment backup helpers for repository catalog, backup operations, backup-set validation/deletion, retention, observability, and restore planning/operations
 - Admin usage-accounting helpers for read-only space/domain usage snapshots, accounting health, hard usage limit CRUD, and stable usage-admission error reasons
 
@@ -338,6 +339,10 @@ re-read current scoped resources before deriving mandatory etag preconditions.
 Model preprocessing,
 output, embedding-type evidence, and fingerprints are installed from an exact
 server model version rather than accepted from UI clients.
+
+### Authoritative embedding sets
+
+`Client::embedding` and `Client::derived_data` expose the generated Phase 4 services. Prefer `encode_float32_le` (or the explicitly checked `encode_float64_le` convenience), `prepare_upload_batches`, `Client::upload_embedding_batches`, `finalize_embedding_set_request`, and the opaque `EmbeddingSetHandle` / `DerivedSourceSnapshotHandle` request builders. Prepared uploads retain stable batch IDs, SHA-256 content digests, and idempotency keys across retries. `Client::list_all_embedding_sets` and `Client::list_all_derived_data_work` preserve caller requests and reject repeated page tokens; `Client::open_embedding_set_export` validates stream order and canonical chunk digests. Opaque revision, publication, source-snapshot, page, and cursor evidence is retained for retransmission but has no SDK construction or parsing API.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 

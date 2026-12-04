@@ -3,6 +3,7 @@ pub mod auth;
 pub mod catalog;
 pub mod client;
 pub mod config;
+pub mod embedding;
 pub mod error;
 pub mod inference;
 pub mod operation;
@@ -35,6 +36,15 @@ pub use client::session::{
     IdempotentCommitRetryPolicy, IdempotentCommitRetryPredicate, IdempotentTransaction,
 };
 pub use client::Client;
+pub use embedding::{
+    abort_request as abort_embedding_set_request, canonical_batch_digest, canonical_set_digest,
+    decode_float32_le, delete_request as delete_embedding_set_request, encode_float32_le,
+    encode_float64_le, finalize_request as finalize_embedding_set_request, is_obsolete_publication,
+    is_source_precondition_failed, prepare_upload_batches, publish_derived_request,
+    publish_request as publish_embedding_set_request, DerivedInvalidationStream,
+    DerivedSourceSnapshotHandle, EmbeddingExportStream, EmbeddingSetHandle, EmbeddingUploadBatch,
+    MAXIMUM_EMBEDDING_DIMENSIONS,
+};
 pub use inference::{
     inference_attempt_is_terminal, InferenceAttemptWatchCursor, OpaqueInferenceAttemptCursorToken,
     OpaqueInferenceAuthorizationRevision,
