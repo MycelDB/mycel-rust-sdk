@@ -9191,6 +9191,444 @@ pub mod query_service_client {
         }
     }
 }
+/// TypedQueryVector carries exact dense Float32 components. vector_float32_le is
+/// dimensions IEEE-754 binary32 values in little-endian order. The server
+/// resolves and validates the immutable type contract; clients do not supply a
+/// structural fingerprint.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TypedQueryVector {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub vector_float32_le: ::prost::alloc::vec::Vec<u8>,
+}
+/// NaturalLanguageVectorQuery pins the exact definition and inference profile
+/// used to create one ephemeral query vector. query_text and the resulting raw
+/// vector never appear in tokens, evidence, diagnostics or logs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NaturalLanguageVectorQuery {
+    #[prost(string, tag = "1")]
+    pub query_text: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+}
+/// VectorQueryInput accepts exactly one branch and defines no precedence rule.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorQueryInput {
+    #[prost(oneof = "vector_query_input::QueryInput", tags = "1, 2")]
+    pub query_input: ::core::option::Option<vector_query_input::QueryInput>,
+}
+/// Nested message and enum types in `VectorQueryInput`.
+pub mod vector_query_input {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum QueryInput {
+        #[prost(message, tag = "1")]
+        Text(super::NaturalLanguageVectorQuery),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalEntityRef {
+    #[prost(enumeration = "super::super::common::v1::EntityKind", tag = "1")]
+    pub entity_kind: i32,
+    #[prost(string, tag = "2")]
+    pub entity_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorPopulationSelector {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub embedding_definition_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, repeated, tag = "4")]
+    pub eligible_entities: ::prost::alloc::vec::Vec<RetrievalEntityRef>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorRetrievalSpec {
+    #[prost(message, optional, tag = "1")]
+    pub query: ::core::option::Option<VectorQueryInput>,
+    #[prost(message, optional, tag = "2")]
+    pub population: ::core::option::Option<VectorPopulationSelector>,
+    #[prost(uint32, tag = "3")]
+    pub limit: u32,
+    #[prost(double, optional, tag = "4")]
+    pub minimum_score: ::core::option::Option<f64>,
+    #[prost(message, optional, tag = "5")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+}
+/// RetrievalSpec is intentionally vector-only in Phase 5. Future lexical and
+/// composed branches are not declared until they are functional.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalSpec {
+    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1")]
+    pub retrieval: ::core::option::Option<retrieval_spec::Retrieval>,
+}
+/// Nested message and enum types in `RetrievalSpec`.
+pub mod retrieval_spec {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Retrieval {
+        #[prost(message, tag = "1")]
+        Vector(super::VectorRetrievalSpec),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteRetrievalRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(message, optional, tag = "3")]
+    pub retrieval: ::core::option::Option<RetrievalSpec>,
+    /// Stable logical execution identity. Retrying after a provider effect is
+    /// permitted only according to structured retry disposition.
+    #[prost(string, tag = "4")]
+    pub retrieval_request_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "5")]
+    pub page_size: u32,
+    /// Opaque principal/security/snapshot-bound continuation evidence. It never
+    /// contains query text or raw vector bytes.
+    #[prost(bytes = "vec", tag = "6")]
+    pub page_token: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub embedding_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::VectorMetric", tag = "7")]
+    pub metric: i32,
+    #[prost(double, tag = "8")]
+    pub raw_metric_value: f64,
+    #[prost(enumeration = "super::super::common::v1::MetricOrientation", tag = "9")]
+    pub raw_metric_orientation: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalResult {
+    #[prost(message, optional, tag = "1")]
+    pub entity: ::core::option::Option<RetrievalEntityRef>,
+    #[prost(double, tag = "2")]
+    pub score: f64,
+    #[prost(uint32, tag = "3")]
+    pub rank: u32,
+    #[prost(enumeration = "super::super::common::v1::Freshness", tag = "4")]
+    pub freshness: i32,
+    #[prost(message, optional, tag = "5")]
+    pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalCursorEvidence {
+    #[prost(bytes = "vec", tag = "1")]
+    pub token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "2")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteRetrievalResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<RetrievalResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<
+        super::super::common::v1::RetrievalReadEvidence,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub execution_statistics: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionStatistics,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub next_page: ::core::option::Option<RetrievalCursorEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainRetrievalRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(message, optional, tag = "3")]
+    pub retrieval: ::core::option::Option<RetrievalSpec>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalPlanOperator {
+    #[prost(string, tag = "1")]
+    pub operator_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "RetrievalPlanOperatorKind", tag = "2")]
+    pub kind: i32,
+    #[prost(string, repeated, tag = "3")]
+    pub input_operator_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(uint64, tag = "4")]
+    pub estimated_items: u64,
+    #[prost(uint64, tag = "5")]
+    pub estimated_bytes: u64,
+    #[prost(map = "string, string", tag = "6")]
+    pub properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalExecutionPrecondition {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub satisfied: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainRetrievalResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operators: ::prost::alloc::vec::Vec<RetrievalPlanOperator>,
+    #[prost(message, repeated, tag = "2")]
+    pub preconditions: ::prost::alloc::vec::Vec<RetrievalExecutionPrecondition>,
+    #[prost(message, optional, tag = "3")]
+    pub requested_policy: ::core::option::Option<
+        super::super::common::v1::RetrievalPolicy,
+    >,
+    #[prost(enumeration = "super::super::common::v1::RetrievalFallback", tag = "4")]
+    pub planned_fallback: i32,
+    #[prost(string, tag = "5")]
+    pub resolved_index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub resolved_index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub resolved_embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub resolved_inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "9")]
+    pub provider_invocation_required_at_execution: bool,
+    #[prost(bool, tag = "10")]
+    pub executable_in_selected_transaction: bool,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalPlanOperatorKind {
+    Unspecified = 0,
+    ResolveQueryEmbedding = 1,
+    ResolveEmbeddings = 2,
+    VectorExactSearch = 3,
+    VectorDeltaSearch = 4,
+    VectorRerank = 5,
+    CandidateFilter = 6,
+    EntityAggregate = 7,
+    TopK = 8,
+}
+impl RetrievalPlanOperatorKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED",
+            Self::ResolveQueryEmbedding => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING"
+            }
+            Self::ResolveEmbeddings => "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS",
+            Self::VectorExactSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH",
+            Self::VectorDeltaSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH",
+            Self::VectorRerank => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK",
+            Self::CandidateFilter => "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER",
+            Self::EntityAggregate => "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE",
+            Self::TopK => "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING" => {
+                Some(Self::ResolveQueryEmbedding)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS" => {
+                Some(Self::ResolveEmbeddings)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH" => {
+                Some(Self::VectorExactSearch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH" => {
+                Some(Self::VectorDeltaSearch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK" => Some(Self::VectorRerank),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER" => {
+                Some(Self::CandidateFilter)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE" => {
+                Some(Self::EntityAggregate)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K" => Some(Self::TopK),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod retrieval_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// RetrievalService initially advertises only exact vector execution and
+    /// side-effect-free explanation. Lexical, composed and Search Profile RPCs are
+    /// added only in their owning functional phases.
+    #[derive(Debug, Clone)]
+    pub struct RetrievalServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RetrievalServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RetrievalServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RetrievalServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RetrievalServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn execute_retrieval(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteRetrievalRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteRetrievalResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExecuteRetrieval",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExecuteRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn explain_retrieval(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainRetrievalRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainRetrievalResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExplainRetrieval",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExplainRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OpenSessionRequest {
     #[prost(string, tag = "1")]

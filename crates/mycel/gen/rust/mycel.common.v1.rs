@@ -188,6 +188,13 @@ pub enum Capability {
     DerivedDataRead = 316,
     DerivedDataPublish = 317,
     DerivedDataSubscribe = 318,
+    /// Unified index, retrieval and retrieval-maintenance capabilities.
+    IndexRead = 319,
+    IndexManage = 320,
+    RetrievalExecute = 321,
+    RetrievalExplain = 322,
+    RetrievalMaintenanceRead = 323,
+    RetrievalMaintenanceManage = 324,
 }
 impl Capability {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -276,6 +283,12 @@ impl Capability {
             Self::DerivedDataRead => "CAPABILITY_DERIVED_DATA_READ",
             Self::DerivedDataPublish => "CAPABILITY_DERIVED_DATA_PUBLISH",
             Self::DerivedDataSubscribe => "CAPABILITY_DERIVED_DATA_SUBSCRIBE",
+            Self::IndexRead => "CAPABILITY_INDEX_READ",
+            Self::IndexManage => "CAPABILITY_INDEX_MANAGE",
+            Self::RetrievalExecute => "CAPABILITY_RETRIEVAL_EXECUTE",
+            Self::RetrievalExplain => "CAPABILITY_RETRIEVAL_EXPLAIN",
+            Self::RetrievalMaintenanceRead => "CAPABILITY_RETRIEVAL_MAINTENANCE_READ",
+            Self::RetrievalMaintenanceManage => "CAPABILITY_RETRIEVAL_MAINTENANCE_MANAGE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -367,6 +380,16 @@ impl Capability {
             "CAPABILITY_DERIVED_DATA_READ" => Some(Self::DerivedDataRead),
             "CAPABILITY_DERIVED_DATA_PUBLISH" => Some(Self::DerivedDataPublish),
             "CAPABILITY_DERIVED_DATA_SUBSCRIBE" => Some(Self::DerivedDataSubscribe),
+            "CAPABILITY_INDEX_READ" => Some(Self::IndexRead),
+            "CAPABILITY_INDEX_MANAGE" => Some(Self::IndexManage),
+            "CAPABILITY_RETRIEVAL_EXECUTE" => Some(Self::RetrievalExecute),
+            "CAPABILITY_RETRIEVAL_EXPLAIN" => Some(Self::RetrievalExplain),
+            "CAPABILITY_RETRIEVAL_MAINTENANCE_READ" => {
+                Some(Self::RetrievalMaintenanceRead)
+            }
+            "CAPABILITY_RETRIEVAL_MAINTENANCE_MANAGE" => {
+                Some(Self::RetrievalMaintenanceManage)
+            }
             _ => None,
         }
     }
@@ -782,6 +805,380 @@ impl ParameterValueType {
         }
     }
 }
+/// CoverageBudget contains caller-lowered ceilings. Omitted fields use server
+/// and policy defaults. Callers cannot raise an authorized server ceiling.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct CoverageBudget {
+    #[prost(uint64, optional, tag = "1")]
+    pub maximum_pending_revision_span: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "2")]
+    pub maximum_pending_exact_vectors: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "3")]
+    pub maximum_full_fallback_population: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "4")]
+    pub maximum_authoritative_vector_bytes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "5")]
+    pub maximum_working_memory_bytes: ::core::option::Option<u64>,
+    #[prost(message, optional, tag = "6")]
+    pub maximum_wait: ::core::option::Option<::prost_types::Duration>,
+}
+/// RetrievalPolicy keeps freshness, coverage, accuracy and partial-result
+/// choices independent.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RetrievalPolicy {
+    #[prost(enumeration = "FreshnessPolicy", tag = "1")]
+    pub freshness: i32,
+    #[prost(enumeration = "IndexCoveragePolicy", tag = "2")]
+    pub coverage: i32,
+    #[prost(enumeration = "AccuracyPolicy", tag = "3")]
+    pub accuracy: i32,
+    #[prost(enumeration = "PartialResultPolicy", tag = "4")]
+    pub partial_results: i32,
+    #[prost(message, optional, tag = "5")]
+    pub coverage_budget: ::core::option::Option<CoverageBudget>,
+}
+/// RetrievalPathEvidence reports one path's independent physical coverage.
+/// Inapplicable index fields remain absent/default for direct fallback.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalPathEvidence {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "RetrievalAccessPathKind", tag = "2")]
+    pub kind: i32,
+    #[prost(string, tag = "3")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub base_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "7")]
+    pub searchable_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "8")]
+    pub durable_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "9")]
+    pub statistics_revision: ::core::option::Option<DomainRevision>,
+    #[prost(enumeration = "RetrievalFallback", tag = "10")]
+    pub fallback: i32,
+    #[prost(uint64, tag = "11")]
+    pub missing_derived_data: u64,
+    #[prost(uint64, tag = "12")]
+    pub outstanding_work: u64,
+    #[prost(bool, tag = "13")]
+    pub partial: bool,
+    #[prost(bool, tag = "14")]
+    pub truncated: bool,
+}
+/// RetrievalReadEvidence binds a response to one data snapshot and current
+/// security context. authorization_revision is opaque and not client-orderable.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalReadEvidence {
+    #[prost(message, optional, tag = "1")]
+    pub requested_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "2")]
+    pub served_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "3")]
+    pub visible_revision: ::core::option::Option<DomainRevision>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "5")]
+    pub security_population_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub security_population_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "7")]
+    pub requested_policy: ::core::option::Option<RetrievalPolicy>,
+    #[prost(message, optional, tag = "8")]
+    pub achieved_policy: ::core::option::Option<RetrievalPolicy>,
+    #[prost(message, repeated, tag = "9")]
+    pub access_paths: ::prost::alloc::vec::Vec<RetrievalPathEvidence>,
+    #[prost(bool, tag = "10")]
+    pub partial: bool,
+    #[prost(bool, tag = "11")]
+    pub truncated: bool,
+}
+/// RetrievalExecutionStatistics is bounded operational evidence. It must not
+/// disclose unauthorized population counts, query text or raw vectors.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RetrievalExecutionStatistics {
+    #[prost(uint64, tag = "1")]
+    pub candidates_examined: u64,
+    #[prost(uint64, tag = "2")]
+    pub vectors_scored: u64,
+    #[prost(uint64, tag = "3")]
+    pub authoritative_vector_bytes_read: u64,
+    #[prost(uint64, tag = "4")]
+    pub pending_revisions_processed: u64,
+    #[prost(uint64, tag = "5")]
+    pub retained_memory_bytes: u64,
+    #[prost(message, optional, tag = "6")]
+    pub elapsed: ::core::option::Option<::prost_types::Duration>,
+}
+/// FreshnessPolicy controls whether stale but otherwise valid derived data may
+/// participate. INVALID data is never eligible.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum FreshnessPolicy {
+    Unspecified = 0,
+    CurrentOnly = 1,
+    AllowStale = 2,
+}
+impl FreshnessPolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "FRESHNESS_POLICY_UNSPECIFIED",
+            Self::CurrentOnly => "FRESHNESS_POLICY_CURRENT_ONLY",
+            Self::AllowStale => "FRESHNESS_POLICY_ALLOW_STALE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "FRESHNESS_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "FRESHNESS_POLICY_CURRENT_ONLY" => Some(Self::CurrentOnly),
+            "FRESHNESS_POLICY_ALLOW_STALE" => Some(Self::AllowStale),
+            _ => None,
+        }
+    }
+}
+/// IndexCoveragePolicy is independent of accuracy. SNAPSHOT_COMPLETE never
+/// silently degrades to INDEX_ONLY.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexCoveragePolicy {
+    Unspecified = 0,
+    IndexOnly = 1,
+    SnapshotComplete = 2,
+    WaitForIndex = 3,
+}
+impl IndexCoveragePolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INDEX_COVERAGE_POLICY_UNSPECIFIED",
+            Self::IndexOnly => "INDEX_COVERAGE_POLICY_INDEX_ONLY",
+            Self::SnapshotComplete => "INDEX_COVERAGE_POLICY_SNAPSHOT_COMPLETE",
+            Self::WaitForIndex => "INDEX_COVERAGE_POLICY_WAIT_FOR_INDEX",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INDEX_COVERAGE_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "INDEX_COVERAGE_POLICY_INDEX_ONLY" => Some(Self::IndexOnly),
+            "INDEX_COVERAGE_POLICY_SNAPSHOT_COMPLETE" => Some(Self::SnapshotComplete),
+            "INDEX_COVERAGE_POLICY_WAIT_FOR_INDEX" => Some(Self::WaitForIndex),
+            _ => None,
+        }
+    }
+}
+/// AccuracyPolicy controls exact versus approximate candidate discovery.
+/// Phase 5 implements exact vector retrieval; unsupported approximate requests
+/// fail explicitly rather than silently changing policy.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AccuracyPolicy {
+    Unspecified = 0,
+    Exact = 1,
+    Approximate = 2,
+    Auto = 3,
+}
+impl AccuracyPolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ACCURACY_POLICY_UNSPECIFIED",
+            Self::Exact => "ACCURACY_POLICY_EXACT",
+            Self::Approximate => "ACCURACY_POLICY_APPROXIMATE",
+            Self::Auto => "ACCURACY_POLICY_AUTO",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ACCURACY_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "ACCURACY_POLICY_EXACT" => Some(Self::Exact),
+            "ACCURACY_POLICY_APPROXIMATE" => Some(Self::Approximate),
+            "ACCURACY_POLICY_AUTO" => Some(Self::Auto),
+            _ => None,
+        }
+    }
+}
+/// PartialResultPolicy must explicitly permit an incomplete successful result.
+/// Partial results never claim SNAPSHOT_COMPLETE coverage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PartialResultPolicy {
+    Unspecified = 0,
+    Disallow = 1,
+    Allow = 2,
+}
+impl PartialResultPolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PARTIAL_RESULT_POLICY_UNSPECIFIED",
+            Self::Disallow => "PARTIAL_RESULT_POLICY_DISALLOW",
+            Self::Allow => "PARTIAL_RESULT_POLICY_ALLOW",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PARTIAL_RESULT_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "PARTIAL_RESULT_POLICY_DISALLOW" => Some(Self::Disallow),
+            "PARTIAL_RESULT_POLICY_ALLOW" => Some(Self::Allow),
+            _ => None,
+        }
+    }
+}
+/// VectorMetric identifies the immutable scoring contract used by an index and
+/// its compatible embedding type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum VectorMetric {
+    Unspecified = 0,
+    Cosine = 1,
+    InnerProduct = 2,
+    SquaredL2 = 3,
+}
+impl VectorMetric {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "VECTOR_METRIC_UNSPECIFIED",
+            Self::Cosine => "VECTOR_METRIC_COSINE",
+            Self::InnerProduct => "VECTOR_METRIC_INNER_PRODUCT",
+            Self::SquaredL2 => "VECTOR_METRIC_SQUARED_L2",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "VECTOR_METRIC_UNSPECIFIED" => Some(Self::Unspecified),
+            "VECTOR_METRIC_COSINE" => Some(Self::Cosine),
+            "VECTOR_METRIC_INNER_PRODUCT" => Some(Self::InnerProduct),
+            "VECTOR_METRIC_SQUARED_L2" => Some(Self::SquaredL2),
+            _ => None,
+        }
+    }
+}
+/// MetricOrientation describes the raw metric evidence. Public relevance score
+/// is always higher-is-better even when the raw metric is a distance.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MetricOrientation {
+    Unspecified = 0,
+    HigherIsBetter = 1,
+    LowerIsBetter = 2,
+}
+impl MetricOrientation {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "METRIC_ORIENTATION_UNSPECIFIED",
+            Self::HigherIsBetter => "METRIC_ORIENTATION_HIGHER_IS_BETTER",
+            Self::LowerIsBetter => "METRIC_ORIENTATION_LOWER_IS_BETTER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "METRIC_ORIENTATION_UNSPECIFIED" => Some(Self::Unspecified),
+            "METRIC_ORIENTATION_HIGHER_IS_BETTER" => Some(Self::HigherIsBetter),
+            "METRIC_ORIENTATION_LOWER_IS_BETTER" => Some(Self::LowerIsBetter),
+            _ => None,
+        }
+    }
+}
+/// RetrievalFallback identifies the bounded path used to satisfy coverage.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalFallback {
+    Unspecified = 0,
+    None = 1,
+    PendingExactScan = 2,
+    FullExactScan = 3,
+    AuthorizedExactScan = 4,
+}
+impl RetrievalFallback {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_FALLBACK_UNSPECIFIED",
+            Self::None => "RETRIEVAL_FALLBACK_NONE",
+            Self::PendingExactScan => "RETRIEVAL_FALLBACK_PENDING_EXACT_SCAN",
+            Self::FullExactScan => "RETRIEVAL_FALLBACK_FULL_EXACT_SCAN",
+            Self::AuthorizedExactScan => "RETRIEVAL_FALLBACK_AUTHORIZED_EXACT_SCAN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_FALLBACK_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_FALLBACK_NONE" => Some(Self::None),
+            "RETRIEVAL_FALLBACK_PENDING_EXACT_SCAN" => Some(Self::PendingExactScan),
+            "RETRIEVAL_FALLBACK_FULL_EXACT_SCAN" => Some(Self::FullExactScan),
+            "RETRIEVAL_FALLBACK_AUTHORIZED_EXACT_SCAN" => Some(Self::AuthorizedExactScan),
+            _ => None,
+        }
+    }
+}
+/// RetrievalAccessPathKind identifies one independently evidenced access path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalAccessPathKind {
+    Unspecified = 0,
+    Vector = 1,
+    Lexical = 2,
+    Graph = 3,
+}
+impl RetrievalAccessPathKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_ACCESS_PATH_KIND_UNSPECIFIED",
+            Self::Vector => "RETRIEVAL_ACCESS_PATH_KIND_VECTOR",
+            Self::Lexical => "RETRIEVAL_ACCESS_PATH_KIND_LEXICAL",
+            Self::Graph => "RETRIEVAL_ACCESS_PATH_KIND_GRAPH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_ACCESS_PATH_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_ACCESS_PATH_KIND_VECTOR" => Some(Self::Vector),
+            "RETRIEVAL_ACCESS_PATH_KIND_LEXICAL" => Some(Self::Lexical),
+            "RETRIEVAL_ACCESS_PATH_KIND_GRAPH" => Some(Self::Graph),
+            _ => None,
+        }
+    }
+}
 /// MycelErrorDetail is the typed companion to google.rpc.ErrorInfo domain
 /// "myceldb.io". Metadata must not contain credentials, tokens, provider bodies,
 /// query text, source text, prompts, or raw vectors.
@@ -802,6 +1199,59 @@ pub struct MycelErrorDetail {
     pub resource_type: ::prost::alloc::string::String,
     #[prost(string, tag = "6")]
     pub resource_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "7")]
+    pub retrieval: ::core::option::Option<RetrievalErrorDetail>,
+    #[prost(message, optional, tag = "8")]
+    pub limit: ::core::option::Option<LimitErrorDetail>,
+    #[prost(message, optional, tag = "9")]
+    pub inference: ::core::option::Option<InferenceErrorDetail>,
+}
+/// RetrievalErrorDetail carries bounded policy and revision evidence without
+/// unauthorized population statistics or query inputs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalErrorDetail {
+    #[prost(enumeration = "IndexCoveragePolicy", tag = "1")]
+    pub requested_coverage: i32,
+    #[prost(enumeration = "AccuracyPolicy", tag = "2")]
+    pub requested_accuracy: i32,
+    #[prost(string, tag = "3")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub requested_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "6")]
+    pub searchable_revision: ::core::option::Option<DomainRevision>,
+    #[prost(message, optional, tag = "7")]
+    pub durable_revision: ::core::option::Option<DomainRevision>,
+    #[prost(enumeration = "RetrievalFallback", tag = "8")]
+    pub attempted_fallback: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LimitErrorDetail {
+    #[prost(string, tag = "1")]
+    pub limit_name: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub requested: u64,
+    #[prost(uint64, tag = "3")]
+    pub effective_limit: u64,
+    #[prost(string, tag = "4")]
+    pub unit: ::prost::alloc::string::String,
+}
+/// InferenceErrorDetail contains stable resource and attempt identities only.
+/// It never contains prompts, query text, provider bodies or credentials.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceErrorDetail {
+    #[prost(string, tag = "1")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub inference_attempt_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub endpoint_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub model_version_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "5")]
+    pub provider_effect_may_have_started: bool,
 }
 /// RetryDisposition tells clients whether and how an expected failure may be
 /// retried. It never authorizes automatic mutation replay by itself.
