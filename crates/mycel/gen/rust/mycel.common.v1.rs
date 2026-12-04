@@ -181,6 +181,13 @@ pub enum Capability {
     InferenceBudgetRead = 310,
     InferenceBudgetManage = 311,
     InferenceAttemptRead = 312,
+    /// Authoritative embedding-set and derived-data capabilities.
+    EmbeddingSetRead = 313,
+    EmbeddingSetWrite = 314,
+    EmbeddingSetDelete = 315,
+    DerivedDataRead = 316,
+    DerivedDataPublish = 317,
+    DerivedDataSubscribe = 318,
 }
 impl Capability {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -263,6 +270,12 @@ impl Capability {
             Self::InferenceBudgetRead => "CAPABILITY_INFERENCE_BUDGET_READ",
             Self::InferenceBudgetManage => "CAPABILITY_INFERENCE_BUDGET_MANAGE",
             Self::InferenceAttemptRead => "CAPABILITY_INFERENCE_ATTEMPT_READ",
+            Self::EmbeddingSetRead => "CAPABILITY_EMBEDDING_SET_READ",
+            Self::EmbeddingSetWrite => "CAPABILITY_EMBEDDING_SET_WRITE",
+            Self::EmbeddingSetDelete => "CAPABILITY_EMBEDDING_SET_DELETE",
+            Self::DerivedDataRead => "CAPABILITY_DERIVED_DATA_READ",
+            Self::DerivedDataPublish => "CAPABILITY_DERIVED_DATA_PUBLISH",
+            Self::DerivedDataSubscribe => "CAPABILITY_DERIVED_DATA_SUBSCRIBE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -348,6 +361,12 @@ impl Capability {
             "CAPABILITY_INFERENCE_BUDGET_READ" => Some(Self::InferenceBudgetRead),
             "CAPABILITY_INFERENCE_BUDGET_MANAGE" => Some(Self::InferenceBudgetManage),
             "CAPABILITY_INFERENCE_ATTEMPT_READ" => Some(Self::InferenceAttemptRead),
+            "CAPABILITY_EMBEDDING_SET_READ" => Some(Self::EmbeddingSetRead),
+            "CAPABILITY_EMBEDDING_SET_WRITE" => Some(Self::EmbeddingSetWrite),
+            "CAPABILITY_EMBEDDING_SET_DELETE" => Some(Self::EmbeddingSetDelete),
+            "CAPABILITY_DERIVED_DATA_READ" => Some(Self::DerivedDataRead),
+            "CAPABILITY_DERIVED_DATA_PUBLISH" => Some(Self::DerivedDataPublish),
+            "CAPABILITY_DERIVED_DATA_SUBSCRIBE" => Some(Self::DerivedDataSubscribe),
             _ => None,
         }
     }
