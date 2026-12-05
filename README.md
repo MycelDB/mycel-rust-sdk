@@ -20,6 +20,7 @@ This SDK mirrors the Go SDK shape:
 - structured query builders and explain helpers for common indexed/text/semantic/path/aggregate shapes
 - graph-change watch helpers
 - authoritative embedding-set and derived-data helpers with exact Float32 bytes, replay-safe bounded uploads, validated export streams, opaque publication/source evidence, and repeated-token/cursor rejection
+- exact vector retrieval helpers with independent policies and caller-lowered budgets, managed natural-language query embeddings, opaque request-preserving pagination, typed structured failures, and index/retrieval-maintenance operation helpers
 - Admin repository-backed deployment backup helpers for repository catalog, backup operations, backup-set validation/deletion, retention, observability, and restore planning/operations
 - Admin usage-accounting helpers for read-only space/domain usage snapshots, accounting health, hard usage limit CRUD, and stable usage-admission error reasons
 
@@ -123,6 +124,52 @@ If `MYCEL_API_ROOT` is not set, generation reads the first available API checkou
 2. sibling `../mycel-api` checkout for local workspace development
 
 Generated files in `crates/mycel/gen/rust/` should be committed when API contracts change.
+
+## Exact retrieval and index maintenance
+
+Phase 5 exact retrieval builders validate little-endian Float32 vectors, force
+exact accuracy, preserve independent freshness/coverage/partial-result choices,
+reject budgets above the accepted Phase 5 hard ceilings, and expose no client
+fingerprint channel. `RetrievalPager` sends query text or
+typed-vector bytes only on the first request and uses the opaque continuation
+for later pages:
+
+```rust
+let request = mycel_sdk::natural_language_request(
+    mycel_sdk::VectorRetrievalOptions {
+        scope: mycel_sdk::proto::common::v1::ResourceScope {
+            space_id: space_id.clone(),
+            domain_id: domain_id.clone(),
+        },
+        population: mycel_sdk::VectorPopulationOptions {
+            embedding_definition_version_ids: vec![definition_version_id.clone()],
+            ..Default::default()
+        },
+        limit: 100,
+        page_size: 25,
+        retrieval_request_id: request_id,
+        read_context: None,
+        minimum_score: None,
+        policy: Default::default(),
+    },
+    query_text,
+    definition_version_id,
+    profile_version_id,
+)?;
+let mut pager = mycel_sdk::RetrievalPager::new(request)?;
+while !pager.done() {
+    let page = pager.next(&mut client).await?;
+    let _ = page.results;
+}
+```
+
+`AdminClient` includes generated index and retrieval-maintenance clients,
+list-all pagination, server-etag lifecycle helpers, inspect/validate/rebuild/
+compaction/managed-generation/backfill/reconciliation helpers, retry/get,
+reconnectable maintenance watching, and cancellation. `structured_error` preserves unknown reasons,
+retry disposition, and typed retrieval, limit and inference details without
+parsing human-readable messages. Revision and limit evidence remains
+string-safe for JSON and JavaScript consumers.
 
 ## Validate
 

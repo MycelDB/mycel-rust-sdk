@@ -8,10 +8,10 @@ use mycel::client::v1::{
     graph_service_client::GraphServiceClient,
     import_export_service_client::ImportExportServiceClient,
     metadata_catalog_service_client::MetadataCatalogServiceClient,
-    query_service_client::QueryServiceClient, schema_service_client::SchemaServiceClient,
-    search_service_client::SearchServiceClient, semantic_service_client::SemanticServiceClient,
-    session_service_client::SessionServiceClient, space_service_client::SpaceServiceClient,
-    transaction_service_client::TransactionServiceClient,
+    query_service_client::QueryServiceClient, retrieval_service_client::RetrievalServiceClient,
+    schema_service_client::SchemaServiceClient, search_service_client::SearchServiceClient,
+    semantic_service_client::SemanticServiceClient, session_service_client::SessionServiceClient,
+    space_service_client::SpaceServiceClient, transaction_service_client::TransactionServiceClient,
 };
 use mycel::common::v1::{
     auth_service_client::AuthServiceClient, AccessScope, AuthPrincipal, ClientInfo,
@@ -60,6 +60,7 @@ pub struct Client {
     pub graph_change: GraphChangeServiceClient<AuthenticatedService>,
     pub embedding: EmbeddingServiceClient<AuthenticatedService>,
     pub derived_data: DerivedDataServiceClient<AuthenticatedService>,
+    pub retrieval: RetrievalServiceClient<AuthenticatedService>,
 
     channel: Channel,
     tokens: TokenSource,
@@ -138,7 +139,11 @@ impl Client {
                 channel.clone(),
                 interceptor.clone(),
             ),
-            derived_data: DerivedDataServiceClient::with_interceptor(channel.clone(), interceptor),
+            derived_data: DerivedDataServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            retrieval: RetrievalServiceClient::with_interceptor(channel.clone(), interceptor),
             channel,
             tokens,
             refresh_lock,
