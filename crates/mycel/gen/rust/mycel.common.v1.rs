@@ -980,8 +980,9 @@ impl IndexCoveragePolicy {
     }
 }
 /// AccuracyPolicy controls exact versus approximate candidate discovery.
-/// Phase 5 implements exact vector retrieval; unsupported approximate requests
-/// fail explicitly rather than silently changing policy.
+/// Unsupported approximate requests fail explicitly rather than silently
+/// changing policy. Exact candidate reranking does not upgrade approximate
+/// discovery to exact accuracy.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum AccuracyPolicy {

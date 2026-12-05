@@ -8779,6 +8779,21 @@ pub struct IndexSecurityPopulationBinding {
     #[prost(bytes = "vec", tag = "3")]
     pub membership_policy_fingerprint: ::prost::alloc::vec::Vec<u8>,
 }
+/// HnswConstructionConfiguration is immutable index-version structure. Omitted
+/// values are resolved to explicit server defaults before the version's
+/// structural fingerprint is computed and returned.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct HnswConstructionConfiguration {
+    /// maximum_connections is HNSW M. The accepted range is 4 through 64 and the
+    /// initial default is 16.
+    #[prost(uint32, optional, tag = "1")]
+    pub maximum_connections: ::core::option::Option<u32>,
+    /// construction_effort is HNSW efConstruction. The accepted range is 16
+    /// through 4,096, must be at least maximum_connections and initially defaults
+    /// to 200.
+    #[prost(uint32, optional, tag = "2")]
+    pub construction_effort: ::core::option::Option<u32>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorIndexConfiguration {
     #[prost(string, tag = "1")]
@@ -8789,6 +8804,10 @@ pub struct VectorIndexConfiguration {
     pub metric: i32,
     #[prost(enumeration = "IndexAlgorithm", repeated, tag = "4")]
     pub permitted_algorithms: ::prost::alloc::vec::Vec<i32>,
+    /// hnsw is present only when INDEX_ALGORITHM_HNSW is permitted. Changing its
+    /// resolved values creates a new immutable index version.
+    #[prost(message, optional, tag = "5")]
+    pub hnsw: ::core::option::Option<HnswConstructionConfiguration>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Index {
