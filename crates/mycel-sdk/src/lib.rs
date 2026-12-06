@@ -49,6 +49,7 @@ pub use embedding::{
     DerivedSourceSnapshotHandle, EmbeddingExportStream, EmbeddingSetHandle, EmbeddingUploadBatch,
     MAXIMUM_EMBEDDING_DIMENSIONS,
 };
+pub use index::HnswConstructionOptions;
 pub use inference::{
     inference_attempt_is_terminal, InferenceAttemptWatchCursor, OpaqueInferenceAttemptCursorToken,
     OpaqueInferenceAuthorizationRevision,

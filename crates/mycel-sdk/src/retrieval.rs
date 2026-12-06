@@ -104,11 +104,8 @@ impl RetrievalPolicyOptions {
     pub fn to_proto(&self) -> Result<RetrievalPolicy> {
         let accuracy = match self.accuracy {
             AccuracyPolicy::Unspecified => AccuracyPolicy::Exact,
-            AccuracyPolicy::Exact => AccuracyPolicy::Exact,
-            _ => {
-                return Err(Error::Message(
-                    "Phase 5 retrieval helpers require exact accuracy".into(),
-                ))
+            AccuracyPolicy::Exact | AccuracyPolicy::Approximate | AccuracyPolicy::Auto => {
+                self.accuracy
             }
         };
         Ok(RetrievalPolicy {
@@ -440,7 +437,7 @@ mod tests {
     }
 
     #[test]
-    fn policies_are_independent_and_exact() {
+    fn policies_keep_accuracy_coverage_and_partial_results_independent() {
         let policy = RetrievalPolicyOptions {
             freshness: FreshnessPolicy::AllowStale,
             coverage: IndexCoveragePolicy::WaitForIndex,
@@ -455,6 +452,15 @@ mod tests {
         .unwrap();
         assert_eq!(policy.accuracy, AccuracyPolicy::Exact as i32);
         assert_eq!(policy.coverage, IndexCoveragePolicy::WaitForIndex as i32);
+        for accuracy in [AccuracyPolicy::Approximate, AccuracyPolicy::Auto] {
+            let mapped = RetrievalPolicyOptions {
+                accuracy,
+                ..Default::default()
+            }
+            .to_proto()
+            .unwrap();
+            assert_eq!(mapped.accuracy, accuracy as i32);
+        }
         assert_eq!(
             policy
                 .coverage_budget

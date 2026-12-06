@@ -5,15 +5,58 @@ use mycel::{
         ActivateIndexVersionRequest, ActivateIndexVersionResponse, CreateIndexVersionRequest,
         CreateIndexVersionResponse, DeleteIndexRequest, DeleteIndexResponse,
         DeprecateIndexVersionRequest, DeprecateIndexVersionResponse, GetIndexRequest,
-        GetIndexVersionRequest, Index, IndexGeneration, IndexVersion, ListIndexGenerationsRequest,
-        ListIndexUsageRequest, ListIndexVersionsRequest, ListIndexesRequest,
-        ReactivateIndexVersionRequest, ReactivateIndexVersionResponse, RetireIndexVersionRequest,
-        RetireIndexVersionResponse,
+        GetIndexVersionRequest, HnswConstructionConfiguration, Index, IndexGeneration,
+        IndexVersion, ListIndexGenerationsRequest, ListIndexUsageRequest, ListIndexVersionsRequest,
+        ListIndexesRequest, ReactivateIndexVersionRequest, ReactivateIndexVersionResponse,
+        RetireIndexVersionRequest, RetireIndexVersionResponse,
     },
     common::v1::{EtagPrecondition, ResourceScope, UsageReference},
 };
 
 use crate::{AdminClient, Error, Result};
+
+pub const MINIMUM_HNSW_MAXIMUM_CONNECTIONS: u32 = 4;
+pub const MAXIMUM_HNSW_MAXIMUM_CONNECTIONS: u32 = 64;
+pub const DEFAULT_HNSW_MAXIMUM_CONNECTIONS: u32 = 16;
+pub const MINIMUM_HNSW_CONSTRUCTION_EFFORT: u32 = 16;
+pub const MAXIMUM_HNSW_CONSTRUCTION_EFFORT: u32 = 4_096;
+pub const DEFAULT_HNSW_CONSTRUCTION_EFFORT: u32 = 200;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HnswConstructionOptions {
+    pub maximum_connections: Option<u32>,
+    pub construction_effort: Option<u32>,
+}
+
+impl HnswConstructionOptions {
+    pub fn to_proto(&self) -> Result<HnswConstructionConfiguration> {
+        let maximum_connections = self
+            .maximum_connections
+            .unwrap_or(DEFAULT_HNSW_MAXIMUM_CONNECTIONS);
+        let construction_effort = self
+            .construction_effort
+            .unwrap_or(DEFAULT_HNSW_CONSTRUCTION_EFFORT);
+        if !(MINIMUM_HNSW_MAXIMUM_CONNECTIONS..=MAXIMUM_HNSW_MAXIMUM_CONNECTIONS)
+            .contains(&maximum_connections)
+        {
+            return Err(Error::Message(format!(
+                "HNSW maximum connections must be between {MINIMUM_HNSW_MAXIMUM_CONNECTIONS} and {MAXIMUM_HNSW_MAXIMUM_CONNECTIONS}"
+            )));
+        }
+        if !(MINIMUM_HNSW_CONSTRUCTION_EFFORT..=MAXIMUM_HNSW_CONSTRUCTION_EFFORT)
+            .contains(&construction_effort)
+            || construction_effort < maximum_connections
+        {
+            return Err(Error::Message(format!(
+                "HNSW construction effort must be between {MINIMUM_HNSW_CONSTRUCTION_EFFORT} and {MAXIMUM_HNSW_CONSTRUCTION_EFFORT} and at least maximum connections"
+            )));
+        }
+        Ok(HnswConstructionConfiguration {
+            maximum_connections: self.maximum_connections,
+            construction_effort: self.construction_effort,
+        })
+    }
+}
 
 impl AdminClient {
     pub async fn list_all_indexes(
@@ -414,6 +457,27 @@ fn server_precondition(value: &[u8]) -> Result<EtagPrecondition> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hnsw_construction_options_validate_bounds_and_preserve_omission() {
+        let defaults = HnswConstructionOptions::default().to_proto().unwrap();
+        assert_eq!(defaults.maximum_connections, None);
+        assert_eq!(defaults.construction_effort, None);
+        let configured = HnswConstructionOptions {
+            maximum_connections: Some(32),
+            construction_effort: Some(400),
+        }
+        .to_proto()
+        .unwrap();
+        assert_eq!(configured.maximum_connections, Some(32));
+        assert_eq!(configured.construction_effort, Some(400));
+        assert!(HnswConstructionOptions {
+            maximum_connections: Some(32),
+            construction_effort: Some(16),
+        }
+        .to_proto()
+        .is_err());
+    }
 
     #[test]
     fn server_precondition_bytes_are_preserved_opaquely() {
