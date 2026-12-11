@@ -3894,10 +3894,15 @@ pub struct ApplyGraphOperationsResponse {
 }
 /// ReadOptions carries explicit read-consistency options. Stale reads require
 /// daemon support and are rejected unless both request and daemon config opt in.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReadOptions {
     #[prost(bool, tag = "1")]
     pub allow_stale: bool,
+    /// read_context selects latest, exact, minimum or read-only-transaction data.
+    /// When omitted on an existing transaction-scoped RPC, the transaction's
+    /// pinned graph snapshot remains authoritative.
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
 }
 /// ReadMetadata describes the consistency proof/context for graph-derived reads.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3924,6 +3929,25 @@ pub struct ReadMetadata {
     pub revision_witness: ::prost::alloc::vec::Vec<u8>,
     #[prost(string, tag = "8")]
     pub stale_reason: ::prost::alloc::string::String,
+    /// Public data revisions are committed consistency-domain transaction
+    /// revisions. Raft read/applied indexes above are transitional diagnostics and
+    /// must not be used as data revisions.
+    #[prost(message, optional, tag = "10")]
+    pub requested_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub served_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "12")]
+    pub visible_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "13")]
+    pub security_evidence: ::core::option::Option<
+        super::super::common::v1::ReadSecurityEvidence,
+    >,
 }
 /// Node is the client-visible graph node representation.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3944,6 +3968,14 @@ pub struct Node {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "9")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub entity_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, repeated, tag = "11")]
+    pub data_revisions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DataRevisionEvidence,
+    >,
 }
 /// NodeCreate is the payload used to create or upsert a node.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -3983,6 +4015,14 @@ pub struct Edge {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "10")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub entity_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, repeated, tag = "12")]
+    pub data_revisions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DataRevisionEvidence,
+    >,
 }
 /// EdgeCreate is the payload used to create an edge.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -5465,6 +5505,1414 @@ pub mod space_service_client {
             req.extensions_mut()
                 .insert(GrpcMethod::new("mycel.client.v1.SpaceService", "GetSpace"));
             self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// EmbeddingOwner identifies the graph entity that owns a set.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingOwner {
+    #[prost(enumeration = "super::super::common::v1::EntityKind", tag = "1")]
+    pub entity_kind: i32,
+    #[prost(string, tag = "2")]
+    pub entity_id: ::prost::alloc::string::String,
+}
+/// EmbeddingSetPrecondition is opaque server evidence for one exact set state.
+/// Clients may retain and return it but must not parse, synthesize, compare or
+/// order revision_token.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingSetPrecondition {
+    #[prost(bytes = "vec", tag = "1")]
+    pub revision_token: ::prost::alloc::vec::Vec<u8>,
+}
+/// EmbeddingSourceSegment identifies a stable logical segment represented by one
+/// embedding instance. It contains no source text or physical byte location.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingSourceSegment {
+    #[prost(string, tag = "1")]
+    pub segment_key: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub ordinal: u64,
+    #[prost(message, repeated, tag = "3")]
+    pub sources: ::prost::alloc::vec::Vec<super::super::common::v1::DataRef>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub source_fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+/// EmbeddingSet is authoritative metadata for one owner, definition version and
+/// generation. Raw vectors are available only through ExportEmbeddingSet.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingSet {
+    #[prost(string, tag = "1")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "3")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(string, tag = "4")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    /// Opaque immutable type evidence. Clients must not construct, compare or
+    /// order this fingerprint.
+    #[prost(bytes = "vec", tag = "6")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(uint64, tag = "7")]
+    pub generation: u64,
+    #[prost(enumeration = "EmbeddingSetState", tag = "8")]
+    pub state: i32,
+    #[prost(enumeration = "EmbeddingSetOrigin", tag = "9")]
+    pub origin: i32,
+    #[prost(message, repeated, tag = "10")]
+    pub sources: ::prost::alloc::vec::Vec<super::super::common::v1::SourceSnapshot>,
+    #[prost(bytes = "vec", tag = "11")]
+    pub source_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(uint64, optional, tag = "12")]
+    pub expected_count: ::core::option::Option<u64>,
+    #[prost(uint64, tag = "13")]
+    pub embedding_count: u64,
+    #[prost(uint64, tag = "14")]
+    pub vector_bytes: u64,
+    #[prost(uint64, tag = "15")]
+    pub committed_batch_count: u64,
+    #[prost(string, tag = "16")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "17")]
+    pub set_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "18")]
+    pub revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    /// Opaque evidence for mutations of this exact set state.
+    #[prost(bytes = "vec", tag = "19")]
+    pub revision_token: ::prost::alloc::vec::Vec<u8>,
+    /// Opaque evidence binding owner, definition, source snapshots, work epoch,
+    /// current publication and generation ordering. It must not be inspected or
+    /// persisted in logs or diagnostics.
+    #[prost(bytes = "vec", tag = "20")]
+    pub publication_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "21")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "22")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "23")]
+    pub finalize_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "24")]
+    pub publish_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "25")]
+    pub abort_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "26")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// EmbeddingVectorInput carries one exact dense Float32 vector. vector_float32_le
+/// is dimensions IEEE-754 binary32 components in little-endian order. NaN,
+/// infinity, Float32 overflow representations, dimension mismatch, invalid
+/// normalization and incompatible types are rejected. Finite subnormal and
+/// signed-zero bytes are preserved.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingVectorInput {
+    #[prost(string, tag = "1")]
+    pub embedding_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub instance_key: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub vector_float32_le: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub source_segment: ::core::option::Option<EmbeddingSourceSegment>,
+    #[prost(message, repeated, tag = "5")]
+    pub represented_sources: ::prost::alloc::vec::Vec<super::super::common::v1::DataRef>,
+}
+/// EmbeddingVectorRecord is the exact exported logical record. It never contains
+/// a replica-local segment, slot, path or physical offset.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingVectorRecord {
+    #[prost(string, tag = "1")]
+    pub embedding_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub instance_key: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub vector_float32_le: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub source_segment: ::core::option::Option<EmbeddingSourceSegment>,
+    #[prost(message, repeated, tag = "5")]
+    pub represented_sources: ::prost::alloc::vec::Vec<super::super::common::v1::DataRef>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingBatchProgress {
+    #[prost(string, tag = "1")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub batch_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub content_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub committed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(uint64, tag = "5")]
+    pub batch_vector_count: u64,
+    #[prost(uint64, tag = "6")]
+    pub batch_vector_bytes: u64,
+    #[prost(uint64, tag = "7")]
+    pub committed_batch_count: u64,
+    #[prost(uint64, tag = "8")]
+    pub committed_vector_count: u64,
+    #[prost(uint64, tag = "9")]
+    pub committed_vector_bytes: u64,
+    #[prost(bool, tag = "10")]
+    pub already_committed: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingReadEvidence {
+    #[prost(message, optional, tag = "1")]
+    pub requested_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "2")]
+    pub served_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub visible_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub security_evidence: ::core::option::Option<
+        super::super::common::v1::ReadSecurityEvidence,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    /// Optional caller-selected opaque ID. If empty, the daemon allocates one.
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(string, tag = "4")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingSetOrigin", tag = "5")]
+    pub origin: i32,
+    #[prost(message, repeated, tag = "6")]
+    pub sources: ::prost::alloc::vec::Vec<super::super::common::v1::SourceSnapshot>,
+    #[prost(message, repeated, tag = "7")]
+    pub source_preconditions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::SourcePrecondition,
+    >,
+    #[prost(string, tag = "8")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(uint64, optional, tag = "9")]
+    pub expected_count: ::core::option::Option<u64>,
+    /// Optional caller-lowered single-set byte ceiling. It cannot raise a server
+    /// or authorization-scope limit.
+    #[prost(uint64, optional, tag = "10")]
+    pub maximum_vector_bytes: ::core::option::Option<u64>,
+    #[prost(string, tag = "11")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingSetResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PutEmbeddingBatchRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<EmbeddingSetPrecondition>,
+    /// batch_id is stable across retries. content_digest is the caller-computed
+    /// SHA-256 digest over the canonical logical records and exact vector bytes.
+    /// The daemon recomputes it and rejects conflicting reuse.
+    #[prost(string, tag = "4")]
+    pub batch_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "5")]
+    pub content_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "6")]
+    pub vectors: ::prost::alloc::vec::Vec<EmbeddingVectorInput>,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PutEmbeddingBatchResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(message, optional, tag = "2")]
+    pub progress: ::core::option::Option<EmbeddingBatchProgress>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FinalizeEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<EmbeddingSetPrecondition>,
+    #[prost(uint64, optional, tag = "4")]
+    pub expected_count: ::core::option::Option<u64>,
+    /// SHA-256 over the complete canonical set. Publication never resends vectors.
+    #[prost(bytes = "vec", tag = "5")]
+    pub expected_set_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct FinalizeEmbeddingSetResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PublishEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<EmbeddingSetPrecondition>,
+    /// Returned by CreateEmbeddingSet. The daemon binds it to the captured current
+    /// publication, source snapshots, work epoch and generation ordering.
+    #[prost(bytes = "vec", tag = "4")]
+    pub publication_token: ::prost::alloc::vec::Vec<u8>,
+    /// When publishing discovered derived work, this is the opaque token returned
+    /// by GetDerivedSourceSnapshot. It contains no source value.
+    #[prost(bytes = "vec", tag = "5")]
+    pub source_snapshot_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PublishEmbeddingSetResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(string, tag = "2")]
+    pub superseded_embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub committed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AbortEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<EmbeddingSetPrecondition>,
+    #[prost(string, tag = "4")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AbortEmbeddingSetResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(message, optional, tag = "2")]
+    pub committed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingSetResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<EmbeddingReadEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingSetsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingSetState", repeated, tag = "4")]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+    #[prost(bool, tag = "5")]
+    pub include_deleted: bool,
+    #[prost(message, optional, tag = "6")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingSetsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub embedding_sets: ::prost::alloc::vec::Vec<EmbeddingSet>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_evidence: ::core::option::Option<EmbeddingReadEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExportEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    /// Optional stable logical resume point. The named instance is excluded.
+    #[prost(string, tag = "4")]
+    pub start_after_instance_key: ::prost::alloc::string::String,
+    /// Optional caller-lowered chunk count. It cannot raise the server limit.
+    #[prost(uint32, tag = "5")]
+    pub maximum_vectors_per_chunk: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExportEmbeddingSetHeader {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<EmbeddingReadEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExportEmbeddingSetChunk {
+    #[prost(uint64, tag = "1")]
+    pub sequence: u64,
+    #[prost(message, repeated, tag = "2")]
+    pub vectors: ::prost::alloc::vec::Vec<EmbeddingVectorRecord>,
+    /// SHA-256 over the canonical records in this chunk.
+    #[prost(bytes = "vec", tag = "3")]
+    pub content_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "4")]
+    pub last_instance_key: ::prost::alloc::string::String,
+    #[prost(bool, tag = "5")]
+    pub final_chunk: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExportEmbeddingSetResponse {
+    #[prost(oneof = "export_embedding_set_response::Part", tags = "1, 2")]
+    pub part: ::core::option::Option<export_embedding_set_response::Part>,
+}
+/// Nested message and enum types in `ExportEmbeddingSetResponse`.
+pub mod export_embedding_set_response {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Part {
+        #[prost(message, tag = "1")]
+        Header(super::ExportEmbeddingSetHeader),
+        #[prost(message, tag = "2")]
+        Chunk(super::ExportEmbeddingSetChunk),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEmbeddingSetRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<EmbeddingSetPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEmbeddingSetResponse {
+    #[prost(string, tag = "1")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub committed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// ReplaceEmbedding atomically creates, finalizes and publishes one single-vector
+/// set. A failure leaves the previous publication unchanged.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReplaceEmbeddingRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingSetOrigin", tag = "4")]
+    pub origin: i32,
+    #[prost(message, repeated, tag = "5")]
+    pub sources: ::prost::alloc::vec::Vec<super::super::common::v1::SourceSnapshot>,
+    #[prost(message, repeated, tag = "6")]
+    pub source_preconditions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::SourcePrecondition,
+    >,
+    #[prost(string, tag = "7")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "8")]
+    pub vector: ::core::option::Option<EmbeddingVectorInput>,
+    /// Optional source evidence returned by GetDerivedSourceSnapshot.
+    #[prost(bytes = "vec", tag = "9")]
+    pub source_snapshot_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "10")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReplaceEmbeddingResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(string, tag = "2")]
+    pub superseded_embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub committed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+/// EmbeddingSetState is the authoritative logical lifecycle. Finalized contents
+/// are immutable. DELETED represents a retained identity tombstone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingSetState {
+    Unspecified = 0,
+    Building = 1,
+    Ready = 2,
+    Published = 3,
+    Superseded = 4,
+    Aborted = 5,
+    Deleted = 6,
+}
+impl EmbeddingSetState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_SET_STATE_UNSPECIFIED",
+            Self::Building => "EMBEDDING_SET_STATE_BUILDING",
+            Self::Ready => "EMBEDDING_SET_STATE_READY",
+            Self::Published => "EMBEDDING_SET_STATE_PUBLISHED",
+            Self::Superseded => "EMBEDDING_SET_STATE_SUPERSEDED",
+            Self::Aborted => "EMBEDDING_SET_STATE_ABORTED",
+            Self::Deleted => "EMBEDDING_SET_STATE_DELETED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_SET_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_SET_STATE_BUILDING" => Some(Self::Building),
+            "EMBEDDING_SET_STATE_READY" => Some(Self::Ready),
+            "EMBEDDING_SET_STATE_PUBLISHED" => Some(Self::Published),
+            "EMBEDDING_SET_STATE_SUPERSEDED" => Some(Self::Superseded),
+            "EMBEDDING_SET_STATE_ABORTED" => Some(Self::Aborted),
+            "EMBEDDING_SET_STATE_DELETED" => Some(Self::Deleted),
+            _ => None,
+        }
+    }
+}
+/// EmbeddingSetOrigin identifies one set's producer class. Origins are never
+/// mixed inside a set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingSetOrigin {
+    Unspecified = 0,
+    MycelManaged = 1,
+    ExternalWorker = 2,
+    CallerUpload = 3,
+}
+impl EmbeddingSetOrigin {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_SET_ORIGIN_UNSPECIFIED",
+            Self::MycelManaged => "EMBEDDING_SET_ORIGIN_MYCEL_MANAGED",
+            Self::ExternalWorker => "EMBEDDING_SET_ORIGIN_EXTERNAL_WORKER",
+            Self::CallerUpload => "EMBEDDING_SET_ORIGIN_CALLER_UPLOAD",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_SET_ORIGIN_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_SET_ORIGIN_MYCEL_MANAGED" => Some(Self::MycelManaged),
+            "EMBEDDING_SET_ORIGIN_EXTERNAL_WORKER" => Some(Self::ExternalWorker),
+            "EMBEDDING_SET_ORIGIN_CALLER_UPLOAD" => Some(Self::CallerUpload),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod embedding_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// EmbeddingService owns authoritative embedding-set ingestion, publication,
+    /// export and deletion. Physical segment and slot locations are never public.
+    #[derive(Debug, Clone)]
+    pub struct EmbeddingServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl EmbeddingServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> EmbeddingServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> EmbeddingServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            EmbeddingServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateEmbeddingSetResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/CreateEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "CreateEmbeddingSet",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn put_embedding_batch(
+            &mut self,
+            request: impl tonic::IntoRequest<super::PutEmbeddingBatchRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::PutEmbeddingBatchResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/PutEmbeddingBatch",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "PutEmbeddingBatch",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn finalize_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::FinalizeEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::FinalizeEmbeddingSetResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/FinalizeEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "FinalizeEmbeddingSet",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn publish_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::PublishEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::PublishEmbeddingSetResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/PublishEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "PublishEmbeddingSet",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn abort_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AbortEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AbortEmbeddingSetResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/AbortEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "AbortEmbeddingSet",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetEmbeddingSetResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/GetEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "GetEmbeddingSet",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_embedding_sets(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListEmbeddingSetsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEmbeddingSetsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/ListEmbeddingSets",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "ListEmbeddingSets",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn export_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExportEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<tonic::codec::Streaming<super::ExportEmbeddingSetResponse>>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/ExportEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "ExportEmbeddingSet",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn delete_embedding_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteEmbeddingSetRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteEmbeddingSetResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/DeleteEmbeddingSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "DeleteEmbeddingSet",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn replace_embedding(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ReplaceEmbeddingRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReplaceEmbeddingResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.EmbeddingService/ReplaceEmbedding",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.EmbeddingService",
+                        "ReplaceEmbedding",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// DerivedDataWork describes one current missing/stale/invalid obligation. It
+/// contains source identities and revision evidence but no source values.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DerivedDataWork {
+    #[prost(string, tag = "1")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "3")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(string, tag = "4")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    /// Opaque immutable type evidence. Clients must not construct, compare or
+    /// order this fingerprint.
+    #[prost(bytes = "vec", tag = "6")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "DerivedDataGenerationMode", tag = "7")]
+    pub generation_mode: i32,
+    #[prost(enumeration = "DerivedDataCardinality", tag = "8")]
+    pub cardinality: i32,
+    #[prost(bool, tag = "9")]
+    pub required: bool,
+    #[prost(enumeration = "super::super::common::v1::Freshness", tag = "10")]
+    pub freshness: i32,
+    #[prost(message, repeated, tag = "11")]
+    pub sources: ::prost::alloc::vec::Vec<super::super::common::v1::SourceSnapshot>,
+    #[prost(string, tag = "12")]
+    pub current_embedding_set_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "13")]
+    pub next_generation: u64,
+    #[prost(uint64, optional, tag = "14")]
+    pub expected_count: ::core::option::Option<u64>,
+    #[prost(message, optional, tag = "15")]
+    pub work_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(message, optional, tag = "16")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "17")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// DerivedSourceValue carries one authorized value from a fixed source snapshot.
+/// The daemon must not place value contents in tokens, errors, diagnostics or
+/// logs. bytes_value is used only when the source cannot be represented as a
+/// protobuf Value.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DerivedSourceValue {
+    #[prost(message, optional, tag = "1")]
+    pub r#ref: ::core::option::Option<super::super::common::v1::DataRef>,
+    #[prost(message, optional, tag = "2")]
+    pub revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "4")]
+    pub media_type: ::prost::alloc::string::String,
+    #[prost(oneof = "derived_source_value::Value", tags = "5, 6")]
+    pub value: ::core::option::Option<derived_source_value::Value>,
+}
+/// Nested message and enum types in `DerivedSourceValue`.
+pub mod derived_source_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "5")]
+        StructuredValue(::prost_types::Value),
+        #[prost(bytes, tag = "6")]
+        BytesValue(::prost::alloc::vec::Vec<u8>),
+    }
+}
+/// DerivedSourceSnapshot is one authorization-scoped, fixed-revision source
+/// view. source_snapshot_token is opaque publication evidence; it contains no
+/// source value and must not be parsed, compared, ordered or logged.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DerivedSourceSnapshot {
+    #[prost(message, optional, tag = "1")]
+    pub work: ::core::option::Option<DerivedDataWork>,
+    #[prost(message, repeated, tag = "2")]
+    pub values: ::prost::alloc::vec::Vec<DerivedSourceValue>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub source_snapshot_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "5")]
+    pub read_evidence: ::core::option::Option<EmbeddingReadEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDerivedDataWorkRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "DerivedDataGenerationMode", repeated, tag = "3")]
+    pub generation_mode: ::prost::alloc::vec::Vec<i32>,
+    #[prost(enumeration = "super::super::common::v1::Freshness", repeated, tag = "4")]
+    pub freshness: ::prost::alloc::vec::Vec<i32>,
+    #[prost(message, optional, tag = "5")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(message, optional, tag = "6")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDerivedDataWorkResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub work: ::prost::alloc::vec::Vec<DerivedDataWork>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_evidence: ::core::option::Option<EmbeddingReadEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetDerivedSourceSnapshotRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetDerivedSourceSnapshotResponse {
+    #[prost(message, optional, tag = "1")]
+    pub source_snapshot: ::core::option::Option<DerivedSourceSnapshot>,
+}
+/// PublishDerivedData publishes an already finalized embedding set against the
+/// exact authorized source snapshot. It uses the same authoritative publication
+/// transaction as PublishEmbeddingSet.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PublishDerivedDataRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<EmbeddingSetPrecondition>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub publication_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "6")]
+    pub source_snapshot_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PublishDerivedDataResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_set: ::core::option::Option<EmbeddingSet>,
+    #[prost(string, tag = "2")]
+    pub superseded_embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub committed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DerivedDataInvalidationCursor {
+    #[prost(uint64, tag = "1")]
+    pub sequence: u64,
+    #[prost(bytes = "vec", tag = "2")]
+    pub token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "3")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// DerivedDataInvalidation contains only identities and revision/freshness
+/// evidence. Source values, source fingerprints and raw vectors are excluded.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DerivedDataInvalidation {
+    #[prost(string, tag = "1")]
+    pub work_epoch_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "3")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+    #[prost(string, tag = "4")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub previous_embedding_set_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "6")]
+    pub changed_sources: ::prost::alloc::vec::Vec<super::super::common::v1::DataRef>,
+    #[prost(enumeration = "super::super::common::v1::Freshness", tag = "7")]
+    pub freshness: i32,
+    #[prost(message, optional, tag = "8")]
+    pub revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(string, tag = "9")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "10")]
+    pub invalidate_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubscribeDerivedDataInvalidationsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub cursor: ::core::option::Option<DerivedDataInvalidationCursor>,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub owner: ::core::option::Option<EmbeddingOwner>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubscribeDerivedDataInvalidationsResponse {
+    #[prost(message, optional, tag = "1")]
+    pub invalidation: ::core::option::Option<DerivedDataInvalidation>,
+    #[prost(message, optional, tag = "2")]
+    pub cursor: ::core::option::Option<DerivedDataInvalidationCursor>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DerivedDataGenerationMode {
+    Unspecified = 0,
+    MycelManaged = 1,
+    External = 2,
+    Either = 3,
+}
+impl DerivedDataGenerationMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DERIVED_DATA_GENERATION_MODE_UNSPECIFIED",
+            Self::MycelManaged => "DERIVED_DATA_GENERATION_MODE_MYCEL_MANAGED",
+            Self::External => "DERIVED_DATA_GENERATION_MODE_EXTERNAL",
+            Self::Either => "DERIVED_DATA_GENERATION_MODE_EITHER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DERIVED_DATA_GENERATION_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "DERIVED_DATA_GENERATION_MODE_MYCEL_MANAGED" => Some(Self::MycelManaged),
+            "DERIVED_DATA_GENERATION_MODE_EXTERNAL" => Some(Self::External),
+            "DERIVED_DATA_GENERATION_MODE_EITHER" => Some(Self::Either),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DerivedDataCardinality {
+    Unspecified = 0,
+    Single = 1,
+    Multiple = 2,
+}
+impl DerivedDataCardinality {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DERIVED_DATA_CARDINALITY_UNSPECIFIED",
+            Self::Single => "DERIVED_DATA_CARDINALITY_SINGLE",
+            Self::Multiple => "DERIVED_DATA_CARDINALITY_MULTIPLE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DERIVED_DATA_CARDINALITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "DERIVED_DATA_CARDINALITY_SINGLE" => Some(Self::Single),
+            "DERIVED_DATA_CARDINALITY_MULTIPLE" => Some(Self::Multiple),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod derived_data_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// DerivedDataService exposes authorized missing/stale work, fixed source
+    /// snapshots, preconditioned publication and invalidation subscriptions. Source
+    /// values and raw vectors must not enter cursors, errors, diagnostics or logs.
+    #[derive(Debug, Clone)]
+    pub struct DerivedDataServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl DerivedDataServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> DerivedDataServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> DerivedDataServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            DerivedDataServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn list_derived_data_work(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListDerivedDataWorkRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListDerivedDataWorkResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.DerivedDataService/ListDerivedDataWork",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.DerivedDataService",
+                        "ListDerivedDataWork",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_derived_source_snapshot(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetDerivedSourceSnapshotRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetDerivedSourceSnapshotResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.DerivedDataService/GetDerivedSourceSnapshot",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.DerivedDataService",
+                        "GetDerivedSourceSnapshot",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn publish_derived_data(
+            &mut self,
+            request: impl tonic::IntoRequest<super::PublishDerivedDataRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::PublishDerivedDataResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.DerivedDataService/PublishDerivedData",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.DerivedDataService",
+                        "PublishDerivedData",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn subscribe_derived_data_invalidations(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::SubscribeDerivedDataInvalidationsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::SubscribeDerivedDataInvalidationsResponse>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.DerivedDataService/SubscribeDerivedDataInvalidations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.DerivedDataService",
+                        "SubscribeDerivedDataInvalidations",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
         }
     }
 }
@@ -7743,6 +9191,444 @@ pub mod query_service_client {
         }
     }
 }
+/// TypedQueryVector carries exact dense Float32 components. vector_float32_le is
+/// dimensions IEEE-754 binary32 values in little-endian order. The server
+/// resolves and validates the immutable type contract; clients do not supply a
+/// structural fingerprint.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TypedQueryVector {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub vector_float32_le: ::prost::alloc::vec::Vec<u8>,
+}
+/// NaturalLanguageVectorQuery pins the exact definition and inference profile
+/// used to create one ephemeral query vector. query_text and the resulting raw
+/// vector never appear in tokens, evidence, diagnostics or logs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NaturalLanguageVectorQuery {
+    #[prost(string, tag = "1")]
+    pub query_text: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+}
+/// VectorQueryInput accepts exactly one branch and defines no precedence rule.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorQueryInput {
+    #[prost(oneof = "vector_query_input::QueryInput", tags = "1, 2")]
+    pub query_input: ::core::option::Option<vector_query_input::QueryInput>,
+}
+/// Nested message and enum types in `VectorQueryInput`.
+pub mod vector_query_input {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum QueryInput {
+        #[prost(message, tag = "1")]
+        Text(super::NaturalLanguageVectorQuery),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalEntityRef {
+    #[prost(enumeration = "super::super::common::v1::EntityKind", tag = "1")]
+    pub entity_kind: i32,
+    #[prost(string, tag = "2")]
+    pub entity_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorPopulationSelector {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub embedding_definition_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, repeated, tag = "4")]
+    pub eligible_entities: ::prost::alloc::vec::Vec<RetrievalEntityRef>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorRetrievalSpec {
+    #[prost(message, optional, tag = "1")]
+    pub query: ::core::option::Option<VectorQueryInput>,
+    #[prost(message, optional, tag = "2")]
+    pub population: ::core::option::Option<VectorPopulationSelector>,
+    #[prost(uint32, tag = "3")]
+    pub limit: u32,
+    #[prost(double, optional, tag = "4")]
+    pub minimum_score: ::core::option::Option<f64>,
+    #[prost(message, optional, tag = "5")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+}
+/// RetrievalSpec is intentionally vector-only in Phase 5. Future lexical and
+/// composed branches are not declared until they are functional.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalSpec {
+    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1")]
+    pub retrieval: ::core::option::Option<retrieval_spec::Retrieval>,
+}
+/// Nested message and enum types in `RetrievalSpec`.
+pub mod retrieval_spec {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Retrieval {
+        #[prost(message, tag = "1")]
+        Vector(super::VectorRetrievalSpec),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteRetrievalRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(message, optional, tag = "3")]
+    pub retrieval: ::core::option::Option<RetrievalSpec>,
+    /// Stable logical execution identity. Retrying after a provider effect is
+    /// permitted only according to structured retry disposition.
+    #[prost(string, tag = "4")]
+    pub retrieval_request_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "5")]
+    pub page_size: u32,
+    /// Opaque principal/security/snapshot-bound continuation evidence. It never
+    /// contains query text or raw vector bytes.
+    #[prost(bytes = "vec", tag = "6")]
+    pub page_token: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub embedding_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::VectorMetric", tag = "7")]
+    pub metric: i32,
+    #[prost(double, tag = "8")]
+    pub raw_metric_value: f64,
+    #[prost(enumeration = "super::super::common::v1::MetricOrientation", tag = "9")]
+    pub raw_metric_orientation: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalResult {
+    #[prost(message, optional, tag = "1")]
+    pub entity: ::core::option::Option<RetrievalEntityRef>,
+    #[prost(double, tag = "2")]
+    pub score: f64,
+    #[prost(uint32, tag = "3")]
+    pub rank: u32,
+    #[prost(enumeration = "super::super::common::v1::Freshness", tag = "4")]
+    pub freshness: i32,
+    #[prost(message, optional, tag = "5")]
+    pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalCursorEvidence {
+    #[prost(bytes = "vec", tag = "1")]
+    pub token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "2")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteRetrievalResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<RetrievalResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<
+        super::super::common::v1::RetrievalReadEvidence,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub execution_statistics: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionStatistics,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub next_page: ::core::option::Option<RetrievalCursorEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainRetrievalRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(message, optional, tag = "3")]
+    pub retrieval: ::core::option::Option<RetrievalSpec>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalPlanOperator {
+    #[prost(string, tag = "1")]
+    pub operator_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "RetrievalPlanOperatorKind", tag = "2")]
+    pub kind: i32,
+    #[prost(string, repeated, tag = "3")]
+    pub input_operator_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(uint64, tag = "4")]
+    pub estimated_items: u64,
+    #[prost(uint64, tag = "5")]
+    pub estimated_bytes: u64,
+    #[prost(map = "string, string", tag = "6")]
+    pub properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalExecutionPrecondition {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub satisfied: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainRetrievalResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operators: ::prost::alloc::vec::Vec<RetrievalPlanOperator>,
+    #[prost(message, repeated, tag = "2")]
+    pub preconditions: ::prost::alloc::vec::Vec<RetrievalExecutionPrecondition>,
+    #[prost(message, optional, tag = "3")]
+    pub requested_policy: ::core::option::Option<
+        super::super::common::v1::RetrievalPolicy,
+    >,
+    #[prost(enumeration = "super::super::common::v1::RetrievalFallback", tag = "4")]
+    pub planned_fallback: i32,
+    #[prost(string, tag = "5")]
+    pub resolved_index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub resolved_index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub resolved_embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub resolved_inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "9")]
+    pub provider_invocation_required_at_execution: bool,
+    #[prost(bool, tag = "10")]
+    pub executable_in_selected_transaction: bool,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalPlanOperatorKind {
+    Unspecified = 0,
+    ResolveQueryEmbedding = 1,
+    ResolveEmbeddings = 2,
+    VectorExactSearch = 3,
+    VectorDeltaSearch = 4,
+    VectorRerank = 5,
+    CandidateFilter = 6,
+    EntityAggregate = 7,
+    TopK = 8,
+}
+impl RetrievalPlanOperatorKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED",
+            Self::ResolveQueryEmbedding => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING"
+            }
+            Self::ResolveEmbeddings => "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS",
+            Self::VectorExactSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH",
+            Self::VectorDeltaSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH",
+            Self::VectorRerank => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK",
+            Self::CandidateFilter => "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER",
+            Self::EntityAggregate => "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE",
+            Self::TopK => "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING" => {
+                Some(Self::ResolveQueryEmbedding)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS" => {
+                Some(Self::ResolveEmbeddings)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH" => {
+                Some(Self::VectorExactSearch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH" => {
+                Some(Self::VectorDeltaSearch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK" => Some(Self::VectorRerank),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER" => {
+                Some(Self::CandidateFilter)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE" => {
+                Some(Self::EntityAggregate)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K" => Some(Self::TopK),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod retrieval_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// RetrievalService initially advertises only exact vector execution and
+    /// side-effect-free explanation. Lexical, composed and Search Profile RPCs are
+    /// added only in their owning functional phases.
+    #[derive(Debug, Clone)]
+    pub struct RetrievalServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RetrievalServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RetrievalServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RetrievalServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RetrievalServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn execute_retrieval(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteRetrievalRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteRetrievalResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExecuteRetrieval",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExecuteRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn explain_retrieval(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainRetrievalRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainRetrievalResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExplainRetrieval",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExplainRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OpenSessionRequest {
     #[prost(string, tag = "1")]
@@ -7805,6 +9691,13 @@ pub struct BeginTransactionRequest {
     /// TransactionCommit.
     #[prost(string, tag = "3")]
     pub operation_id: ::prost::alloc::string::String,
+    /// Optional read selector for a read-only transaction. latest pins the current
+    /// committed revision, exact_revision pins an available historical revision,
+    /// minimum_revision waits boundedly for at least that revision, and
+    /// read_only_transaction_id returns the matching active transaction without
+    /// creating a new snapshot identity.
+    #[prost(message, optional, tag = "4")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BeginTransactionResponse {
@@ -7863,6 +9756,28 @@ pub struct CommitTransactionResponse {
     /// commits that do not use idempotency_key.
     #[prost(bool, tag = "2")]
     pub idempotent_replay: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetCommitOutcomeRequest {
+    /// All four fields are required. Use the original CommitTransaction values.
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    /// This is the same opaque, non-secret key accepted by CommitTransaction.
+    #[prost(string, tag = "2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub space_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub domain_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetCommitOutcomeResponse {
+    #[prost(enumeration = "CommitOutcomeStatus", tag = "1")]
+    pub status: i32,
+    /// Present only for COMMITTED. Contains the original commit metadata; the
+    /// lookup itself does not acknowledge or change any server-side state.
+    #[prost(message, optional, tag = "2")]
+    pub commit: ::core::option::Option<TransactionCommit>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RollbackTransactionRequest {
@@ -7968,6 +9883,38 @@ pub struct TransactionCommit {
     /// key may create a new commit.
     #[prost(message, optional, tag = "12")]
     pub idempotency_expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum CommitOutcomeStatus {
+    Unspecified = 0,
+    /// No exact retained match was found (for example, the record expired, the
+    /// key was reused, or the original request did not commit). Do not replay a
+    /// write on the strength of this result alone.
+    Unknown = 1,
+    Committed = 2,
+}
+impl CommitOutcomeStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMMIT_OUTCOME_STATUS_UNSPECIFIED",
+            Self::Unknown => "COMMIT_OUTCOME_STATUS_UNKNOWN",
+            Self::Committed => "COMMIT_OUTCOME_STATUS_COMMITTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMMIT_OUTCOME_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMMIT_OUTCOME_STATUS_UNKNOWN" => Some(Self::Unknown),
+            "COMMIT_OUTCOME_STATUS_COMMITTED" => Some(Self::Committed),
+            _ => None,
+        }
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -8458,6 +10405,42 @@ pub mod transaction_service_client {
                     GrpcMethod::new(
                         "mycel.client.v1.TransactionService",
                         "CommitTransaction",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// GetCommitOutcome reads the retained outcome of an idempotent graph commit
+        /// without using the transaction home or replaying the write. The original
+        /// authenticated principal must still have domain and graph read access.
+        /// In Raft mode call a node hosting a replica of the space partition; the
+        /// lookup requires a quorum-backed read. An unavailable read or an
+        /// authentication/authorization error is an RPC error, not an outcome. An
+        /// inconclusive result is not evidence that the write failed.
+        pub async fn get_commit_outcome(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetCommitOutcomeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetCommitOutcomeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.TransactionService/GetCommitOutcome",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.TransactionService",
+                        "GetCommitOutcome",
                     ),
                 );
             self.inner.unary(req, path, codec).await

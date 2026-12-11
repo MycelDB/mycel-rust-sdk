@@ -1,10 +1,19 @@
 pub mod admin;
 pub mod auth;
+pub mod catalog;
 pub mod client;
 pub mod config;
+pub mod embedding;
 pub mod error;
+pub mod index;
+pub mod inference;
 pub mod operation;
+pub mod phase3;
+mod phase3_admin;
 pub mod query;
+pub mod retrieval;
+pub mod retrieval_maintenance;
+pub mod revision;
 pub mod semantic;
 mod transport;
 
@@ -13,23 +22,55 @@ pub use config::{Config, DEFAULT_ADDR};
 pub use error::{
     auth_session_invalid_reason, backup_quiesce_reason, classify_error, classify_status,
     is_auth_session_invalid, is_cluster_quiesced, is_transaction_aborted_by_quiesce,
-    is_usage_limit_exceeded, is_usage_write_gate_blocked, usage_admission_reason, ClassifiedError,
-    Error, ErrorKind, ErrorSeverity, Result, AUTH_ERROR_INFO_DOMAIN,
-    AUTH_REASON_AUTH_SESSION_EXPIRED, AUTH_REASON_AUTH_SESSION_INVALID,
-    AUTH_REASON_AUTH_SESSION_REVOKED, AUTH_REASON_REFRESH_SESSION_INVALID,
-    BACKUP_ERROR_INFO_DOMAIN, BACKUP_REASON_CLUSTER_QUIESCED,
+    is_usage_limit_exceeded, is_usage_write_gate_blocked, structured_error, usage_admission_reason,
+    ClassifiedError, Error, ErrorKind, ErrorSeverity, Result, StructuredDomainRevision,
+    StructuredError, StructuredInferenceErrorDetail, StructuredLimitErrorDetail,
+    StructuredRetrievalErrorDetail, AUTH_ERROR_INFO_DOMAIN, AUTH_REASON_AUTH_SESSION_EXPIRED,
+    AUTH_REASON_AUTH_SESSION_INVALID, AUTH_REASON_AUTH_SESSION_REVOKED,
+    AUTH_REASON_REFRESH_SESSION_INVALID, BACKUP_ERROR_INFO_DOMAIN, BACKUP_REASON_CLUSTER_QUIESCED,
     BACKUP_REASON_TRANSACTION_ABORTED_BY_QUIESCE, USAGE_ERROR_INFO_DOMAIN,
     USAGE_REASON_LIMIT_EXCEEDED, USAGE_REASON_WRITE_GATE_BLOCKED,
 };
 pub use mycel as proto;
 
 pub use admin::AdminClient;
+pub use catalog::{EmbeddingTypeLifecycle, OpaqueEtag};
 pub use client::session::{
     is_ambiguous_commit_error, CommitTransactionOptions, IdempotentCommitBackoff,
     IdempotentCommitRetryPolicy, IdempotentCommitRetryPredicate, IdempotentTransaction,
 };
 pub use client::Client;
-pub use operation::new_operation_id;
+pub use embedding::{
+    abort_request as abort_embedding_set_request, canonical_batch_digest, canonical_set_digest,
+    decode_float32_le, delete_request as delete_embedding_set_request, encode_float32_le,
+    encode_float64_le, finalize_request as finalize_embedding_set_request, is_obsolete_publication,
+    is_source_precondition_failed, prepare_upload_batches, publish_derived_request,
+    publish_request as publish_embedding_set_request, DerivedInvalidationStream,
+    DerivedSourceSnapshotHandle, EmbeddingExportStream, EmbeddingSetHandle, EmbeddingUploadBatch,
+    MAXIMUM_EMBEDDING_DIMENSIONS,
+};
+pub use index::HnswConstructionOptions;
+pub use inference::{
+    inference_attempt_is_terminal, InferenceAttemptWatchCursor, OpaqueInferenceAttemptCursorToken,
+    OpaqueInferenceAuthorizationRevision,
+};
+pub use operation::{
+    new_operation_id, operation_intent_revision, operation_is_terminal, OperationWatchCursor,
+};
+pub use phase3::{
+    plan_schema_request, validate_schema_request, EffectiveCapabilities, ResourceLifecycle,
+    SchemaPlanHandle,
+};
+pub use retrieval::{
+    natural_language_request, typed_vector_request, CoverageBudgetOptions, RetrievalPager,
+    RetrievalPolicyOptions, VectorPopulationOptions, VectorRetrievalOptions,
+    MAXIMUM_RETRIEVAL_PAGE_SIZE,
+};
+pub use retrieval_maintenance::RetrievalMaintenanceWatchOptions;
+pub use revision::{
+    exact_read_context, latest_read_context, minimum_read_context, read_only_transaction_context,
+    DomainRevision, OpaqueAuthorizationRevision,
+};
 
 pub async fn dial(cfg: Config) -> Result<Client> {
     Client::dial(cfg).await

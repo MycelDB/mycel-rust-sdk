@@ -2,20 +2,22 @@ use std::{future::Future, pin::Pin, sync::Arc, time::SystemTime};
 
 use mycel::client::v1::{
     automation_service_client::AutomationServiceClient, blob_service_client::BlobServiceClient,
-    domain_service_client::DomainServiceClient,
+    derived_data_service_client::DerivedDataServiceClient,
+    domain_service_client::DomainServiceClient, embedding_service_client::EmbeddingServiceClient,
     graph_change_service_client::GraphChangeServiceClient,
     graph_service_client::GraphServiceClient,
     import_export_service_client::ImportExportServiceClient,
     metadata_catalog_service_client::MetadataCatalogServiceClient,
-    query_service_client::QueryServiceClient, schema_service_client::SchemaServiceClient,
-    search_service_client::SearchServiceClient, semantic_service_client::SemanticServiceClient,
-    session_service_client::SessionServiceClient, space_service_client::SpaceServiceClient,
-    transaction_service_client::TransactionServiceClient,
+    query_service_client::QueryServiceClient, retrieval_service_client::RetrievalServiceClient,
+    schema_service_client::SchemaServiceClient, search_service_client::SearchServiceClient,
+    semantic_service_client::SemanticServiceClient, session_service_client::SessionServiceClient,
+    space_service_client::SpaceServiceClient, transaction_service_client::TransactionServiceClient,
 };
 use mycel::common::v1::{
     auth_service_client::AuthServiceClient, AccessScope, AuthPrincipal, ClientInfo,
-    GetMyAccessRequest, GetMyAccessResponse, LoginRequest, LoginResponse, LogoutRequest,
-    LogoutResponse, RefreshRequest, RefreshResponse, WhoAmIRequest,
+    GetMyAccessRequest, GetMyAccessResponse, GetServerCompatibilityRequest, LoginRequest,
+    LoginResponse, LogoutRequest, LogoutResponse, RefreshRequest, RefreshResponse,
+    ServerCompatibility, WhoAmIRequest,
 };
 use tokio::sync::Mutex;
 use tonic::{service::interceptor::InterceptedService, transport::Channel, Request};
@@ -56,6 +58,9 @@ pub struct Client {
     pub search: SearchServiceClient<AuthenticatedService>,
     pub semantic: SemanticServiceClient<AuthenticatedService>,
     pub graph_change: GraphChangeServiceClient<AuthenticatedService>,
+    pub embedding: EmbeddingServiceClient<AuthenticatedService>,
+    pub derived_data: DerivedDataServiceClient<AuthenticatedService>,
+    pub retrieval: RetrievalServiceClient<AuthenticatedService>,
 
     channel: Channel,
     tokens: TokenSource,
@@ -126,7 +131,19 @@ impl Client {
             ),
             search: SearchServiceClient::with_interceptor(channel.clone(), interceptor.clone()),
             semantic: SemanticServiceClient::with_interceptor(channel.clone(), interceptor.clone()),
-            graph_change: GraphChangeServiceClient::with_interceptor(channel.clone(), interceptor),
+            graph_change: GraphChangeServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            embedding: EmbeddingServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            derived_data: DerivedDataServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            retrieval: RetrievalServiceClient::with_interceptor(channel.clone(), interceptor),
             channel,
             tokens,
             refresh_lock,
@@ -233,6 +250,33 @@ impl Client {
                     .await?
                     .into_inner();
                 Ok(principal_info(res.principal))
+            }
+            Err(status) => Err(status.into()),
+        }
+    }
+
+    pub async fn get_server_compatibility(&mut self) -> Result<ServerCompatibility> {
+        self.refresh_if_needed().await?;
+        let generation = self.tokens.generation();
+        match self
+            .auth
+            .get_server_compatibility(self.auth_request(GetServerCompatibilityRequest {}))
+            .await
+        {
+            Ok(res) => res
+                .into_inner()
+                .compatibility
+                .ok_or_else(|| Error::Message("server compatibility response is missing".into())),
+            Err(status) if is_expired_unauthenticated(&status) && self.tokens.can_refresh() => {
+                self.refresh_after_expired(generation).await?;
+                self.auth
+                    .get_server_compatibility(self.auth_request(GetServerCompatibilityRequest {}))
+                    .await?
+                    .into_inner()
+                    .compatibility
+                    .ok_or_else(|| {
+                        Error::Message("server compatibility response is missing".into())
+                    })
             }
             Err(status) => Err(status.into()),
         }

@@ -5,6 +5,10 @@ use std::io;
 use prost::Message;
 use prost_types::Any;
 
+use mycel::common::v1::{
+    AccuracyPolicy, IndexCoveragePolicy, MycelErrorDetail, RetrievalFallback, RetryDisposition,
+};
+
 #[derive(Clone, PartialEq, Message)]
 struct RpcStatus {
     #[prost(int32, tag = "1")]
@@ -168,6 +172,151 @@ impl ErrorSeverity {
 impl std::fmt::Display for ErrorSeverity {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.as_str())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredDomainRevision {
+    pub consistency_domain_id: String,
+    pub revision: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredRetrievalErrorDetail {
+    pub requested_coverage: IndexCoveragePolicy,
+    pub requested_accuracy: AccuracyPolicy,
+    pub index_id: String,
+    pub index_version_id: String,
+    pub requested_revision: Option<StructuredDomainRevision>,
+    pub searchable_revision: Option<StructuredDomainRevision>,
+    pub durable_revision: Option<StructuredDomainRevision>,
+    pub attempted_fallback: RetrievalFallback,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredLimitErrorDetail {
+    pub limit_name: String,
+    pub requested: String,
+    pub effective_limit: String,
+    pub unit: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredInferenceErrorDetail {
+    pub inference_profile_version_id: String,
+    pub inference_attempt_id: String,
+    pub endpoint_version_id: String,
+    pub model_version_id: String,
+    pub provider_effect_may_have_started: bool,
+}
+
+/// SDK expected-error shape preserving stable unknown reasons and bounded typed
+/// details without parsing human-readable messages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredError {
+    pub code: tonic::Code,
+    pub reason: String,
+    pub domain: String,
+    pub retry_disposition: RetryDisposition,
+    pub metadata: HashMap<String, String>,
+    pub revision: Option<StructuredDomainRevision>,
+    pub resource_type: String,
+    pub resource_id: String,
+    pub retrieval: Option<StructuredRetrievalErrorDetail>,
+    pub limit: Option<StructuredLimitErrorDetail>,
+    pub inference: Option<StructuredInferenceErrorDetail>,
+}
+
+/// Decodes Mycel's stable expected-error details without relying on message text.
+pub fn structured_error(err: &Error) -> Option<StructuredError> {
+    let Error::Status(status) = err else {
+        return None;
+    };
+    let rpc_status = RpcStatus::decode(status.details()).ok()?;
+    let mut out = StructuredError {
+        code: status.code(),
+        reason: String::new(),
+        domain: String::new(),
+        retry_disposition: RetryDisposition::Unspecified,
+        metadata: HashMap::new(),
+        revision: None,
+        resource_type: String::new(),
+        resource_id: String::new(),
+        retrieval: None,
+        limit: None,
+        inference: None,
+    };
+    for detail in rpc_status.details {
+        match detail.type_url.as_str() {
+            "type.googleapis.com/google.rpc.ErrorInfo" => {
+                if let Ok(info) = ErrorInfo::decode(detail.value.as_slice()) {
+                    out.reason = info.reason;
+                    out.domain = info.domain;
+                    out.metadata = info.metadata;
+                }
+            }
+            "type.googleapis.com/mycel.common.v1.MycelErrorDetail" => {
+                if let Ok(value) = MycelErrorDetail::decode(detail.value.as_slice()) {
+                    if out.reason.is_empty() {
+                        out.reason = value.reason;
+                    }
+                    out.retry_disposition = RetryDisposition::try_from(value.retry_disposition)
+                        .unwrap_or(RetryDisposition::Unspecified);
+                    if out.metadata.is_empty() {
+                        out.metadata = value.metadata;
+                    }
+                    out.revision = value.revision.map(structured_revision);
+                    out.resource_type = value.resource_type;
+                    out.resource_id = value.resource_id;
+                    out.retrieval = value
+                        .retrieval
+                        .map(|detail| StructuredRetrievalErrorDetail {
+                            requested_coverage: IndexCoveragePolicy::try_from(
+                                detail.requested_coverage,
+                            )
+                            .unwrap_or(IndexCoveragePolicy::Unspecified),
+                            requested_accuracy: AccuracyPolicy::try_from(detail.requested_accuracy)
+                                .unwrap_or(AccuracyPolicy::Unspecified),
+                            index_id: detail.index_id,
+                            index_version_id: detail.index_version_id,
+                            requested_revision: detail.requested_revision.map(structured_revision),
+                            searchable_revision: detail
+                                .searchable_revision
+                                .map(structured_revision),
+                            durable_revision: detail.durable_revision.map(structured_revision),
+                            attempted_fallback: RetrievalFallback::try_from(
+                                detail.attempted_fallback,
+                            )
+                            .unwrap_or(RetrievalFallback::Unspecified),
+                        });
+                    out.limit = value.limit.map(|detail| StructuredLimitErrorDetail {
+                        limit_name: detail.limit_name,
+                        requested: detail.requested.to_string(),
+                        effective_limit: detail.effective_limit.to_string(),
+                        unit: detail.unit,
+                    });
+                    out.inference = value
+                        .inference
+                        .map(|detail| StructuredInferenceErrorDetail {
+                            inference_profile_version_id: detail.inference_profile_version_id,
+                            inference_attempt_id: detail.inference_attempt_id,
+                            endpoint_version_id: detail.endpoint_version_id,
+                            model_version_id: detail.model_version_id,
+                            provider_effect_may_have_started: detail
+                                .provider_effect_may_have_started,
+                        });
+                }
+            }
+            _ => {}
+        }
+    }
+    (!out.reason.is_empty()).then_some(out)
+}
+
+fn structured_revision(value: mycel::common::v1::DomainRevision) -> StructuredDomainRevision {
+    StructuredDomainRevision {
+        consistency_domain_id: value.consistency_domain_id,
+        revision: value.revision.to_string(),
     }
 }
 
@@ -804,6 +953,60 @@ mod tests {
         let generic = tonic::Status::resource_exhausted("capacity exhausted");
         assert!(!is_usage_limit_exceeded(&generic));
         assert_eq!(usage_admission_reason(&generic), None);
+    }
+
+    #[test]
+    fn structured_error_preserves_phase5_typed_details() {
+        let info = ErrorInfo {
+            reason: "COVERAGE_MEMORY_LIMIT_EXCEEDED".into(),
+            domain: "myceldb.io".into(),
+            metadata: HashMap::new(),
+        };
+        let mycel_detail = MycelErrorDetail {
+            reason: info.reason.clone(),
+            retry_disposition: RetryDisposition::OperatorAction as i32,
+            resource_type: "index".into(),
+            resource_id: "index-1".into(),
+            retrieval: Some(mycel::common::v1::RetrievalErrorDetail {
+                requested_coverage: IndexCoveragePolicy::SnapshotComplete as i32,
+                index_id: "index-1".into(),
+                ..Default::default()
+            }),
+            limit: Some(mycel::common::v1::LimitErrorDetail {
+                limit_name: "maximum_working_memory_bytes".into(),
+                effective_limit: 1024,
+                unit: "bytes".into(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let rpc_status = RpcStatus {
+            code: tonic::Code::ResourceExhausted as i32,
+            message: "bounded failure".into(),
+            details: vec![
+                Any {
+                    type_url: "type.googleapis.com/google.rpc.ErrorInfo".into(),
+                    value: info.encode_to_vec(),
+                },
+                Any {
+                    type_url: "type.googleapis.com/mycel.common.v1.MycelErrorDetail".into(),
+                    value: mycel_detail.encode_to_vec(),
+                },
+            ],
+        };
+        let status = tonic::Status::with_details(
+            tonic::Code::ResourceExhausted,
+            "bounded failure",
+            rpc_status.encode_to_vec().into(),
+        );
+        let parsed = structured_error(&Error::from(status)).unwrap();
+        assert_eq!(parsed.reason, "COVERAGE_MEMORY_LIMIT_EXCEEDED");
+        assert_eq!(parsed.resource_id, "index-1");
+        assert_eq!(
+            parsed.retrieval.unwrap().requested_coverage,
+            IndexCoveragePolicy::SnapshotComplete
+        );
+        assert_eq!(parsed.limit.unwrap().effective_limit, "1024");
     }
 
     fn status_with_error_info(code: tonic::Code, domain: &str, reason: &str) -> tonic::Status {

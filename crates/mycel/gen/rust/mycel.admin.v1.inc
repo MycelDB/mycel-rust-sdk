@@ -317,6 +317,801 @@ pub mod admin_activity_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnalyzerComponent {
+    #[prost(string, tag = "1")]
+    pub component_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "AnalyzerComponentKind", tag = "2")]
+    pub kind: i32,
+    #[prost(string, tag = "3")]
+    pub implementation: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "4")]
+    pub parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+    #[prost(message, repeated, tag = "5")]
+    pub parameter_definitions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnalyzerPipeline {
+    #[prost(message, repeated, tag = "1")]
+    pub character_filters: ::prost::alloc::vec::Vec<AnalyzerComponent>,
+    #[prost(message, optional, tag = "2")]
+    pub tokenizer: ::core::option::Option<AnalyzerComponent>,
+    #[prost(message, repeated, tag = "3")]
+    pub token_filters: ::prost::alloc::vec::Vec<AnalyzerComponent>,
+    #[prost(bool, tag = "4")]
+    pub emit_positions: bool,
+    #[prost(bool, tag = "5")]
+    pub emit_offsets: bool,
+    #[prost(string, tag = "6")]
+    pub offset_unit: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Analyzer {
+    #[prost(string, tag = "1")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "7")]
+    pub built_in: bool,
+    #[prost(bytes = "vec", tag = "8")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "9")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "10")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "12")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnalyzerVersion {
+    #[prost(string, tag = "1")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub version: u64,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "5")]
+    pub index_pipeline: ::core::option::Option<AnalyzerPipeline>,
+    #[prost(message, optional, tag = "6")]
+    pub search_pipeline: ::core::option::Option<AnalyzerPipeline>,
+    #[prost(message, repeated, tag = "7")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(bytes = "vec", tag = "8")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::ResourceLifecycle", tag = "9")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "10")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "11")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bytes = "vec", tag = "12")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "13")]
+    pub create_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "14")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "15")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateAnalyzerRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "6")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateAnalyzerResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer: ::core::option::Option<Analyzer>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetAnalyzerRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetAnalyzerResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer: ::core::option::Option<Analyzer>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzersRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(bool, tag = "4")]
+    pub include_deleted: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzersResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub analyzers: ::prost::alloc::vec::Vec<Analyzer>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateAnalyzerVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub index_pipeline: ::core::option::Option<AnalyzerPipeline>,
+    #[prost(message, optional, tag = "5")]
+    pub search_pipeline: ::core::option::Option<AnalyzerPipeline>,
+    #[prost(message, optional, tag = "6")]
+    pub analyzer_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateAnalyzerVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer_version: ::core::option::Option<AnalyzerVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetAnalyzerVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetAnalyzerVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer_version: ::core::option::Option<AnalyzerVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzerVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::ResourceLifecycle",
+        repeated,
+        tag = "5"
+    )]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzerVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub analyzer_versions: ::prost::alloc::vec::Vec<AnalyzerVersion>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateAnalyzerVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateAnalyzerVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer: ::core::option::Option<Analyzer>,
+    #[prost(message, optional, tag = "2")]
+    pub analyzer_version: ::core::option::Option<AnalyzerVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateAnalyzerVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateAnalyzerVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer_version: ::core::option::Option<AnalyzerVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateAnalyzerVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateAnalyzerVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub analyzer_version: ::core::option::Option<AnalyzerVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireAnalyzerVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireAnalyzerVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteAnalyzerRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteAnalyzerResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzerUsageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub analyzer_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAnalyzerUsageResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub usage: ::prost::alloc::vec::Vec<super::super::common::v1::UsageReference>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AnalyzerComponentKind {
+    Unspecified = 0,
+    CharacterFilter = 1,
+    Tokenizer = 2,
+    TokenFilter = 3,
+}
+impl AnalyzerComponentKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "ANALYZER_COMPONENT_KIND_UNSPECIFIED",
+            Self::CharacterFilter => "ANALYZER_COMPONENT_KIND_CHARACTER_FILTER",
+            Self::Tokenizer => "ANALYZER_COMPONENT_KIND_TOKENIZER",
+            Self::TokenFilter => "ANALYZER_COMPONENT_KIND_TOKEN_FILTER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "ANALYZER_COMPONENT_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "ANALYZER_COMPONENT_KIND_CHARACTER_FILTER" => Some(Self::CharacterFilter),
+            "ANALYZER_COMPONENT_KIND_TOKENIZER" => Some(Self::Tokenizer),
+            "ANALYZER_COMPONENT_KIND_TOKEN_FILTER" => Some(Self::TokenFilter),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_analyzer_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminAnalyzerServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminAnalyzerServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminAnalyzerServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminAnalyzerServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminAnalyzerServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_analyzer(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateAnalyzerRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateAnalyzerResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/CreateAnalyzer",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "CreateAnalyzer",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_analyzer(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAnalyzerRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetAnalyzerResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/GetAnalyzer",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminAnalyzerService", "GetAnalyzer"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_analyzers(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAnalyzersRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAnalyzersResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/ListAnalyzers",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "ListAnalyzers",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_analyzer_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateAnalyzerVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateAnalyzerVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/CreateAnalyzerVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "CreateAnalyzerVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_analyzer_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAnalyzerVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetAnalyzerVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/GetAnalyzerVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "GetAnalyzerVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_analyzer_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAnalyzerVersionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAnalyzerVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/ListAnalyzerVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "ListAnalyzerVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_analyzer_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ActivateAnalyzerVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateAnalyzerVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/ActivateAnalyzerVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "ActivateAnalyzerVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn deprecate_analyzer_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeprecateAnalyzerVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeprecateAnalyzerVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/DeprecateAnalyzerVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "DeprecateAnalyzerVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reactivate_analyzer_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ReactivateAnalyzerVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReactivateAnalyzerVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/ReactivateAnalyzerVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "ReactivateAnalyzerVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_analyzer_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetireAnalyzerVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireAnalyzerVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/RetireAnalyzerVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "RetireAnalyzerVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_analyzer(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteAnalyzerRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteAnalyzerResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/DeleteAnalyzer",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "DeleteAnalyzer",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_analyzer_usage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAnalyzerUsageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAnalyzerUsageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminAnalyzerService/ListAnalyzerUsage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminAnalyzerService",
+                        "ListAnalyzerUsage",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ValidateAutomationRequest {
     #[prost(string, tag = "1")]
     pub domain_id: ::prost::alloc::string::String,
@@ -5126,6 +5921,44 @@ pub struct GetClusterHealthResponse {
     pub unreachable_peers: i32,
     #[prost(message, optional, tag = "6")]
     pub readiness: ::core::option::Option<ClusterReadiness>,
+    /// Stronger, local workload-readiness signal. The legacy fields above are
+    /// unchanged. Absent when unsupported or the caller lacks cluster.read.
+    #[prost(message, optional, tag = "7")]
+    pub application_readiness: ::core::option::Option<ApplicationReadiness>,
+}
+/// ApplicationReadiness is the responding daemon's view, not a cluster-wide
+/// guarantee or permission to restart a voter.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplicationReadiness {
+    /// ready, degraded (a known blocker), or unknown (incomplete evidence).
+    #[prost(string, tag = "1")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(bool, tag = "2")]
+    pub ready: bool,
+    /// Machine-readable primary reason; empty when ready.
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "4")]
+    pub blocking_groups: ::prost::alloc::vec::Vec<ApplicationReadinessBlocker>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplicationReadinessBlocker {
+    #[prost(string, tag = "1")]
+    pub group_id: ::prost::alloc::string::String,
+    /// Absent for the system group. Graph partition IDs are zero-based.
+    #[prost(uint32, optional, tag = "2")]
+    pub partition_id: ::core::option::Option<u32>,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    /// This daemon's known Raft leader, or zero when unknown.
+    #[prost(uint64, tag = "4")]
+    pub known_leader_node_id: u64,
+    /// Intended placement (Raft node IDs), not voter reachability or proof of quorum.
+    #[prost(uint64, repeated, tag = "5")]
+    pub placed_replica_node_ids: ::prost::alloc::vec::Vec<u64>,
+    /// Age of the last probe associated with this route; absent if never sampled.
+    #[prost(uint64, optional, tag = "6")]
+    pub observation_age_ms: ::core::option::Option<u64>,
 }
 /// ClusterEngine describes the clustering engine implementation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -5684,7 +6517,8 @@ pub mod admin_cluster_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        /// GetClusterHealth returns an operator-oriented aggregate cluster health summary.
+        /// GetClusterHealth returns an operator-oriented health summary. The optional
+        /// application-readiness details require the cluster.read capability.
         pub async fn get_cluster_health(
             &mut self,
             request: impl tonic::IntoRequest<super::GetClusterHealthRequest>,
@@ -6177,6 +7011,2880 @@ pub mod admin_domain_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingSourceSelector {
+    #[prost(enumeration = "EmbeddingSourceValueKind", tag = "1")]
+    pub value_kind: i32,
+    #[prost(string, tag = "2")]
+    pub entity_type_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub field_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub dynamic_path: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub subpath: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingSourceCardinality", tag = "6")]
+    pub cardinality: i32,
+    #[prost(bool, tag = "7")]
+    pub required: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingFieldBinding {
+    #[prost(string, tag = "1")]
+    pub binding_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub output_name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub source: ::core::option::Option<EmbeddingSourceSelector>,
+    #[prost(uint32, tag = "4")]
+    pub order: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingDefinition {
+    #[prost(string, tag = "1")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingDefinitionVersion {
+    #[prost(string, tag = "1")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub version: u64,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "5")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "6")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "7")]
+    pub embedding_type_usage_claim_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingGenerationMode", tag = "8")]
+    pub generation_mode: i32,
+    #[prost(message, repeated, tag = "9")]
+    pub field_bindings: ::prost::alloc::vec::Vec<EmbeddingFieldBinding>,
+    #[prost(string, tag = "10")]
+    pub managed_generation_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "11")]
+    pub query_inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "12")]
+    pub budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "13")]
+    pub derivation_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DependencyEdge,
+    >,
+    #[prost(message, repeated, tag = "14")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(message, repeated, tag = "15")]
+    pub parameter_definitions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+    #[prost(map = "string, message", tag = "16")]
+    pub resolved_parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+    #[prost(bytes = "vec", tag = "17")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::ResourceLifecycle", tag = "18")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "19")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "20")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bytes = "vec", tag = "21")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "22")]
+    pub create_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "23")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "24")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "6")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition: ::core::option::Option<EmbeddingDefinition>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition: ::core::option::Option<EmbeddingDefinition>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingDefinitionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(bool, tag = "4")]
+    pub include_deleted: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingDefinitionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub embedding_definitions: ::prost::alloc::vec::Vec<EmbeddingDefinition>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingDefinitionVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingGenerationMode", tag = "5")]
+    pub generation_mode: i32,
+    #[prost(message, repeated, tag = "6")]
+    pub field_bindings: ::prost::alloc::vec::Vec<EmbeddingFieldBinding>,
+    #[prost(string, tag = "7")]
+    pub managed_generation_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub query_inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "9")]
+    pub budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "10")]
+    pub parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub definition_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "12")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingDefinitionVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition_version: ::core::option::Option<EmbeddingDefinitionVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingDefinitionVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingDefinitionVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition_version: ::core::option::Option<EmbeddingDefinitionVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingDefinitionVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::ResourceLifecycle",
+        repeated,
+        tag = "5"
+    )]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingDefinitionVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub embedding_definition_versions: ::prost::alloc::vec::Vec<
+        EmbeddingDefinitionVersion,
+    >,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateEmbeddingDefinitionVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateEmbeddingDefinitionVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition: ::core::option::Option<EmbeddingDefinition>,
+    #[prost(message, optional, tag = "2")]
+    pub embedding_definition_version: ::core::option::Option<EmbeddingDefinitionVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateEmbeddingDefinitionVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateEmbeddingDefinitionVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition_version: ::core::option::Option<EmbeddingDefinitionVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateEmbeddingDefinitionVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateEmbeddingDefinitionVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_definition_version: ::core::option::Option<EmbeddingDefinitionVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireEmbeddingDefinitionVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireEmbeddingDefinitionVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEmbeddingDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEmbeddingDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingDefinitionUsageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingDefinitionUsageResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub usage: ::prost::alloc::vec::Vec<super::super::common::v1::UsageReference>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingGenerationMode {
+    Unspecified = 0,
+    MycelManaged = 1,
+    External = 2,
+    Either = 3,
+}
+impl EmbeddingGenerationMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_GENERATION_MODE_UNSPECIFIED",
+            Self::MycelManaged => "EMBEDDING_GENERATION_MODE_MYCEL_MANAGED",
+            Self::External => "EMBEDDING_GENERATION_MODE_EXTERNAL",
+            Self::Either => "EMBEDDING_GENERATION_MODE_EITHER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_GENERATION_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_GENERATION_MODE_MYCEL_MANAGED" => Some(Self::MycelManaged),
+            "EMBEDDING_GENERATION_MODE_EXTERNAL" => Some(Self::External),
+            "EMBEDDING_GENERATION_MODE_EITHER" => Some(Self::Either),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingSourceCardinality {
+    Unspecified = 0,
+    Single = 1,
+    Multiple = 2,
+}
+impl EmbeddingSourceCardinality {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_SOURCE_CARDINALITY_UNSPECIFIED",
+            Self::Single => "EMBEDDING_SOURCE_CARDINALITY_SINGLE",
+            Self::Multiple => "EMBEDDING_SOURCE_CARDINALITY_MULTIPLE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_SOURCE_CARDINALITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_SOURCE_CARDINALITY_SINGLE" => Some(Self::Single),
+            "EMBEDDING_SOURCE_CARDINALITY_MULTIPLE" => Some(Self::Multiple),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingSourceValueKind {
+    Unspecified = 0,
+    NodeProperty = 1,
+    EdgeProperty = 2,
+    EdgePayload = 3,
+    EdgeMeta = 4,
+    DynamicPath = 5,
+}
+impl EmbeddingSourceValueKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_SOURCE_VALUE_KIND_UNSPECIFIED",
+            Self::NodeProperty => "EMBEDDING_SOURCE_VALUE_KIND_NODE_PROPERTY",
+            Self::EdgeProperty => "EMBEDDING_SOURCE_VALUE_KIND_EDGE_PROPERTY",
+            Self::EdgePayload => "EMBEDDING_SOURCE_VALUE_KIND_EDGE_PAYLOAD",
+            Self::EdgeMeta => "EMBEDDING_SOURCE_VALUE_KIND_EDGE_META",
+            Self::DynamicPath => "EMBEDDING_SOURCE_VALUE_KIND_DYNAMIC_PATH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_SOURCE_VALUE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_SOURCE_VALUE_KIND_NODE_PROPERTY" => Some(Self::NodeProperty),
+            "EMBEDDING_SOURCE_VALUE_KIND_EDGE_PROPERTY" => Some(Self::EdgeProperty),
+            "EMBEDDING_SOURCE_VALUE_KIND_EDGE_PAYLOAD" => Some(Self::EdgePayload),
+            "EMBEDDING_SOURCE_VALUE_KIND_EDGE_META" => Some(Self::EdgeMeta),
+            "EMBEDDING_SOURCE_VALUE_KIND_DYNAMIC_PATH" => Some(Self::DynamicPath),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_embedding_definition_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminEmbeddingDefinitionServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminEmbeddingDefinitionServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminEmbeddingDefinitionServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminEmbeddingDefinitionServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminEmbeddingDefinitionServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_embedding_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateEmbeddingDefinitionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateEmbeddingDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/CreateEmbeddingDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "CreateEmbeddingDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_embedding_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetEmbeddingDefinitionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetEmbeddingDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/GetEmbeddingDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "GetEmbeddingDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_embedding_definitions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListEmbeddingDefinitionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEmbeddingDefinitionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/ListEmbeddingDefinitions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "ListEmbeddingDefinitions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_embedding_definition_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateEmbeddingDefinitionVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateEmbeddingDefinitionVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/CreateEmbeddingDefinitionVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "CreateEmbeddingDefinitionVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_embedding_definition_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetEmbeddingDefinitionVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetEmbeddingDefinitionVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/GetEmbeddingDefinitionVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "GetEmbeddingDefinitionVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_embedding_definition_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListEmbeddingDefinitionVersionsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEmbeddingDefinitionVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/ListEmbeddingDefinitionVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "ListEmbeddingDefinitionVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_embedding_definition_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ActivateEmbeddingDefinitionVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateEmbeddingDefinitionVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/ActivateEmbeddingDefinitionVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "ActivateEmbeddingDefinitionVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn deprecate_embedding_definition_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::DeprecateEmbeddingDefinitionVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::DeprecateEmbeddingDefinitionVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/DeprecateEmbeddingDefinitionVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "DeprecateEmbeddingDefinitionVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reactivate_embedding_definition_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ReactivateEmbeddingDefinitionVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ReactivateEmbeddingDefinitionVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/ReactivateEmbeddingDefinitionVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "ReactivateEmbeddingDefinitionVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_embedding_definition_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::RetireEmbeddingDefinitionVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireEmbeddingDefinitionVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/RetireEmbeddingDefinitionVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "RetireEmbeddingDefinitionVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_embedding_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteEmbeddingDefinitionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteEmbeddingDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/DeleteEmbeddingDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "DeleteEmbeddingDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_embedding_definition_usage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListEmbeddingDefinitionUsageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEmbeddingDefinitionUsageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingDefinitionService/ListEmbeddingDefinitionUsage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingDefinitionService",
+                        "ListEmbeddingDefinitionUsage",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct EmbeddingNumericalContract {
+    #[prost(enumeration = "EmbeddingComponentFormat", tag = "1")]
+    pub component_format: i32,
+    #[prost(enumeration = "EmbeddingMetric", tag = "2")]
+    pub metric: i32,
+    #[prost(enumeration = "EmbeddingNormalization", tag = "3")]
+    pub normalization: i32,
+    #[prost(bool, tag = "4")]
+    pub preserve_finite_subnormals: bool,
+    #[prost(bool, tag = "5")]
+    pub preserve_signed_zero_bytes: bool,
+    #[prost(double, tag = "6")]
+    pub unit_l2_tolerance: f64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingType {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub space_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "6")]
+    pub dimensions: u32,
+    #[prost(message, optional, tag = "7")]
+    pub numerical_contract: ::core::option::Option<EmbeddingNumericalContract>,
+    #[prost(bytes = "vec", tag = "8")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::ResourceLifecycle", tag = "9")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "10")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "11")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bytes = "vec", tag = "12")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "13")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "14")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "15")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "16")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EmbeddingTypeUsageClaim {
+    #[prost(string, tag = "1")]
+    pub usage_claim_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "4")]
+    pub owner_partition_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub root_resource: ::core::option::Option<
+        super::super::common::v1::ResourceIdentity,
+    >,
+    #[prost(enumeration = "EmbeddingTypeClaimRootClass", tag = "6")]
+    pub root_class: i32,
+    #[prost(enumeration = "EmbeddingTypeUsageClaimState", tag = "7")]
+    pub state: i32,
+    #[prost(string, tag = "8")]
+    pub operation_identity: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "9")]
+    pub partition_fence: u64,
+    #[prost(bool, tag = "10")]
+    pub retirement_acknowledged: bool,
+    #[prost(message, repeated, tag = "11")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, optional, tag = "12")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "13")]
+    pub bind_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "14")]
+    pub release_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "15")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingTypeRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub space_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "6")]
+    pub dimensions: u32,
+    #[prost(message, optional, tag = "7")]
+    pub numerical_contract: ::core::option::Option<EmbeddingNumericalContract>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "9")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEmbeddingTypeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_type: ::core::option::Option<EmbeddingType>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingTypeRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEmbeddingTypeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_type: ::core::option::Option<EmbeddingType>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingTypesRequest {
+    #[prost(int32, tag = "1")]
+    pub page_size: i32,
+    #[prost(string, tag = "2")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::ResourceLifecycle",
+        repeated,
+        tag = "3"
+    )]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+    #[prost(bool, tag = "4")]
+    pub include_deleted: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingTypesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub embedding_types: ::prost::alloc::vec::Vec<EmbeddingType>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateEmbeddingTypeMetadataRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "4")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "5")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateEmbeddingTypeMetadataResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_type: ::core::option::Option<EmbeddingType>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateEmbeddingTypeRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateEmbeddingTypeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_type: ::core::option::Option<EmbeddingType>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateEmbeddingTypeRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateEmbeddingTypeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub embedding_type: ::core::option::Option<EmbeddingType>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireEmbeddingTypeRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireEmbeddingTypeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEmbeddingTypeRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEmbeddingTypeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingTypeUsageClaimsRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(enumeration = "EmbeddingTypeUsageClaimState", repeated, tag = "4")]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, tag = "5")]
+    pub owner_partition_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEmbeddingTypeUsageClaimsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub usage_claims: ::prost::alloc::vec::Vec<EmbeddingTypeUsageClaim>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReconcileEmbeddingTypeUsageClaimsRequest {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "2")]
+    pub owner_partition_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReconcileEmbeddingTypeUsageClaimsResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingComponentFormat {
+    Unspecified = 0,
+    Float32 = 1,
+}
+impl EmbeddingComponentFormat {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_COMPONENT_FORMAT_UNSPECIFIED",
+            Self::Float32 => "EMBEDDING_COMPONENT_FORMAT_FLOAT32",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_COMPONENT_FORMAT_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_COMPONENT_FORMAT_FLOAT32" => Some(Self::Float32),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingMetric {
+    Unspecified = 0,
+    Cosine = 1,
+    InnerProduct = 2,
+    SquaredL2 = 3,
+}
+impl EmbeddingMetric {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_METRIC_UNSPECIFIED",
+            Self::Cosine => "EMBEDDING_METRIC_COSINE",
+            Self::InnerProduct => "EMBEDDING_METRIC_INNER_PRODUCT",
+            Self::SquaredL2 => "EMBEDDING_METRIC_SQUARED_L2",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_METRIC_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_METRIC_COSINE" => Some(Self::Cosine),
+            "EMBEDDING_METRIC_INNER_PRODUCT" => Some(Self::InnerProduct),
+            "EMBEDDING_METRIC_SQUARED_L2" => Some(Self::SquaredL2),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingNormalization {
+    Unspecified = 0,
+    None = 1,
+    UnitL2 = 2,
+}
+impl EmbeddingNormalization {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_NORMALIZATION_UNSPECIFIED",
+            Self::None => "EMBEDDING_NORMALIZATION_NONE",
+            Self::UnitL2 => "EMBEDDING_NORMALIZATION_UNIT_L2",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_NORMALIZATION_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_NORMALIZATION_NONE" => Some(Self::None),
+            "EMBEDDING_NORMALIZATION_UNIT_L2" => Some(Self::UnitL2),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingTypeUsageClaimState {
+    Unspecified = 0,
+    Reserved = 1,
+    Bound = 2,
+    Released = 3,
+    Unresolved = 4,
+}
+impl EmbeddingTypeUsageClaimState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_TYPE_USAGE_CLAIM_STATE_UNSPECIFIED",
+            Self::Reserved => "EMBEDDING_TYPE_USAGE_CLAIM_STATE_RESERVED",
+            Self::Bound => "EMBEDDING_TYPE_USAGE_CLAIM_STATE_BOUND",
+            Self::Released => "EMBEDDING_TYPE_USAGE_CLAIM_STATE_RELEASED",
+            Self::Unresolved => "EMBEDDING_TYPE_USAGE_CLAIM_STATE_UNRESOLVED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_TYPE_USAGE_CLAIM_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_TYPE_USAGE_CLAIM_STATE_RESERVED" => Some(Self::Reserved),
+            "EMBEDDING_TYPE_USAGE_CLAIM_STATE_BOUND" => Some(Self::Bound),
+            "EMBEDDING_TYPE_USAGE_CLAIM_STATE_RELEASED" => Some(Self::Released),
+            "EMBEDDING_TYPE_USAGE_CLAIM_STATE_UNRESOLVED" => Some(Self::Unresolved),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EmbeddingTypeClaimRootClass {
+    Unspecified = 0,
+    DefinitionVersion = 1,
+    IndexVersion = 2,
+    InferenceProfileVersion = 3,
+    StandaloneCollectionVersion = 4,
+}
+impl EmbeddingTypeClaimRootClass {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_UNSPECIFIED",
+            Self::DefinitionVersion => {
+                "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_DEFINITION_VERSION"
+            }
+            Self::IndexVersion => "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_INDEX_VERSION",
+            Self::InferenceProfileVersion => {
+                "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_INFERENCE_PROFILE_VERSION"
+            }
+            Self::StandaloneCollectionVersion => {
+                "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_STANDALONE_COLLECTION_VERSION"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_UNSPECIFIED" => Some(Self::Unspecified),
+            "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_DEFINITION_VERSION" => {
+                Some(Self::DefinitionVersion)
+            }
+            "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_INDEX_VERSION" => Some(Self::IndexVersion),
+            "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_INFERENCE_PROFILE_VERSION" => {
+                Some(Self::InferenceProfileVersion)
+            }
+            "EMBEDDING_TYPE_CLAIM_ROOT_CLASS_STANDALONE_COLLECTION_VERSION" => {
+                Some(Self::StandaloneCollectionVersion)
+            }
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_embedding_type_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminEmbeddingTypeServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminEmbeddingTypeServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminEmbeddingTypeServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminEmbeddingTypeServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminEmbeddingTypeServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_embedding_type(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateEmbeddingTypeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateEmbeddingTypeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/CreateEmbeddingType",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "CreateEmbeddingType",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_embedding_type(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetEmbeddingTypeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetEmbeddingTypeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/GetEmbeddingType",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "GetEmbeddingType",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_embedding_types(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListEmbeddingTypesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEmbeddingTypesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/ListEmbeddingTypes",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "ListEmbeddingTypes",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn update_embedding_type_metadata(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateEmbeddingTypeMetadataRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::UpdateEmbeddingTypeMetadataResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/UpdateEmbeddingTypeMetadata",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "UpdateEmbeddingTypeMetadata",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn deprecate_embedding_type(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeprecateEmbeddingTypeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeprecateEmbeddingTypeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/DeprecateEmbeddingType",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "DeprecateEmbeddingType",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reactivate_embedding_type(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ReactivateEmbeddingTypeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReactivateEmbeddingTypeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/ReactivateEmbeddingType",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "ReactivateEmbeddingType",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_embedding_type(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetireEmbeddingTypeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireEmbeddingTypeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/RetireEmbeddingType",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "RetireEmbeddingType",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_embedding_type(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteEmbeddingTypeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteEmbeddingTypeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/DeleteEmbeddingType",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "DeleteEmbeddingType",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_embedding_type_usage_claims(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListEmbeddingTypeUsageClaimsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEmbeddingTypeUsageClaimsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/ListEmbeddingTypeUsageClaims",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "ListEmbeddingTypeUsageClaims",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reconcile_embedding_type_usage_claims(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ReconcileEmbeddingTypeUsageClaimsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ReconcileEmbeddingTypeUsageClaimsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminEmbeddingTypeService/ReconcileEmbeddingTypeUsageClaims",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminEmbeddingTypeService",
+                        "ReconcileEmbeddingTypeUsageClaims",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IndexMembershipDefinition {
+    #[prost(string, repeated, tag = "1")]
+    pub embedding_definition_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IndexPartitionDefinition {
+    #[prost(enumeration = "IndexPartitionMode", tag = "1")]
+    pub mode: i32,
+    #[prost(string, tag = "2")]
+    pub field_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "MissingPartitionValuePolicy", tag = "3")]
+    pub missing_value_policy: i32,
+    #[prost(string, tag = "4")]
+    pub default_partition_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IndexSecurityPopulationBinding {
+    #[prost(string, tag = "1")]
+    pub security_population_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub security_population_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub membership_policy_fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+/// HnswConstructionConfiguration is immutable index-version structure. Omitted
+/// values are resolved to explicit server defaults before the version's
+/// structural fingerprint is computed and returned.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct HnswConstructionConfiguration {
+    /// maximum_connections is HNSW M. The accepted range is 4 through 64 and the
+    /// initial default is 16.
+    #[prost(uint32, optional, tag = "1")]
+    pub maximum_connections: ::core::option::Option<u32>,
+    /// construction_effort is HNSW efConstruction. The accepted range is 16
+    /// through 4,096, must be at least maximum_connections and initially defaults
+    /// to 200.
+    #[prost(uint32, optional, tag = "2")]
+    pub construction_effort: ::core::option::Option<u32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorIndexConfiguration {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::VectorMetric", tag = "3")]
+    pub metric: i32,
+    #[prost(enumeration = "IndexAlgorithm", repeated, tag = "4")]
+    pub permitted_algorithms: ::prost::alloc::vec::Vec<i32>,
+    /// hnsw is present only when INDEX_ALGORITHM_HNSW is permitted. Changing its
+    /// resolved values creates a new immutable index version.
+    #[prost(message, optional, tag = "5")]
+    pub hnsw: ::core::option::Option<HnswConstructionConfiguration>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Index {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(enumeration = "IndexKind", tag = "6")]
+    pub kind: i32,
+    #[prost(string, tag = "7")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "8")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "9")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "10")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "12")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IndexVersion {
+    #[prost(string, tag = "1")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub version: u64,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "IndexKind", tag = "5")]
+    pub kind: i32,
+    #[prost(message, optional, tag = "6")]
+    pub membership: ::core::option::Option<IndexMembershipDefinition>,
+    #[prost(message, optional, tag = "7")]
+    pub partitioning: ::core::option::Option<IndexPartitionDefinition>,
+    #[prost(message, optional, tag = "8")]
+    pub vector_configuration: ::core::option::Option<VectorIndexConfiguration>,
+    #[prost(message, optional, tag = "9")]
+    pub security_population: ::core::option::Option<IndexSecurityPopulationBinding>,
+    #[prost(message, repeated, tag = "10")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(bytes = "vec", tag = "11")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "IndexVersionLifecycle", tag = "12")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "13")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "14")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, optional, tag = "15")]
+    pub activation_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(bytes = "vec", tag = "16")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "17")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "18")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// IndexGeneration contains no local path, segment or physical slot.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct IndexGeneration {
+    #[prost(string, tag = "1")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub partition_key: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "4")]
+    pub node_id: u64,
+    #[prost(enumeration = "IndexAlgorithm", tag = "5")]
+    pub algorithm: i32,
+    #[prost(enumeration = "IndexGenerationState", tag = "6")]
+    pub state: i32,
+    #[prost(message, optional, tag = "7")]
+    pub build_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(message, optional, tag = "8")]
+    pub applied_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub durable_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(uint64, tag = "10")]
+    pub entry_count: u64,
+    #[prost(uint64, tag = "11")]
+    pub storage_bytes: u64,
+    #[prost(bytes = "vec", tag = "12")]
+    pub manifest_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "13")]
+    pub security_population: ::core::option::Option<IndexSecurityPopulationBinding>,
+    #[prost(message, repeated, tag = "14")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, optional, tag = "15")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "16")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateIndexRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(enumeration = "IndexKind", tag = "6")]
+    pub kind: i32,
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateIndexResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index: ::core::option::Option<Index>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetIndexRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetIndexResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index: ::core::option::Option<Index>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexesRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "IndexKind", repeated, tag = "2")]
+    pub kind: ::prost::alloc::vec::Vec<i32>,
+    #[prost(bool, tag = "3")]
+    pub include_deleted: bool,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub indexes: ::prost::alloc::vec::Vec<Index>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateIndexVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub membership: ::core::option::Option<IndexMembershipDefinition>,
+    #[prost(message, optional, tag = "5")]
+    pub partitioning: ::core::option::Option<IndexPartitionDefinition>,
+    #[prost(message, optional, tag = "6")]
+    pub vector_configuration: ::core::option::Option<VectorIndexConfiguration>,
+    #[prost(message, optional, tag = "7")]
+    pub security_population: ::core::option::Option<IndexSecurityPopulationBinding>,
+    #[prost(message, optional, tag = "8")]
+    pub index_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "9")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateIndexVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index_version: ::core::option::Option<IndexVersion>,
+    #[prost(message, optional, tag = "2")]
+    pub build_operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetIndexVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetIndexVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index_version: ::core::option::Option<IndexVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "IndexVersionLifecycle", repeated, tag = "3")]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub index_versions: ::prost::alloc::vec::Vec<IndexVersion>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateIndexVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateIndexVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index: ::core::option::Option<Index>,
+    #[prost(message, optional, tag = "2")]
+    pub index_version: ::core::option::Option<IndexVersion>,
+    #[prost(string, tag = "3")]
+    pub predecessor_index_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub activation_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateIndexVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateIndexVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index_version: ::core::option::Option<IndexVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateIndexVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateIndexVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index_version: ::core::option::Option<IndexVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireIndexVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireIndexVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteIndexRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteIndexResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexUsageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexUsageResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub usage: ::prost::alloc::vec::Vec<super::super::common::v1::UsageReference>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetIndexGenerationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub node_id: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetIndexGenerationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub index_generation: ::core::option::Option<IndexGeneration>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexGenerationsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub partition_key: ::prost::alloc::string::String,
+    #[prost(enumeration = "IndexGenerationState", repeated, tag = "5")]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+    #[prost(uint64, tag = "6")]
+    pub node_id: u64,
+    #[prost(int32, tag = "7")]
+    pub page_size: i32,
+    #[prost(string, tag = "8")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListIndexGenerationsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub index_generations: ::prost::alloc::vec::Vec<IndexGeneration>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexKind {
+    Unspecified = 0,
+    Vector = 1,
+    Lexical = 2,
+}
+impl IndexKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INDEX_KIND_UNSPECIFIED",
+            Self::Vector => "INDEX_KIND_VECTOR",
+            Self::Lexical => "INDEX_KIND_LEXICAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INDEX_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "INDEX_KIND_VECTOR" => Some(Self::Vector),
+            "INDEX_KIND_LEXICAL" => Some(Self::Lexical),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexVersionLifecycle {
+    Unspecified = 0,
+    Preparing = 1,
+    Active = 2,
+    Deprecated = 3,
+    Retired = 4,
+    Deleted = 5,
+}
+impl IndexVersionLifecycle {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INDEX_VERSION_LIFECYCLE_UNSPECIFIED",
+            Self::Preparing => "INDEX_VERSION_LIFECYCLE_PREPARING",
+            Self::Active => "INDEX_VERSION_LIFECYCLE_ACTIVE",
+            Self::Deprecated => "INDEX_VERSION_LIFECYCLE_DEPRECATED",
+            Self::Retired => "INDEX_VERSION_LIFECYCLE_RETIRED",
+            Self::Deleted => "INDEX_VERSION_LIFECYCLE_DELETED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INDEX_VERSION_LIFECYCLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "INDEX_VERSION_LIFECYCLE_PREPARING" => Some(Self::Preparing),
+            "INDEX_VERSION_LIFECYCLE_ACTIVE" => Some(Self::Active),
+            "INDEX_VERSION_LIFECYCLE_DEPRECATED" => Some(Self::Deprecated),
+            "INDEX_VERSION_LIFECYCLE_RETIRED" => Some(Self::Retired),
+            "INDEX_VERSION_LIFECYCLE_DELETED" => Some(Self::Deleted),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexAlgorithm {
+    Unspecified = 0,
+    Flat = 1,
+    Hnsw = 2,
+}
+impl IndexAlgorithm {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INDEX_ALGORITHM_UNSPECIFIED",
+            Self::Flat => "INDEX_ALGORITHM_FLAT",
+            Self::Hnsw => "INDEX_ALGORITHM_HNSW",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INDEX_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+            "INDEX_ALGORITHM_FLAT" => Some(Self::Flat),
+            "INDEX_ALGORITHM_HNSW" => Some(Self::Hnsw),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexGenerationState {
+    Unspecified = 0,
+    Building = 1,
+    CatchingUp = 2,
+    Ready = 3,
+    Serving = 4,
+    Superseded = 5,
+    Failed = 6,
+}
+impl IndexGenerationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INDEX_GENERATION_STATE_UNSPECIFIED",
+            Self::Building => "INDEX_GENERATION_STATE_BUILDING",
+            Self::CatchingUp => "INDEX_GENERATION_STATE_CATCHING_UP",
+            Self::Ready => "INDEX_GENERATION_STATE_READY",
+            Self::Serving => "INDEX_GENERATION_STATE_SERVING",
+            Self::Superseded => "INDEX_GENERATION_STATE_SUPERSEDED",
+            Self::Failed => "INDEX_GENERATION_STATE_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INDEX_GENERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "INDEX_GENERATION_STATE_BUILDING" => Some(Self::Building),
+            "INDEX_GENERATION_STATE_CATCHING_UP" => Some(Self::CatchingUp),
+            "INDEX_GENERATION_STATE_READY" => Some(Self::Ready),
+            "INDEX_GENERATION_STATE_SERVING" => Some(Self::Serving),
+            "INDEX_GENERATION_STATE_SUPERSEDED" => Some(Self::Superseded),
+            "INDEX_GENERATION_STATE_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum IndexPartitionMode {
+    Unspecified = 0,
+    Single = 1,
+    Field = 2,
+}
+impl IndexPartitionMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INDEX_PARTITION_MODE_UNSPECIFIED",
+            Self::Single => "INDEX_PARTITION_MODE_SINGLE",
+            Self::Field => "INDEX_PARTITION_MODE_FIELD",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INDEX_PARTITION_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "INDEX_PARTITION_MODE_SINGLE" => Some(Self::Single),
+            "INDEX_PARTITION_MODE_FIELD" => Some(Self::Field),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MissingPartitionValuePolicy {
+    Unspecified = 0,
+    Reject = 1,
+    DefaultPartition = 2,
+}
+impl MissingPartitionValuePolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MISSING_PARTITION_VALUE_POLICY_UNSPECIFIED",
+            Self::Reject => "MISSING_PARTITION_VALUE_POLICY_REJECT",
+            Self::DefaultPartition => "MISSING_PARTITION_VALUE_POLICY_DEFAULT_PARTITION",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MISSING_PARTITION_VALUE_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "MISSING_PARTITION_VALUE_POLICY_REJECT" => Some(Self::Reject),
+            "MISSING_PARTITION_VALUE_POLICY_DEFAULT_PARTITION" => {
+                Some(Self::DefaultPartition)
+            }
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_index_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// AdminIndexService owns replicated logical index definitions and immutable
+    /// versions. Physical generations are replica-local, rebuildable artifacts.
+    #[derive(Debug, Clone)]
+    pub struct AdminIndexServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminIndexServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminIndexServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminIndexServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminIndexServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_index(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateIndexRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateIndexResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/CreateIndex",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminIndexService", "CreateIndex"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_index(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetIndexRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetIndexResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/GetIndex",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.admin.v1.AdminIndexService", "GetIndex"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_indexes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListIndexesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListIndexesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/ListIndexes",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminIndexService", "ListIndexes"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_index_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateIndexVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateIndexVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/CreateIndexVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "CreateIndexVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_index_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetIndexVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetIndexVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/GetIndexVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "GetIndexVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_index_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListIndexVersionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListIndexVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/ListIndexVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "ListIndexVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_index_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ActivateIndexVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateIndexVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/ActivateIndexVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "ActivateIndexVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn deprecate_index_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeprecateIndexVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeprecateIndexVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/DeprecateIndexVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "DeprecateIndexVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reactivate_index_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ReactivateIndexVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReactivateIndexVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/ReactivateIndexVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "ReactivateIndexVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_index_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetireIndexVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireIndexVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/RetireIndexVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "RetireIndexVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_index(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteIndexRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteIndexResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/DeleteIndex",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminIndexService", "DeleteIndex"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_index_usage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListIndexUsageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListIndexUsageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/ListIndexUsage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminIndexService", "ListIndexUsage"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_index_generation(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetIndexGenerationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetIndexGenerationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/GetIndexGeneration",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "GetIndexGeneration",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_index_generations(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListIndexGenerationsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListIndexGenerationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminIndexService/ListIndexGenerations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminIndexService",
+                        "ListIndexGenerations",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AdminInferenceCatalogServiceApplyInferencePackageRequest {
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
@@ -6649,6 +10357,2264 @@ impl VectorStoreCatalogConflictReason {
         }
     }
 }
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceAttempt {
+    #[prost(string, tag = "1")]
+    pub inference_attempt_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub request_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub duplicate_of_attempt_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "5")]
+    pub workload_scope: ::core::option::Option<
+        super::super::common::v1::InferenceWorkloadScope,
+    >,
+    #[prost(enumeration = "super::super::common::v1::InferenceOperation", tag = "6")]
+    pub operation: i32,
+    #[prost(enumeration = "super::super::common::v1::InferenceWorkloadMode", tag = "7")]
+    pub usage_mode: i32,
+    #[prost(enumeration = "super::super::common::v1::InferenceAttemptState", tag = "8")]
+    pub state: i32,
+    #[prost(string, tag = "9")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "10")]
+    pub endpoint_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "11")]
+    pub model_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "12")]
+    pub capability_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "13")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "14")]
+    pub credential_grant_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "15")]
+    pub authorization_policy_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "16")]
+    pub budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "17")]
+    pub budget_reservation_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "18")]
+    pub sequence: u64,
+    #[prost(bool, tag = "19")]
+    pub provider_start_fenced: bool,
+    #[prost(bool, tag = "20")]
+    pub usage_known: bool,
+    #[prost(bool, tag = "21")]
+    pub outcome_known: bool,
+    #[prost(bool, tag = "22")]
+    pub provider_duration_known: bool,
+    #[prost(int64, tag = "23")]
+    pub input_tokens: i64,
+    #[prost(int64, tag = "24")]
+    pub output_tokens: i64,
+    #[prost(int64, tag = "25")]
+    pub provider_millis: i64,
+    #[prost(int64, tag = "26")]
+    pub charged_cost_micros: i64,
+    #[prost(string, tag = "27")]
+    pub provider_request_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "28")]
+    pub error_reason: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "29")]
+    pub sanitized_evidence: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(bytes = "vec", tag = "30")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "31")]
+    pub admitted_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "32")]
+    pub provider_start_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "33")]
+    pub completed_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "34")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "35")]
+    pub price_definition_version_id: ::prost::alloc::string::String,
+    #[prost(int64, tag = "36")]
+    pub reserved_cost_micros: i64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceAttemptWatchCursor {
+    #[prost(uint64, tag = "1")]
+    pub sequence: u64,
+    #[prost(bytes = "vec", tag = "2")]
+    pub token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "3")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceAttemptRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_attempt_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceAttemptResponse {
+    #[prost(message, optional, tag = "1")]
+    pub attempt: ::core::option::Option<InferenceAttempt>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceAttemptsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceAttemptState",
+        repeated,
+        tag = "4"
+    )]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, tag = "5")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub request_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "7")]
+    pub create_time_at_or_after: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "8")]
+    pub create_time_before: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceAttemptsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub attempts: ::prost::alloc::vec::Vec<InferenceAttempt>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WatchInferenceAttemptsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub cursor: ::core::option::Option<InferenceAttemptWatchCursor>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceAttemptState",
+        repeated,
+        tag = "3"
+    )]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WatchInferenceAttemptsResponse {
+    #[prost(message, optional, tag = "1")]
+    pub attempt: ::core::option::Option<InferenceAttempt>,
+    #[prost(message, optional, tag = "2")]
+    pub cursor: ::core::option::Option<InferenceAttemptWatchCursor>,
+}
+/// Generated client implementations.
+pub mod admin_inference_attempt_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminInferenceAttemptServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminInferenceAttemptServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminInferenceAttemptServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminInferenceAttemptServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminInferenceAttemptServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn get_inference_attempt(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceAttemptRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceAttemptResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAttemptService/GetInferenceAttempt",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAttemptService",
+                        "GetInferenceAttempt",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_attempts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceAttemptsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceAttemptsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAttemptService/ListInferenceAttempts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAttemptService",
+                        "ListInferenceAttempts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn watch_inference_attempts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::WatchInferenceAttemptsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::WatchInferenceAttemptsResponse>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAttemptService/WatchInferenceAttempts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAttemptService",
+                        "WatchInferenceAttempts",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceCredentialGrant {
+    #[prost(string, tag = "1")]
+    pub inference_credential_grant_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub revision: u64,
+    #[prost(message, optional, tag = "3")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "4")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub workload_scope: ::core::option::Option<
+        super::super::common::v1::InferenceWorkloadScope,
+    >,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceOperation",
+        repeated,
+        tag = "6"
+    )]
+    pub operations: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "7"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, repeated, tag = "8")]
+    pub inference_profile_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, repeated, tag = "9")]
+    pub capability_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "10")]
+    pub actor_principal_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "11")]
+    pub on_behalf_of_principal_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(int32, tag = "12")]
+    pub priority: i32,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceAuthorizationState",
+        tag = "13"
+    )]
+    pub state: i32,
+    #[prost(bytes = "vec", tag = "14")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "15")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "16")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "17")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "18")]
+    pub revoke_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "19")]
+    pub revoke_reason: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceAuthorizationPolicy {
+    #[prost(string, tag = "1")]
+    pub inference_authorization_policy_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "2")]
+    pub revision: u64,
+    #[prost(message, optional, tag = "3")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "4")]
+    pub workload_scope: ::core::option::Option<
+        super::super::common::v1::InferenceWorkloadScope,
+    >,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceOperation",
+        repeated,
+        tag = "5"
+    )]
+    pub operations: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "6"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, repeated, tag = "7")]
+    pub inference_profile_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, repeated, tag = "8")]
+    pub endpoint_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "9")]
+    pub model_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "10")]
+    pub capability_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(enumeration = "super::super::common::v1::InferencePolicyAction", tag = "11")]
+    pub action: i32,
+    #[prost(bool, tag = "12")]
+    pub no_inference: bool,
+    #[prost(message, optional, tag = "13")]
+    pub privacy_requirement: ::core::option::Option<
+        super::super::common::v1::InferencePrivacyRequirement,
+    >,
+    #[prost(uint32, tag = "14")]
+    pub maximum_input_tokens: u32,
+    #[prost(uint32, tag = "15")]
+    pub maximum_output_tokens: u32,
+    #[prost(uint32, tag = "16")]
+    pub maximum_requests_per_run: u32,
+    #[prost(string, repeated, tag = "17")]
+    pub data_classes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(int32, tag = "18")]
+    pub priority: i32,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceAuthorizationState",
+        tag = "19"
+    )]
+    pub state: i32,
+    #[prost(bytes = "vec", tag = "20")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "21")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "22")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "23")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "24")]
+    pub expire_reason: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCredentialGrantRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_grant_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub workload_scope: ::core::option::Option<
+        super::super::common::v1::InferenceWorkloadScope,
+    >,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceOperation",
+        repeated,
+        tag = "5"
+    )]
+    pub operations: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "6"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, repeated, tag = "7")]
+    pub inference_profile_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, repeated, tag = "8")]
+    pub capability_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "9")]
+    pub actor_principal_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "10")]
+    pub on_behalf_of_principal_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(int32, tag = "11")]
+    pub priority: i32,
+    #[prost(message, optional, tag = "12")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "13")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCredentialGrantResponse {
+    #[prost(message, optional, tag = "1")]
+    pub grant: ::core::option::Option<InferenceCredentialGrant>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCredentialGrantRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_grant_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCredentialGrantResponse {
+    #[prost(message, optional, tag = "1")]
+    pub grant: ::core::option::Option<InferenceCredentialGrant>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCredentialGrantsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceAuthorizationState",
+        repeated,
+        tag = "5"
+    )]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCredentialGrantsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub grants: ::prost::alloc::vec::Vec<InferenceCredentialGrant>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RevokeInferenceCredentialGrantRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_grant_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RevokeInferenceCredentialGrantResponse {
+    #[prost(message, optional, tag = "1")]
+    pub grant: ::core::option::Option<InferenceCredentialGrant>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceAuthorizationPolicyRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_authorization_policy_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub workload_scope: ::core::option::Option<
+        super::super::common::v1::InferenceWorkloadScope,
+    >,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceOperation",
+        repeated,
+        tag = "4"
+    )]
+    pub operations: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "5"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, repeated, tag = "6")]
+    pub inference_profile_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, repeated, tag = "7")]
+    pub endpoint_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "8")]
+    pub model_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "9")]
+    pub capability_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(enumeration = "super::super::common::v1::InferencePolicyAction", tag = "10")]
+    pub action: i32,
+    #[prost(bool, tag = "11")]
+    pub no_inference: bool,
+    #[prost(message, optional, tag = "12")]
+    pub privacy_requirement: ::core::option::Option<
+        super::super::common::v1::InferencePrivacyRequirement,
+    >,
+    #[prost(uint32, tag = "13")]
+    pub maximum_input_tokens: u32,
+    #[prost(uint32, tag = "14")]
+    pub maximum_output_tokens: u32,
+    #[prost(uint32, tag = "15")]
+    pub maximum_requests_per_run: u32,
+    #[prost(string, repeated, tag = "16")]
+    pub data_classes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(int32, tag = "17")]
+    pub priority: i32,
+    #[prost(message, optional, tag = "18")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(string, tag = "19")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceAuthorizationPolicyResponse {
+    #[prost(message, optional, tag = "1")]
+    pub policy: ::core::option::Option<InferenceAuthorizationPolicy>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceAuthorizationPolicyRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_authorization_policy_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceAuthorizationPolicyResponse {
+    #[prost(message, optional, tag = "1")]
+    pub policy: ::core::option::Option<InferenceAuthorizationPolicy>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceAuthorizationPoliciesRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceAuthorizationState",
+        repeated,
+        tag = "4"
+    )]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceAuthorizationPoliciesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub policies: ::prost::alloc::vec::Vec<InferenceAuthorizationPolicy>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExpireInferenceAuthorizationPolicyRequest {
+    #[prost(message, optional, tag = "1")]
+    pub resource_scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_authorization_policy_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExpireInferenceAuthorizationPolicyResponse {
+    #[prost(message, optional, tag = "1")]
+    pub policy: ::core::option::Option<InferenceAuthorizationPolicy>,
+}
+/// Generated client implementations.
+pub mod admin_inference_authorization_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminInferenceAuthorizationServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminInferenceAuthorizationServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminInferenceAuthorizationServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminInferenceAuthorizationServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminInferenceAuthorizationServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_inference_credential_grant(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateInferenceCredentialGrantRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceCredentialGrantResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/CreateInferenceCredentialGrant",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "CreateInferenceCredentialGrant",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_credential_grant(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceCredentialGrantRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceCredentialGrantResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/GetInferenceCredentialGrant",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "GetInferenceCredentialGrant",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_credential_grants(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceCredentialGrantsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceCredentialGrantsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/ListInferenceCredentialGrants",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "ListInferenceCredentialGrants",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn revoke_inference_credential_grant(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::RevokeInferenceCredentialGrantRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::RevokeInferenceCredentialGrantResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/RevokeInferenceCredentialGrant",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "RevokeInferenceCredentialGrant",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_authorization_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateInferenceAuthorizationPolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceAuthorizationPolicyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/CreateInferenceAuthorizationPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "CreateInferenceAuthorizationPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_authorization_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::GetInferenceAuthorizationPolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceAuthorizationPolicyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/GetInferenceAuthorizationPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "GetInferenceAuthorizationPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_authorization_policies(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListInferenceAuthorizationPoliciesRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceAuthorizationPoliciesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/ListInferenceAuthorizationPolicies",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "ListInferenceAuthorizationPolicies",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn expire_inference_authorization_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ExpireInferenceAuthorizationPolicyRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ExpireInferenceAuthorizationPolicyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceAuthorizationService/ExpireInferenceAuthorizationPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceAuthorizationService",
+                        "ExpireInferenceAuthorizationPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceBudgetPolicy {
+    #[prost(string, tag = "1")]
+    pub inference_budget_policy_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceBudgetPolicyVersion {
+    #[prost(string, tag = "1")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub version: u64,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceOperation",
+        repeated,
+        tag = "5"
+    )]
+    pub operations: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "6"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(message, optional, tag = "7")]
+    pub limits: ::core::option::Option<super::super::common::v1::InferenceBudgetLimits>,
+    #[prost(message, repeated, tag = "8")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(bytes = "vec", tag = "9")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::ResourceLifecycle", tag = "10")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "11")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "12")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bytes = "vec", tag = "13")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "14")]
+    pub create_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "15")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "16")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceBudgetUsageStatus {
+    #[prost(string, tag = "1")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::InferenceWorkloadScope>,
+    #[prost(message, optional, tag = "3")]
+    pub effective_limits: ::core::option::Option<
+        super::super::common::v1::InferenceBudgetLimits,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub usage: ::core::option::Option<super::super::common::v1::InferenceBudgetUsage>,
+    #[prost(message, optional, tag = "5")]
+    pub window_start_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "6")]
+    pub window_end_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "7")]
+    pub observed_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceBudgetPolicyRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "6")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceBudgetPolicyResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_budget_policy: ::core::option::Option<InferenceBudgetPolicy>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceBudgetPolicyRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceBudgetPolicyResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_budget_policy: ::core::option::Option<InferenceBudgetPolicy>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceBudgetPoliciesRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceBudgetPoliciesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_budget_policies: ::prost::alloc::vec::Vec<InferenceBudgetPolicy>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceBudgetPolicyVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceOperation",
+        repeated,
+        tag = "4"
+    )]
+    pub operations: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "5"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(message, optional, tag = "6")]
+    pub limits: ::core::option::Option<super::super::common::v1::InferenceBudgetLimits>,
+    #[prost(message, optional, tag = "7")]
+    pub policy_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceBudgetPolicyVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_budget_policy_version: ::core::option::Option<
+        InferenceBudgetPolicyVersion,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceBudgetPolicyVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceBudgetPolicyVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_budget_policy_version: ::core::option::Option<
+        InferenceBudgetPolicyVersion,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceBudgetPolicyVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::ResourceLifecycle",
+        repeated,
+        tag = "5"
+    )]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceBudgetPolicyVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_budget_policy_versions: ::prost::alloc::vec::Vec<
+        InferenceBudgetPolicyVersion,
+    >,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateInferenceBudgetPolicyVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateInferenceBudgetPolicyVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_budget_policy: ::core::option::Option<InferenceBudgetPolicy>,
+    #[prost(message, optional, tag = "2")]
+    pub inference_budget_policy_version: ::core::option::Option<
+        InferenceBudgetPolicyVersion,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceBudgetUsageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub workload_scope: ::core::option::Option<
+        super::super::common::v1::InferenceWorkloadScope,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceBudgetUsageResponse {
+    #[prost(message, optional, tag = "1")]
+    pub usage: ::core::option::Option<InferenceBudgetUsageStatus>,
+}
+/// Generated client implementations.
+pub mod admin_inference_budget_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminInferenceBudgetServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminInferenceBudgetServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminInferenceBudgetServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminInferenceBudgetServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminInferenceBudgetServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_inference_budget_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceBudgetPolicyRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceBudgetPolicyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/CreateInferenceBudgetPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "CreateInferenceBudgetPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_budget_policy(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceBudgetPolicyRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceBudgetPolicyResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/GetInferenceBudgetPolicy",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "GetInferenceBudgetPolicy",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_budget_policies(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceBudgetPoliciesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceBudgetPoliciesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/ListInferenceBudgetPolicies",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "ListInferenceBudgetPolicies",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_budget_policy_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateInferenceBudgetPolicyVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceBudgetPolicyVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/CreateInferenceBudgetPolicyVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "CreateInferenceBudgetPolicyVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_budget_policy_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::GetInferenceBudgetPolicyVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceBudgetPolicyVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/GetInferenceBudgetPolicyVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "GetInferenceBudgetPolicyVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_budget_policy_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListInferenceBudgetPolicyVersionsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceBudgetPolicyVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/ListInferenceBudgetPolicyVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "ListInferenceBudgetPolicyVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_inference_budget_policy_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ActivateInferenceBudgetPolicyVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateInferenceBudgetPolicyVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/ActivateInferenceBudgetPolicyVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "ActivateInferenceBudgetPolicyVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_budget_usage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceBudgetUsageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceBudgetUsageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceBudgetService/GetInferenceBudgetUsage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceBudgetService",
+                        "GetInferenceBudgetUsage",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceEndpoint {
+    #[prost(string, tag = "1")]
+    pub inference_endpoint_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceCatalogModel {
+    #[prost(string, tag = "1")]
+    pub inference_model_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceCapability {
+    #[prost(string, tag = "1")]
+    pub inference_capability_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// InferencePriceDefinition is a stable logical pricing identity. Immutable
+/// versions bind exact capability versions so route failover cannot silently
+/// apply pricing from another provider contract.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferencePriceDefinition {
+    #[prost(string, tag = "1")]
+    pub inference_price_definition_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceEndpointVersion {
+    #[prost(string, tag = "1")]
+    pub connector_type: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub endpoint_url: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::InferenceNetworkClass", tag = "3")]
+    pub network_class: i32,
+    #[prost(enumeration = "super::super::common::v1::InferencePrivacyClass", tag = "4")]
+    pub privacy_class: i32,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceCredentialAuthType",
+        repeated,
+        tag = "5"
+    )]
+    pub credential_auth_types: ::prost::alloc::vec::Vec<i32>,
+    #[prost(message, repeated, tag = "6")]
+    pub parameter_definitions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+    #[prost(map = "string, message", tag = "7")]
+    pub resolved_parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceModelVersion {
+    #[prost(enumeration = "super::super::common::v1::InferenceModelKind", tag = "1")]
+    pub kind: i32,
+    #[prost(string, tag = "2")]
+    pub provider_model_name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub input_modalities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "4")]
+    pub output_modalities: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(uint32, tag = "5")]
+    pub context_tokens: u32,
+    #[prost(uint32, tag = "6")]
+    pub maximum_output_tokens: u32,
+    #[prost(string, tag = "7")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "8")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "9")]
+    pub preprocessing_contract: ::core::option::Option<
+        super::super::common::v1::InferencePreprocessingContract,
+    >,
+    #[prost(message, optional, tag = "10")]
+    pub output_contract: ::core::option::Option<
+        super::super::common::v1::InferenceOutputContract,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceCapabilityVersion {
+    #[prost(string, tag = "1")]
+    pub endpoint_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub model_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::InferenceOperation", tag = "3")]
+    pub operation: i32,
+    #[prost(bool, tag = "4")]
+    pub supports_json_mode: bool,
+    #[prost(bool, tag = "5")]
+    pub supports_tool_calls: bool,
+    #[prost(enumeration = "super::super::common::v1::InferenceBatchingMode", tag = "6")]
+    pub batching_mode: i32,
+    #[prost(uint32, tag = "7")]
+    pub maximum_batch_items: u32,
+    #[prost(uint32, tag = "8")]
+    pub maximum_input_tokens: u32,
+    #[prost(uint32, tag = "9")]
+    pub maximum_output_tokens: u32,
+    #[prost(message, repeated, tag = "10")]
+    pub parameter_definitions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+    #[prost(map = "string, message", tag = "11")]
+    pub default_parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+}
+/// Costs are denominated in integer currency micros. Token rates are per one
+/// million tokens and are rounded upward during authoritative accounting.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferencePriceDefinitionVersion {
+    #[prost(string, tag = "1")]
+    pub currency: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "2")]
+    pub capability_version_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(int64, tag = "3")]
+    pub fixed_request_micros: i64,
+    #[prost(int64, tag = "4")]
+    pub batch_item_micros: i64,
+    #[prost(int64, tag = "5")]
+    pub input_micros_per_million_tokens: i64,
+    #[prost(int64, tag = "6")]
+    pub output_micros_per_million_tokens: i64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceCatalogVersion {
+    #[prost(string, tag = "1")]
+    pub inference_catalog_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "InferenceCatalogResourceKind", tag = "2")]
+    pub resource_kind: i32,
+    #[prost(string, tag = "3")]
+    pub resource_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "4")]
+    pub version: u64,
+    #[prost(message, optional, tag = "5")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, repeated, tag = "9")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(bytes = "vec", tag = "10")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::ResourceLifecycle", tag = "11")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "12")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "13")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bytes = "vec", tag = "14")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "15")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "16")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(oneof = "inference_catalog_version::Contract", tags = "6, 7, 8, 17")]
+    pub contract: ::core::option::Option<inference_catalog_version::Contract>,
+}
+/// Nested message and enum types in `InferenceCatalogVersion`.
+pub mod inference_catalog_version {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Contract {
+        #[prost(message, tag = "6")]
+        Endpoint(super::InferenceEndpointVersion),
+        #[prost(message, tag = "7")]
+        Model(super::InferenceModelVersion),
+        #[prost(message, tag = "8")]
+        Capability(super::InferenceCapabilityVersion),
+        #[prost(message, tag = "17")]
+        PriceDefinition(super::InferencePriceDefinitionVersion),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceEndpointRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_endpoint_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub initial_version: ::core::option::Option<InferenceEndpointVersion>,
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceEndpointResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_endpoint: ::core::option::Option<InferenceEndpoint>,
+    #[prost(message, optional, tag = "2")]
+    pub initial_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceEndpointRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_endpoint_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceEndpointResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_endpoint: ::core::option::Option<InferenceEndpoint>,
+    #[prost(message, optional, tag = "2")]
+    pub active_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceEndpointsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceEndpointsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_endpoints: ::prost::alloc::vec::Vec<InferenceEndpoint>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceModelRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_model_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub initial_version: ::core::option::Option<InferenceModelVersion>,
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceModelResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_model: ::core::option::Option<InferenceCatalogModel>,
+    #[prost(message, optional, tag = "2")]
+    pub initial_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceModelRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_model_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceModelResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_model: ::core::option::Option<InferenceCatalogModel>,
+    #[prost(message, optional, tag = "2")]
+    pub active_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceModelsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::InferenceModelKind", tag = "4")]
+    pub kind: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceModelsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_models: ::prost::alloc::vec::Vec<InferenceCatalogModel>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCapabilityRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_capability_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub initial_version: ::core::option::Option<InferenceCapabilityVersion>,
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCapabilityResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_capability: ::core::option::Option<InferenceCapability>,
+    #[prost(message, optional, tag = "2")]
+    pub initial_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCapabilityRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_capability_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCapabilityResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_capability: ::core::option::Option<InferenceCapability>,
+    #[prost(message, optional, tag = "2")]
+    pub active_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCapabilitiesRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::InferenceOperation", tag = "4")]
+    pub operation: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCapabilitiesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_capabilities: ::prost::alloc::vec::Vec<InferenceCapability>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferencePriceDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_price_definition_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub initial_version: ::core::option::Option<InferencePriceDefinitionVersion>,
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "8")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferencePriceDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_price_definition: ::core::option::Option<InferencePriceDefinition>,
+    #[prost(message, optional, tag = "2")]
+    pub initial_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferencePriceDefinitionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_price_definition_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferencePriceDefinitionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_price_definition: ::core::option::Option<InferencePriceDefinition>,
+    #[prost(message, optional, tag = "2")]
+    pub active_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferencePriceDefinitionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferencePriceDefinitionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_price_definitions: ::prost::alloc::vec::Vec<InferencePriceDefinition>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCatalogVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "InferenceCatalogResourceKind", tag = "2")]
+    pub resource_kind: i32,
+    #[prost(string, tag = "3")]
+    pub resource_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub inference_catalog_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "8")]
+    pub resource_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "9")]
+    pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(
+        oneof = "create_inference_catalog_version_request::Contract",
+        tags = "5, 6, 7, 10"
+    )]
+    pub contract: ::core::option::Option<
+        create_inference_catalog_version_request::Contract,
+    >,
+}
+/// Nested message and enum types in `CreateInferenceCatalogVersionRequest`.
+pub mod create_inference_catalog_version_request {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Contract {
+        #[prost(message, tag = "5")]
+        Endpoint(super::InferenceEndpointVersion),
+        #[prost(message, tag = "6")]
+        Model(super::InferenceModelVersion),
+        #[prost(message, tag = "7")]
+        Capability(super::InferenceCapabilityVersion),
+        #[prost(message, tag = "10")]
+        PriceDefinition(super::InferencePriceDefinitionVersion),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCatalogVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_catalog_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCatalogVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_catalog_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCatalogVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_catalog_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCatalogVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "InferenceCatalogResourceKind", tag = "2")]
+    pub resource_kind: i32,
+    #[prost(string, tag = "3")]
+    pub resource_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::ResourceLifecycle",
+        repeated,
+        tag = "6"
+    )]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCatalogVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_catalog_versions: ::prost::alloc::vec::Vec<InferenceCatalogVersion>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateInferenceCatalogVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_catalog_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateInferenceCatalogVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_catalog_version: ::core::option::Option<InferenceCatalogVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireInferenceCatalogVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_catalog_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireInferenceCatalogVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum InferenceCatalogResourceKind {
+    Unspecified = 0,
+    Endpoint = 1,
+    Model = 2,
+    Capability = 3,
+    PriceDefinition = 4,
+}
+impl InferenceCatalogResourceKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "INFERENCE_CATALOG_RESOURCE_KIND_UNSPECIFIED",
+            Self::Endpoint => "INFERENCE_CATALOG_RESOURCE_KIND_ENDPOINT",
+            Self::Model => "INFERENCE_CATALOG_RESOURCE_KIND_MODEL",
+            Self::Capability => "INFERENCE_CATALOG_RESOURCE_KIND_CAPABILITY",
+            Self::PriceDefinition => "INFERENCE_CATALOG_RESOURCE_KIND_PRICE_DEFINITION",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "INFERENCE_CATALOG_RESOURCE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "INFERENCE_CATALOG_RESOURCE_KIND_ENDPOINT" => Some(Self::Endpoint),
+            "INFERENCE_CATALOG_RESOURCE_KIND_MODEL" => Some(Self::Model),
+            "INFERENCE_CATALOG_RESOURCE_KIND_CAPABILITY" => Some(Self::Capability),
+            "INFERENCE_CATALOG_RESOURCE_KIND_PRICE_DEFINITION" => {
+                Some(Self::PriceDefinition)
+            }
+            _ => None,
+        }
+    }
+}
 /// Generated client implementations.
 pub mod admin_inference_catalog_service_client {
     #![allow(
@@ -6660,9 +12626,8 @@ pub mod admin_inference_catalog_service_client {
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
-    /// AdminInferenceCatalogService manages system-level model catalog resources used
-    /// by intelligence access profiles, semantic generation rules, semantic search,
-    /// and graph automations.
+    /// AdminInferenceCatalogService owns replacement versioned inference catalog
+    /// resources and retains legacy catalog RPCs during migration.
     #[derive(Debug, Clone)]
     pub struct AdminInferenceCatalogServiceClient<T> {
         inner: tonic::client::Grpc<T>,
@@ -6744,6 +12709,503 @@ pub mod admin_inference_catalog_service_client {
         pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
             self.inner = self.inner.max_encoding_message_size(limit);
             self
+        }
+        pub async fn create_inference_endpoint(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceEndpointRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceEndpointResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/CreateInferenceEndpoint",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "CreateInferenceEndpoint",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_endpoint(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceEndpointRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceEndpointResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/GetInferenceEndpoint",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "GetInferenceEndpoint",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_endpoints(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceEndpointsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceEndpointsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ListInferenceEndpoints",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ListInferenceEndpoints",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_model(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceModelRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceModelResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/CreateInferenceModel",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "CreateInferenceModel",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_model(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceModelRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceModelResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/GetInferenceModel",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "GetInferenceModel",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_models(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceModelsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceModelsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ListInferenceModels",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ListInferenceModels",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_capability(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceCapabilityRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceCapabilityResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/CreateInferenceCapability",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "CreateInferenceCapability",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_capability(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceCapabilityRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceCapabilityResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/GetInferenceCapability",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "GetInferenceCapability",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_capabilities(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceCapabilitiesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceCapabilitiesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ListInferenceCapabilities",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ListInferenceCapabilities",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_price_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CreateInferencePriceDefinitionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferencePriceDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/CreateInferencePriceDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "CreateInferencePriceDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_price_definition(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferencePriceDefinitionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferencePriceDefinitionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/GetInferencePriceDefinition",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "GetInferencePriceDefinition",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_price_definitions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferencePriceDefinitionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferencePriceDefinitionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ListInferencePriceDefinitions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ListInferencePriceDefinitions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_catalog_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceCatalogVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceCatalogVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/CreateInferenceCatalogVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "CreateInferenceCatalogVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_catalog_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceCatalogVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceCatalogVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/GetInferenceCatalogVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "GetInferenceCatalogVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_catalog_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceCatalogVersionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceCatalogVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ListInferenceCatalogVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ListInferenceCatalogVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_inference_catalog_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ActivateInferenceCatalogVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateInferenceCatalogVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/ActivateInferenceCatalogVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "ActivateInferenceCatalogVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_inference_catalog_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetireInferenceCatalogVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireInferenceCatalogVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCatalogService/RetireInferenceCatalogVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCatalogService",
+                        "RetireInferenceCatalogVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
         }
         pub async fn apply_inference_package(
             &mut self,
@@ -7164,6 +13626,1259 @@ pub mod admin_inference_catalog_service_client {
                     GrpcMethod::new(
                         "mycel.admin.v1.AdminInferenceCatalogService",
                         "DeleteModelEndpointCapability",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceCredentialMetadata {
+    #[prost(string, tag = "1")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub endpoint_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceCredentialAuthType",
+        tag = "6"
+    )]
+    pub auth_type: i32,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceCredentialStatus",
+        tag = "7"
+    )]
+    pub status: i32,
+    #[prost(uint64, tag = "8")]
+    pub current_secret_version: u64,
+    #[prost(string, tag = "9")]
+    pub secret_suffix: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "10")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "11")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "12")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "13")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "14")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "15")]
+    pub rotate_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "16")]
+    pub revoke_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCredentialRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub endpoint_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceCredentialAuthType",
+        tag = "6"
+    )]
+    pub auth_type: i32,
+    #[prost(bytes = "vec", tag = "7")]
+    pub secret_value: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "9")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceCredentialResponse {
+    #[prost(message, optional, tag = "1")]
+    pub credential: ::core::option::Option<InferenceCredentialMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCredentialMetadataRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceCredentialMetadataResponse {
+    #[prost(message, optional, tag = "1")]
+    pub credential: ::core::option::Option<InferenceCredentialMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCredentialsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceCredentialStatus",
+        repeated,
+        tag = "4"
+    )]
+    pub status: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, tag = "5")]
+    pub endpoint_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceCredentialsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub credentials: ::prost::alloc::vec::Vec<InferenceCredentialMetadata>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RotateInferenceCredentialRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub secret_value: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RotateInferenceCredentialResponse {
+    #[prost(message, optional, tag = "1")]
+    pub credential: ::core::option::Option<InferenceCredentialMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetInferenceCredentialStatusRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceCredentialStatus",
+        tag = "3"
+    )]
+    pub status: i32,
+    #[prost(string, tag = "4")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetInferenceCredentialStatusResponse {
+    #[prost(message, optional, tag = "1")]
+    pub credential: ::core::option::Option<InferenceCredentialMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteInferenceCredentialRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteInferenceCredentialResponse {
+    #[prost(string, tag = "1")]
+    pub inference_credential_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub authorization_revision: ::prost::alloc::vec::Vec<u8>,
+}
+/// Generated client implementations.
+pub mod admin_inference_credential_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminInferenceCredentialServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminInferenceCredentialServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminInferenceCredentialServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminInferenceCredentialServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminInferenceCredentialServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_inference_credential(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceCredentialRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceCredentialResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCredentialService/CreateInferenceCredential",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCredentialService",
+                        "CreateInferenceCredential",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_credential_metadata(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::GetInferenceCredentialMetadataRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceCredentialMetadataResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCredentialService/GetInferenceCredentialMetadata",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCredentialService",
+                        "GetInferenceCredentialMetadata",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_credentials(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceCredentialsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceCredentialsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCredentialService/ListInferenceCredentials",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCredentialService",
+                        "ListInferenceCredentials",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn rotate_inference_credential(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RotateInferenceCredentialRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RotateInferenceCredentialResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCredentialService/RotateInferenceCredential",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCredentialService",
+                        "RotateInferenceCredential",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn set_inference_credential_status(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SetInferenceCredentialStatusRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SetInferenceCredentialStatusResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCredentialService/SetInferenceCredentialStatus",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCredentialService",
+                        "SetInferenceCredentialStatus",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_inference_credential(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteInferenceCredentialRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteInferenceCredentialResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceCredentialService/DeleteInferenceCredential",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceCredentialService",
+                        "DeleteInferenceCredential",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceProfile {
+    #[prost(string, tag = "1")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InferenceProfileVersion {
+    #[prost(string, tag = "1")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub version: u64,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "super::super::common::v1::InferenceOperation", tag = "5")]
+    pub operation: i32,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "6"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, tag = "7")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "8")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "9")]
+    pub embedding_type_usage_claim_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "10")]
+    pub model_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "11")]
+    pub preprocessing_contract: ::core::option::Option<
+        super::super::common::v1::InferencePreprocessingContract,
+    >,
+    #[prost(message, optional, tag = "12")]
+    pub output_contract: ::core::option::Option<
+        super::super::common::v1::InferenceOutputContract,
+    >,
+    #[prost(message, optional, tag = "13")]
+    pub privacy_requirement: ::core::option::Option<
+        super::super::common::v1::InferencePrivacyRequirement,
+    >,
+    #[prost(message, optional, tag = "14")]
+    pub route_policy: ::core::option::Option<
+        super::super::common::v1::InferenceRoutePolicy,
+    >,
+    #[prost(string, tag = "15")]
+    pub budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "16")]
+    pub parameter_definitions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+    #[prost(map = "string, message", tag = "17")]
+    pub default_parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+    #[prost(message, repeated, tag = "18")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(bytes = "vec", tag = "19")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "super::super::common::v1::ResourceLifecycle", tag = "20")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "21")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "22")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bytes = "vec", tag = "23")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "24")]
+    pub create_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "25")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "26")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "6")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceProfileResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile: ::core::option::Option<InferenceProfile>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceProfileResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile: ::core::option::Option<InferenceProfile>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceProfilesRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(bool, tag = "4")]
+    pub include_deleted: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceProfilesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_profiles: ::prost::alloc::vec::Vec<InferenceProfile>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::InferenceOperation", tag = "4")]
+    pub operation: i32,
+    #[prost(
+        enumeration = "super::super::common::v1::InferenceWorkloadMode",
+        repeated,
+        tag = "5"
+    )]
+    pub usage_modes: ::prost::alloc::vec::Vec<i32>,
+    #[prost(string, tag = "6")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub model_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "8")]
+    pub preprocessing_contract: ::core::option::Option<
+        super::super::common::v1::InferencePreprocessingContract,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub output_contract: ::core::option::Option<
+        super::super::common::v1::InferenceOutputContract,
+    >,
+    #[prost(message, optional, tag = "10")]
+    pub privacy_requirement: ::core::option::Option<
+        super::super::common::v1::InferencePrivacyRequirement,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub route_policy: ::core::option::Option<
+        super::super::common::v1::InferenceRoutePolicy,
+    >,
+    #[prost(string, tag = "12")]
+    pub budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "13")]
+    pub default_parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        super::super::common::v1::ParameterValue,
+    >,
+    #[prost(message, optional, tag = "14")]
+    pub profile_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "15")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateInferenceProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile_version: ::core::option::Option<InferenceProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetInferenceProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile_version: ::core::option::Option<InferenceProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceProfileVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::ResourceLifecycle",
+        repeated,
+        tag = "5"
+    )]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceProfileVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub inference_profile_versions: ::prost::alloc::vec::Vec<InferenceProfileVersion>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateInferenceProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateInferenceProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile: ::core::option::Option<InferenceProfile>,
+    #[prost(message, optional, tag = "2")]
+    pub inference_profile_version: ::core::option::Option<InferenceProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateInferenceProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateInferenceProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile_version: ::core::option::Option<InferenceProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateInferenceProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateInferenceProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inference_profile_version: ::core::option::Option<InferenceProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireInferenceProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireInferenceProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteInferenceProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteInferenceProfileResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceProfileUsageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub inference_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListInferenceProfileUsageResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub usage: ::prost::alloc::vec::Vec<super::super::common::v1::UsageReference>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// Generated client implementations.
+pub mod admin_inference_profile_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct AdminInferenceProfileServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminInferenceProfileServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminInferenceProfileServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminInferenceProfileServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminInferenceProfileServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_inference_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/CreateInferenceProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "CreateInferenceProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/GetInferenceProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "GetInferenceProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_profiles(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceProfilesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceProfilesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/ListInferenceProfiles",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "ListInferenceProfiles",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_inference_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateInferenceProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateInferenceProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/CreateInferenceProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "CreateInferenceProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_inference_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetInferenceProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetInferenceProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/GetInferenceProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "GetInferenceProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_profile_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceProfileVersionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceProfileVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/ListInferenceProfileVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "ListInferenceProfileVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_inference_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ActivateInferenceProfileVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateInferenceProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/ActivateInferenceProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "ActivateInferenceProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn deprecate_inference_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::DeprecateInferenceProfileVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::DeprecateInferenceProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/DeprecateInferenceProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "DeprecateInferenceProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reactivate_inference_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ReactivateInferenceProfileVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ReactivateInferenceProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/ReactivateInferenceProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "ReactivateInferenceProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_inference_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetireInferenceProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireInferenceProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/RetireInferenceProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "RetireInferenceProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_inference_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteInferenceProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteInferenceProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/DeleteInferenceProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "DeleteInferenceProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_inference_profile_usage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListInferenceProfileUsageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListInferenceProfileUsageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminInferenceProfileService/ListInferenceProfileUsage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminInferenceProfileService",
+                        "ListInferenceProfileUsage",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -10594,6 +18309,759 @@ pub mod admin_principal_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalMaintenanceTarget {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub partition_key: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "5")]
+    pub node_id: u64,
+    #[prost(string, tag = "6")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalMaintenanceStatus {
+    #[prost(message, optional, tag = "1")]
+    pub target: ::core::option::Option<RetrievalMaintenanceTarget>,
+    #[prost(message, repeated, tag = "2")]
+    pub generations: ::prost::alloc::vec::Vec<IndexGeneration>,
+    #[prost(message, optional, tag = "3")]
+    pub visible_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub desired_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(uint64, tag = "5")]
+    pub outstanding_work: u64,
+    #[prost(message, repeated, tag = "6")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InspectRetrievalMaintenanceRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<RetrievalMaintenanceTarget>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InspectRetrievalMaintenanceResponse {
+    #[prost(message, optional, tag = "1")]
+    pub status: ::core::option::Option<RetrievalMaintenanceStatus>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValidateRetrievalMaintenanceRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<RetrievalMaintenanceTarget>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValidateRetrievalMaintenanceResponse {
+    #[prost(bool, tag = "1")]
+    pub valid: bool,
+    #[prost(message, repeated, tag = "2")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub validated_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRetrievalRebuildRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<RetrievalMaintenanceTarget>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRetrievalRebuildResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRetrievalCompactionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<RetrievalMaintenanceTarget>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRetrievalCompactionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartManagedEmbeddingGenerationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartManagedEmbeddingGenerationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartEmbeddingBackfillRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartEmbeddingBackfillResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRetrievalReconciliationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub target: ::core::option::Option<RetrievalMaintenanceTarget>,
+    #[prost(string, tag = "3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StartRetrievalReconciliationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetryRetrievalMaintenanceOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetryRetrievalMaintenanceOperationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetRetrievalMaintenanceOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetRetrievalMaintenanceOperationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRetrievalMaintenanceOperationsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "RetrievalMaintenanceKind", repeated, tag = "2")]
+    pub kind: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::OperationState",
+        repeated,
+        tag = "3"
+    )]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRetrievalMaintenanceOperationsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operations: ::prost::alloc::vec::Vec<
+        super::super::common::v1::LongRunningOperation,
+    >,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WatchRetrievalMaintenanceOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub cursor: ::core::option::Option<super::super::common::v1::OperationWatchCursor>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WatchRetrievalMaintenanceOperationResponse {
+    #[prost(uint64, tag = "1")]
+    pub event_sequence: u64,
+    #[prost(message, optional, tag = "2")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub cursor: ::core::option::Option<super::super::common::v1::OperationWatchCursor>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelRetrievalMaintenanceOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelRetrievalMaintenanceOperationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalMaintenanceKind {
+    Unspecified = 0,
+    IndexBuild = 1,
+    IndexCatchUp = 2,
+    IndexValidate = 3,
+    IndexRebuild = 4,
+    IndexCompaction = 5,
+    VectorCompaction = 6,
+    ManagedGeneration = 7,
+    EmbeddingBackfill = 8,
+    Reconciliation = 9,
+}
+impl RetrievalMaintenanceKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_MAINTENANCE_KIND_UNSPECIFIED",
+            Self::IndexBuild => "RETRIEVAL_MAINTENANCE_KIND_INDEX_BUILD",
+            Self::IndexCatchUp => "RETRIEVAL_MAINTENANCE_KIND_INDEX_CATCH_UP",
+            Self::IndexValidate => "RETRIEVAL_MAINTENANCE_KIND_INDEX_VALIDATE",
+            Self::IndexRebuild => "RETRIEVAL_MAINTENANCE_KIND_INDEX_REBUILD",
+            Self::IndexCompaction => "RETRIEVAL_MAINTENANCE_KIND_INDEX_COMPACTION",
+            Self::VectorCompaction => "RETRIEVAL_MAINTENANCE_KIND_VECTOR_COMPACTION",
+            Self::ManagedGeneration => "RETRIEVAL_MAINTENANCE_KIND_MANAGED_GENERATION",
+            Self::EmbeddingBackfill => "RETRIEVAL_MAINTENANCE_KIND_EMBEDDING_BACKFILL",
+            Self::Reconciliation => "RETRIEVAL_MAINTENANCE_KIND_RECONCILIATION",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_MAINTENANCE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_MAINTENANCE_KIND_INDEX_BUILD" => Some(Self::IndexBuild),
+            "RETRIEVAL_MAINTENANCE_KIND_INDEX_CATCH_UP" => Some(Self::IndexCatchUp),
+            "RETRIEVAL_MAINTENANCE_KIND_INDEX_VALIDATE" => Some(Self::IndexValidate),
+            "RETRIEVAL_MAINTENANCE_KIND_INDEX_REBUILD" => Some(Self::IndexRebuild),
+            "RETRIEVAL_MAINTENANCE_KIND_INDEX_COMPACTION" => Some(Self::IndexCompaction),
+            "RETRIEVAL_MAINTENANCE_KIND_VECTOR_COMPACTION" => {
+                Some(Self::VectorCompaction)
+            }
+            "RETRIEVAL_MAINTENANCE_KIND_MANAGED_GENERATION" => {
+                Some(Self::ManagedGeneration)
+            }
+            "RETRIEVAL_MAINTENANCE_KIND_EMBEDDING_BACKFILL" => {
+                Some(Self::EmbeddingBackfill)
+            }
+            "RETRIEVAL_MAINTENANCE_KIND_RECONCILIATION" => Some(Self::Reconciliation),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_retrieval_maintenance_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// AdminRetrievalMaintenanceService distinguishes replicated logical intent from
+    /// node-local index/vector maintenance progress.
+    #[derive(Debug, Clone)]
+    pub struct AdminRetrievalMaintenanceServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminRetrievalMaintenanceServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminRetrievalMaintenanceServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminRetrievalMaintenanceServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminRetrievalMaintenanceServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn inspect_retrieval_maintenance(
+            &mut self,
+            request: impl tonic::IntoRequest<super::InspectRetrievalMaintenanceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::InspectRetrievalMaintenanceResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/InspectRetrievalMaintenance",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "InspectRetrievalMaintenance",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn validate_retrieval_maintenance(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ValidateRetrievalMaintenanceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ValidateRetrievalMaintenanceResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/ValidateRetrievalMaintenance",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "ValidateRetrievalMaintenance",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn start_retrieval_rebuild(
+            &mut self,
+            request: impl tonic::IntoRequest<super::StartRetrievalRebuildRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StartRetrievalRebuildResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/StartRetrievalRebuild",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "StartRetrievalRebuild",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn start_retrieval_compaction(
+            &mut self,
+            request: impl tonic::IntoRequest<super::StartRetrievalCompactionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StartRetrievalCompactionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/StartRetrievalCompaction",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "StartRetrievalCompaction",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn start_managed_embedding_generation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::StartManagedEmbeddingGenerationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::StartManagedEmbeddingGenerationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/StartManagedEmbeddingGeneration",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "StartManagedEmbeddingGeneration",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn start_embedding_backfill(
+            &mut self,
+            request: impl tonic::IntoRequest<super::StartEmbeddingBackfillRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StartEmbeddingBackfillResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/StartEmbeddingBackfill",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "StartEmbeddingBackfill",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn start_retrieval_reconciliation(
+            &mut self,
+            request: impl tonic::IntoRequest<super::StartRetrievalReconciliationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StartRetrievalReconciliationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/StartRetrievalReconciliation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "StartRetrievalReconciliation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retry_retrieval_maintenance_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::RetryRetrievalMaintenanceOperationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::RetryRetrievalMaintenanceOperationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/RetryRetrievalMaintenanceOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "RetryRetrievalMaintenanceOperation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_retrieval_maintenance_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::GetRetrievalMaintenanceOperationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::GetRetrievalMaintenanceOperationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/GetRetrievalMaintenanceOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "GetRetrievalMaintenanceOperation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_retrieval_maintenance_operations(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListRetrievalMaintenanceOperationsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRetrievalMaintenanceOperationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/ListRetrievalMaintenanceOperations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "ListRetrievalMaintenanceOperations",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn watch_retrieval_maintenance_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::WatchRetrievalMaintenanceOperationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<
+                    super::WatchRetrievalMaintenanceOperationResponse,
+                >,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/WatchRetrievalMaintenanceOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "WatchRetrievalMaintenanceOperation",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn cancel_retrieval_maintenance_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CancelRetrievalMaintenanceOperationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CancelRetrievalMaintenanceOperationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalMaintenanceService/CancelRetrievalMaintenanceOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalMaintenanceService",
+                        "CancelRetrievalMaintenanceOperation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetDomainSchemaRequest {
     #[prost(string, tag = "1")]
     pub domain_id: ::prost::alloc::string::String,
@@ -10614,6 +19082,10 @@ pub struct DeleteDomainSchemaResponse {}
 pub struct ValidateSchemaRequest {
     #[prost(string, tag = "1")]
     pub gwl: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub domain_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub base_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ValidateSchemaResponse {
@@ -10623,6 +19095,256 @@ pub struct ValidateSchemaResponse {
     pub issues: ::prost::alloc::vec::Vec<
         super::super::client::v1::SchemaValidationIssue,
     >,
+    #[prost(message, optional, tag = "3")]
+    pub validated_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(bytes = "vec", tag = "4")]
+    pub input_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "5")]
+    pub entity_types: ::prost::alloc::vec::Vec<SchemaEntityTypePlan>,
+    #[prost(message, repeated, tag = "6")]
+    pub resolved_defaults: ::prost::alloc::vec::Vec<SchemaResolvedDefault>,
+    #[prost(message, repeated, tag = "7")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(message, repeated, tag = "8")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SchemaFieldPlan {
+    #[prost(string, tag = "1")]
+    pub field_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub namespace: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "4")]
+    pub previous_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "5")]
+    pub value_type: ::prost::alloc::string::String,
+    #[prost(bool, tag = "6")]
+    pub required: bool,
+    #[prost(bool, tag = "7")]
+    pub dynamic_field_promotion: bool,
+    #[prost(string, tag = "8")]
+    pub promoted_dynamic_path: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "9")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SchemaEntityTypePlan {
+    #[prost(string, tag = "1")]
+    pub entity_type_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "SchemaEntityKind", tag = "2")]
+    pub entity_kind: i32,
+    #[prost(string, tag = "3")]
+    pub namespace: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "5")]
+    pub previous_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "6")]
+    pub fields: ::prost::alloc::vec::Vec<SchemaFieldPlan>,
+    #[prost(bytes = "vec", tag = "7")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SchemaResolvedDefault {
+    #[prost(string, tag = "1")]
+    pub path: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub resource: ::core::option::Option<super::super::common::v1::ResourceIdentity>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SchemaPlanAction {
+    #[prost(enumeration = "SchemaPlanActionKind", tag = "1")]
+    pub kind: i32,
+    #[prost(string, tag = "2")]
+    pub path: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub target: ::core::option::Option<super::super::common::v1::ResourceIdentity>,
+    #[prost(string, tag = "4")]
+    pub previous_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub next_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub dynamic_path: ::prost::alloc::string::String,
+    #[prost(bool, tag = "7")]
+    pub destructive: bool,
+    #[prost(message, repeated, tag = "8")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SchemaPlan {
+    #[prost(string, tag = "1")]
+    pub schema_plan_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub domain_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub base_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub input_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "6")]
+    pub entity_types: ::prost::alloc::vec::Vec<SchemaEntityTypePlan>,
+    #[prost(message, repeated, tag = "7")]
+    pub resolved_defaults: ::prost::alloc::vec::Vec<SchemaResolvedDefault>,
+    #[prost(message, repeated, tag = "8")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(message, repeated, tag = "9")]
+    pub actions: ::prost::alloc::vec::Vec<SchemaPlanAction>,
+    #[prost(message, repeated, tag = "10")]
+    pub dependency_diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, repeated, tag = "11")]
+    pub ambiguity_diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, repeated, tag = "12")]
+    pub destructive_change_diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bool, tag = "13")]
+    pub applicable: bool,
+    #[prost(message, optional, tag = "14")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "15")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlanSchemaRequest {
+    #[prost(string, tag = "1")]
+    pub domain_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub gwl: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub base_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlanSchemaResponse {
+    #[prost(message, optional, tag = "1")]
+    pub plan: ::core::option::Option<SchemaPlan>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplySchemaRequest {
+    #[prost(string, tag = "1")]
+    pub domain_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub schema_plan_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub expected_plan_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "4")]
+    pub expected_base_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplySchemaResponse {
+    #[prost(string, tag = "1")]
+    pub schema_plan_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub schema_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(bytes = "vec", tag = "3")]
+    pub active_schema_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "4")]
+    pub created_resources: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResourceIdentity,
+    >,
+    #[prost(message, repeated, tag = "5")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SchemaEntityKind {
+    Unspecified = 0,
+    Node = 1,
+    Edge = 2,
+}
+impl SchemaEntityKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SCHEMA_ENTITY_KIND_UNSPECIFIED",
+            Self::Node => "SCHEMA_ENTITY_KIND_NODE",
+            Self::Edge => "SCHEMA_ENTITY_KIND_EDGE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SCHEMA_ENTITY_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "SCHEMA_ENTITY_KIND_NODE" => Some(Self::Node),
+            "SCHEMA_ENTITY_KIND_EDGE" => Some(Self::Edge),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SchemaPlanActionKind {
+    Unspecified = 0,
+    Create = 1,
+    Update = 2,
+    Rename = 3,
+    PromoteDynamicField = 4,
+    Backfill = 5,
+    Deprecate = 6,
+    Delete = 7,
+}
+impl SchemaPlanActionKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SCHEMA_PLAN_ACTION_KIND_UNSPECIFIED",
+            Self::Create => "SCHEMA_PLAN_ACTION_KIND_CREATE",
+            Self::Update => "SCHEMA_PLAN_ACTION_KIND_UPDATE",
+            Self::Rename => "SCHEMA_PLAN_ACTION_KIND_RENAME",
+            Self::PromoteDynamicField => "SCHEMA_PLAN_ACTION_KIND_PROMOTE_DYNAMIC_FIELD",
+            Self::Backfill => "SCHEMA_PLAN_ACTION_KIND_BACKFILL",
+            Self::Deprecate => "SCHEMA_PLAN_ACTION_KIND_DEPRECATE",
+            Self::Delete => "SCHEMA_PLAN_ACTION_KIND_DELETE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SCHEMA_PLAN_ACTION_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "SCHEMA_PLAN_ACTION_KIND_CREATE" => Some(Self::Create),
+            "SCHEMA_PLAN_ACTION_KIND_UPDATE" => Some(Self::Update),
+            "SCHEMA_PLAN_ACTION_KIND_RENAME" => Some(Self::Rename),
+            "SCHEMA_PLAN_ACTION_KIND_PROMOTE_DYNAMIC_FIELD" => {
+                Some(Self::PromoteDynamicField)
+            }
+            "SCHEMA_PLAN_ACTION_KIND_BACKFILL" => Some(Self::Backfill),
+            "SCHEMA_PLAN_ACTION_KIND_DEPRECATE" => Some(Self::Deprecate),
+            "SCHEMA_PLAN_ACTION_KIND_DELETE" => Some(Self::Delete),
+            _ => None,
+        }
+    }
 }
 /// Generated client implementations.
 pub mod admin_schema_service_client {
@@ -10800,6 +19522,58 @@ pub mod admin_schema_service_client {
                         "mycel.admin.v1.AdminSchemaService",
                         "ValidateSchema",
                     ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn plan_schema(
+            &mut self,
+            request: impl tonic::IntoRequest<super::PlanSchemaRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::PlanSchemaResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSchemaService/PlanSchema",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminSchemaService", "PlanSchema"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn apply_schema(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ApplySchemaRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ApplySchemaResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSchemaService/ApplySchema",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.admin.v1.AdminSchemaService", "ApplySchema"),
                 );
             self.inner.unary(req, path, codec).await
         }

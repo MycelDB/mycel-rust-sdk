@@ -19,6 +19,8 @@ This SDK mirrors the Go SDK shape:
 - thin graph/query convenience methods
 - structured query builders and explain helpers for common indexed/text/semantic/path/aggregate shapes
 - graph-change watch helpers
+- authoritative embedding-set and derived-data helpers with exact Float32 bytes, replay-safe bounded uploads, validated export streams, opaque publication/source evidence, and repeated-token/cursor rejection
+- exact vector retrieval helpers with independent policies and caller-lowered budgets, managed natural-language query embeddings, opaque request-preserving pagination, typed structured failures, and index/retrieval-maintenance operation helpers
 - Admin repository-backed deployment backup helpers for repository catalog, backup operations, backup-set validation/deletion, retention, observability, and restore planning/operations
 - Admin usage-accounting helpers for read-only space/domain usage snapshots, accounting health, hard usage limit CRUD, and stable usage-admission error reasons
 
@@ -122,6 +124,53 @@ If `MYCEL_API_ROOT` is not set, generation reads the first available API checkou
 2. sibling `../mycel-api` checkout for local workspace development
 
 Generated files in `crates/mycel/gen/rust/` should be committed when API contracts change.
+
+## Vector retrieval and index maintenance
+
+Retrieval builders validate little-endian Float32 vectors, support `EXACT`,
+`APPROXIMATE`, and `AUTO` accuracy, preserve requested versus achieved accuracy
+evidence and independent freshness/coverage/partial-result choices, reject
+budgets above the accepted hard ceilings, and expose no client fingerprint
+channel. `RetrievalPager` sends query text or
+typed-vector bytes only on the first request and uses the opaque continuation
+for later pages:
+
+```rust
+let request = mycel_sdk::natural_language_request(
+    mycel_sdk::VectorRetrievalOptions {
+        scope: mycel_sdk::proto::common::v1::ResourceScope {
+            space_id: space_id.clone(),
+            domain_id: domain_id.clone(),
+        },
+        population: mycel_sdk::VectorPopulationOptions {
+            embedding_definition_version_ids: vec![definition_version_id.clone()],
+            ..Default::default()
+        },
+        limit: 100,
+        page_size: 25,
+        retrieval_request_id: request_id,
+        read_context: None,
+        minimum_score: None,
+        policy: Default::default(),
+    },
+    query_text,
+    definition_version_id,
+    profile_version_id,
+)?;
+let mut pager = mycel_sdk::RetrievalPager::new(request)?;
+while !pager.done() {
+    let page = pager.next(&mut client).await?;
+    let _ = page.results;
+}
+```
+
+`AdminClient` includes generated index and retrieval-maintenance clients,
+list-all pagination, server-etag lifecycle helpers, inspect/validate/rebuild/
+compaction/managed-generation/backfill/reconciliation helpers, retry/get,
+reconnectable maintenance watching, and cancellation. `structured_error` preserves unknown reasons,
+retry disposition, and typed retrieval, limit and inference details without
+parsing human-readable messages. Revision and limit evidence remains
+string-safe for JSON and JavaScript consumers.
 
 ## Validate
 
@@ -303,6 +352,45 @@ while let Some(msg) = stream.message().await? {
 ```
 
 Watch helpers refresh/retry only while opening the stream. They do not automatically reconnect or resume if a long-lived stream ends later. Track the last received `event.revision`, reconnect with `after_revision`, and handle `gap` by invalidating or rebuilding local derived state. Dropping the returned stream stops reading; cancel/drop the parent task when stopping early. Global `call_timeout` / `MYCEL_CALL_TIMEOUT` applies to watch streams, so long-lived watchers should usually avoid a short global call timeout.
+
+### Managed catalog and inference helpers
+
+Phase 3 helpers preserve opaque etags, authorization revisions, and reconnectable
+attempt-watch cursors. `SchemaPlanHandle::from_plan` builds fenced apply requests,
+`EffectiveCapabilities` provides typed UX gating, and `AdminClient::list_all_*`
+methods consume replacement catalog/inference pagination without mutating the
+original request. Embedding-type lifecycle helpers create, fetch, update,
+deprecate, reactivate, retire, delete, and reconcile usage claims through the
+SDK authentication-refresh boundary; mutations require an etag derived from the
+current server resource. Analyzer helpers cover parent creation, immutable
+pipeline versions, activation, deprecation/reactivation, retirement, deletion,
+usage pagination, and server-derived etag fencing through the same refresh
+boundary. Embedding-definition helpers provide the equivalent parent/version,
+activation, deprecation/reactivation, retirement, deletion, and usage lifecycle
+while retaining exact type-claim and profile dependency identities. Managed
+inference-profile helpers provide parent/version creation, exact server model
+contracts, route/privacy/budget dependencies, activation, lifecycle operations,
+deletion, and usage pagination. Profile and version mutations derive opaque etag
+preconditions only from server resources. Managed budget helpers provide
+parent/version creation, activation, exact limit and price-version contracts,
+and scoped authoritative usage reads with server-derived etag fencing. Managed
+credential-grant and authorization-policy helpers cover create/get/list plus
+revocation or expiration, deriving mandatory optimistic preconditions only from
+fresh server resources. Managed credential helpers cover metadata reads,
+create/rotate, active/disabled/revoked status transitions, and deletion. Rotate,
+status, and delete operations derive mandatory optimistic preconditions from the
+current server metadata. Create/rotate take a mutable secret buffer and empty the
+caller-owned buffer before awaiting the RPC. Replacement inference catalog
+helpers cover endpoint, model, capability, and price-definition roots plus
+immutable version creation, activation, and retirement. Version mutations
+re-read current scoped resources before deriving mandatory etag preconditions.
+Model preprocessing,
+output, embedding-type evidence, and fingerprints are installed from an exact
+server model version rather than accepted from UI clients.
+
+### Authoritative embedding sets
+
+`Client::embedding` and `Client::derived_data` expose the generated Phase 4 services. Prefer `encode_float32_le` (or the explicitly checked `encode_float64_le` convenience), `prepare_upload_batches`, `Client::upload_embedding_batches`, `finalize_embedding_set_request`, and the opaque `EmbeddingSetHandle` / `DerivedSourceSnapshotHandle` request builders. Prepared uploads retain stable batch IDs, SHA-256 content digests, and idempotency keys across retries. `Client::list_all_embedding_sets` and `Client::list_all_derived_data_work` preserve caller requests and reject repeated page tokens; `Client::open_embedding_set_export` validates stream order and canonical chunk digests. Opaque revision, publication, source-snapshot, page, and cursor evidence is retained for retransmission but has no SDK construction or parsing API.
 
 Admin backup helpers wrap the repository-backed `mycel.admin.v1.AdminBackupService`:
 
