@@ -2164,6 +2164,136 @@ impl Freshness {
         }
     }
 }
+/// LexicalExpression is a structured lexical query contract. Phase 7 publishes
+/// this reusable shape for configuration and client builders, but lexical
+/// execution is not added to RetrievalService until Phase 8.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalExpression {
+    #[prost(oneof = "lexical_expression::Expression", tags = "1, 2, 3, 4, 5, 6, 7")]
+    pub expression: ::core::option::Option<lexical_expression::Expression>,
+}
+/// Nested message and enum types in `LexicalExpression`.
+pub mod lexical_expression {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Expression {
+        #[prost(message, tag = "1")]
+        Term(super::LexicalTermExpression),
+        #[prost(message, tag = "2")]
+        AndExpression(super::LexicalBooleanExpression),
+        #[prost(message, tag = "3")]
+        OrExpression(super::LexicalBooleanExpression),
+        #[prost(message, tag = "4")]
+        NotExpression(::prost::alloc::boxed::Box<super::LexicalNotExpression>),
+        #[prost(message, tag = "5")]
+        Phrase(super::LexicalPhraseExpression),
+        #[prost(message, tag = "6")]
+        Field(::prost::alloc::boxed::Box<super::LexicalFieldExpression>),
+        #[prost(message, tag = "7")]
+        Keyword(super::LexicalKeywordExpression),
+    }
+}
+/// LexicalTermExpression is analyzed with the resolved search-time analyzer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalTermExpression {
+    #[prost(string, tag = "1")]
+    pub value: ::prost::alloc::string::String,
+}
+/// LexicalBooleanExpression carries ordered children. AND and OR use distinct
+/// LexicalExpression oneof branches so their semantics are explicit.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalBooleanExpression {
+    #[prost(message, repeated, tag = "1")]
+    pub children: ::prost::alloc::vec::Vec<LexicalExpression>,
+}
+/// LexicalNotExpression is evaluated relative to the authorized eligible
+/// universe selected by the eventual execution request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalNotExpression {
+    #[prost(message, optional, boxed, tag = "1")]
+    pub child: ::core::option::Option<::prost::alloc::boxed::Box<LexicalExpression>>,
+}
+/// LexicalPhraseExpression is analyzed as one ordered phrase. Phrase matching
+/// never crosses lexical-field boundaries.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalPhraseExpression {
+    #[prost(string, tag = "1")]
+    pub value: ::prost::alloc::string::String,
+}
+/// LexicalFieldExpression restricts its child expression to one stable lexical
+/// field identity from the immutable index version. Display paths are not field
+/// identity.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalFieldExpression {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
+    #[prost(message, optional, boxed, tag = "2")]
+    pub child: ::core::option::Option<::prost::alloc::boxed::Box<LexicalExpression>>,
+}
+/// LexicalKeywordExpression performs exact keyword matching under the immutable
+/// field/analyzer normalization contract. Callers cannot override case or
+/// normalization semantics per request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalKeywordExpression {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub value: ::prost::alloc::string::String,
+}
+/// LexicalFieldRanking configures one stable lexical field for BM25F. weight
+/// must be nonnegative. b, when present, must be between zero and one.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalFieldRanking {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
+    #[prost(double, tag = "2")]
+    pub weight: f64,
+    #[prost(double, optional, tag = "3")]
+    pub b: ::core::option::Option<f64>,
+}
+/// LexicalRankingConfiguration is reusable query-time ranking policy. k1 must be
+/// greater than zero and b must be between zero and one. Omitted values resolve
+/// to explicit server defaults. A compatible ranking change does not rebuild an
+/// index when the required field/statistics features are present.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalRankingConfiguration {
+    #[prost(enumeration = "LexicalRankingAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(double, optional, tag = "2")]
+    pub k1: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "3")]
+    pub b: ::core::option::Option<f64>,
+    #[prost(message, repeated, tag = "4")]
+    pub fields: ::prost::alloc::vec::Vec<LexicalFieldRanking>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum LexicalRankingAlgorithm {
+    Unspecified = 0,
+    Bm25 = 1,
+    Bm25f = 2,
+}
+impl LexicalRankingAlgorithm {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "LEXICAL_RANKING_ALGORITHM_UNSPECIFIED",
+            Self::Bm25 => "LEXICAL_RANKING_ALGORITHM_BM25",
+            Self::Bm25f => "LEXICAL_RANKING_ALGORITHM_BM25F",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "LEXICAL_RANKING_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+            "LEXICAL_RANKING_ALGORITHM_BM25" => Some(Self::Bm25),
+            "LEXICAL_RANKING_ALGORITHM_BM25F" => Some(Self::Bm25f),
+            _ => None,
+        }
+    }
+}
 /// IntelligenceAccessScope scopes grants, policies, decisions, and usage
 /// telemetry across automations, semantic generation rules, and future
 /// intelligence workloads. Populated selectors are conjunctive. An unset

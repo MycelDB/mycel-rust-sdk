@@ -49,7 +49,12 @@ pub use embedding::{
     DerivedSourceSnapshotHandle, EmbeddingExportStream, EmbeddingSetHandle, EmbeddingUploadBatch,
     MAXIMUM_EMBEDDING_DIMENSIONS,
 };
-pub use index::HnswConstructionOptions;
+pub use index::{
+    lexical_and, lexical_field, lexical_index_membership, lexical_keyword, lexical_not, lexical_or,
+    lexical_phrase, lexical_term, validate_lexical_expression, HnswConstructionOptions,
+    LexicalDocumentProjectionOptions, LexicalFieldConfigurationOptions, LexicalFieldRankingOptions,
+    LexicalIndexConfigurationOptions, LexicalRankingKind, LexicalRankingOptions,
+};
 pub use inference::{
     inference_attempt_is_terminal, InferenceAttemptWatchCursor, OpaqueInferenceAttemptCursorToken,
     OpaqueInferenceAuthorizationRevision,

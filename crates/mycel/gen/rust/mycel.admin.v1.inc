@@ -8758,6 +8758,46 @@ pub struct IndexMembershipDefinition {
     pub embedding_definition_version_ids: ::prost::alloc::vec::Vec<
         ::prost::alloc::string::String,
     >,
+    #[prost(message, repeated, tag = "2")]
+    pub lexical_projections: ::prost::alloc::vec::Vec<LexicalDocumentProjection>,
+}
+/// LexicalDocumentProjection defines one stable logical lexical document emitted
+/// for an owning entity. projection_id is immutable within the index version.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalDocumentProjection {
+    #[prost(string, tag = "1")]
+    pub projection_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::EntityKind", tag = "2")]
+    pub entity_kind: i32,
+    #[prost(message, repeated, tag = "3")]
+    pub fields: ::prost::alloc::vec::Vec<LexicalFieldConfiguration>,
+}
+/// LexicalFieldConfiguration maps one catalog-issued stable source field (or
+/// stable permissive wildcard projection identity) into one stable lexical field
+/// identity. Multiple lexical fields may reference the same source field.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalFieldConfiguration {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub source_field_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub search_analyzer_version_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "5")]
+    pub emit_positions: bool,
+    #[prost(bool, tag = "6")]
+    pub emit_offsets: bool,
+}
+/// LexicalIndexConfiguration contains immutable lexical index-version structure.
+/// Query-time compatible ranking overrides do not create a new index version.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalIndexConfiguration {
+    #[prost(message, optional, tag = "1")]
+    pub default_ranking: ::core::option::Option<
+        super::super::common::v1::LexicalRankingConfiguration,
+    >,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IndexPartitionDefinition {
@@ -8883,6 +8923,8 @@ pub struct IndexVersion {
     pub create_time: ::core::option::Option<::prost_types::Timestamp>,
     #[prost(message, optional, tag = "18")]
     pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "19")]
+    pub lexical_configuration: ::core::option::Option<LexicalIndexConfiguration>,
 }
 /// IndexGeneration contains no local path, segment or physical slot.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -9007,6 +9049,8 @@ pub struct CreateIndexVersionRequest {
     >,
     #[prost(string, tag = "9")]
     pub idempotency_key: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "10")]
+    pub lexical_configuration: ::core::option::Option<LexicalIndexConfiguration>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateIndexVersionResponse {
@@ -9276,6 +9320,7 @@ pub enum IndexAlgorithm {
     Unspecified = 0,
     Flat = 1,
     Hnsw = 2,
+    LexicalNative = 3,
 }
 impl IndexAlgorithm {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -9287,6 +9332,7 @@ impl IndexAlgorithm {
             Self::Unspecified => "INDEX_ALGORITHM_UNSPECIFIED",
             Self::Flat => "INDEX_ALGORITHM_FLAT",
             Self::Hnsw => "INDEX_ALGORITHM_HNSW",
+            Self::LexicalNative => "INDEX_ALGORITHM_LEXICAL_NATIVE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -9295,6 +9341,7 @@ impl IndexAlgorithm {
             "INDEX_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
             "INDEX_ALGORITHM_FLAT" => Some(Self::Flat),
             "INDEX_ALGORITHM_HNSW" => Some(Self::Hnsw),
+            "INDEX_ALGORITHM_LEXICAL_NATIVE" => Some(Self::LexicalNative),
             _ => None,
         }
     }
