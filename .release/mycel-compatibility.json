@@ -2,7 +2,7 @@
   "schema_version": 1,
   "component": "mycel-rust-sdk",
   "component_release": "v0.26.0",
-  "source_revision": "544a6be8410d7f2e1ea7b66924dba75a7afedd86",
+  "source_revision": "045e82281aef820debde308e83f73abb7a1b3706",
   "mycel_api_line": "0.26",
   "supported_daemon_api_lines": [
     "0.25",
@@ -37,5 +37,5 @@
       ]
     }
   ],
-  "published_at": "2026-11-26T15:00:00Z"
+  "published_at": "2026-12-14T18:19:04Z"
 }

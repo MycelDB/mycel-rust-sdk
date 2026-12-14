@@ -75,7 +75,7 @@ fn compatibility_manifest_v1() {
     );
     assert_eq!(
         manifest["source_revision"],
-        "544a6be8410d7f2e1ea7b66924dba75a7afedd86"
+        "045e82281aef820debde308e83f73abb7a1b3706"
     );
     assert_eq!(manifest["mycel_api_line"], "0.26");
     assert_eq!(
@@ -114,7 +114,7 @@ fn compatibility_manifest_v1() {
             }
         ])
     );
-    assert_eq!(manifest["published_at"], "2026-11-26T15:00:00Z");
+    assert_eq!(manifest["published_at"], "2026-12-14T18:19:04Z");
 }
 
 #[tokio::test]
