@@ -21,6 +21,9 @@ pub const MAXIMUM_RETRIEVAL_PENDING_EXACT_VECTORS: u64 = 200_000;
 pub const MAXIMUM_RETRIEVAL_FALLBACK_POPULATION: u64 = 500_000;
 pub const MAXIMUM_RETRIEVAL_AUTHORITATIVE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 pub const MAXIMUM_RETRIEVAL_WORKING_MEMORY_BYTES: u64 = 512 * 1024 * 1024;
+pub const MAXIMUM_RETRIEVAL_QUERY_LOCAL_LEXICAL_DOCUMENTS: u64 = 50_000;
+pub const MAXIMUM_RETRIEVAL_LEXICAL_SOURCE_BYTES: u64 = 256 * 1024 * 1024;
+pub const MAXIMUM_RETRIEVAL_LEXICAL_FALLBACK_DOCUMENTS: u64 = 200_000;
 pub const MAXIMUM_RETRIEVAL_WAIT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -30,6 +33,9 @@ pub struct CoverageBudgetOptions {
     pub maximum_full_fallback_population: Option<u64>,
     pub maximum_authoritative_vector_bytes: Option<u64>,
     pub maximum_working_memory_bytes: Option<u64>,
+    pub maximum_query_local_lexical_documents: Option<u64>,
+    pub maximum_lexical_source_bytes: Option<u64>,
+    pub maximum_lexical_fallback_documents: Option<u64>,
     pub maximum_wait: Option<Duration>,
 }
 
@@ -61,6 +67,21 @@ impl CoverageBudgetOptions {
                 self.maximum_working_memory_bytes,
                 MAXIMUM_RETRIEVAL_WORKING_MEMORY_BYTES,
             ),
+            (
+                "maximum query-local lexical documents",
+                self.maximum_query_local_lexical_documents,
+                MAXIMUM_RETRIEVAL_QUERY_LOCAL_LEXICAL_DOCUMENTS,
+            ),
+            (
+                "maximum lexical source bytes",
+                self.maximum_lexical_source_bytes,
+                MAXIMUM_RETRIEVAL_LEXICAL_SOURCE_BYTES,
+            ),
+            (
+                "maximum lexical fallback documents",
+                self.maximum_lexical_fallback_documents,
+                MAXIMUM_RETRIEVAL_LEXICAL_FALLBACK_DOCUMENTS,
+            ),
         ] {
             if value.is_some_and(|value| value == 0 || value > maximum) {
                 return Err(Error::Message(format!(
@@ -87,6 +108,9 @@ impl CoverageBudgetOptions {
             maximum_authoritative_vector_bytes: self.maximum_authoritative_vector_bytes,
             maximum_working_memory_bytes: self.maximum_working_memory_bytes,
             maximum_wait,
+            maximum_query_local_lexical_documents: self.maximum_query_local_lexical_documents,
+            maximum_lexical_source_bytes: self.maximum_lexical_source_bytes,
+            maximum_lexical_fallback_documents: self.maximum_lexical_fallback_documents,
         })
     }
 }
@@ -445,6 +469,9 @@ mod tests {
             partial_results: PartialResultPolicy::Disallow,
             budget: Some(CoverageBudgetOptions {
                 maximum_pending_revision_span: Some(12),
+                maximum_query_local_lexical_documents: Some(500),
+                maximum_lexical_source_bytes: Some(1024 * 1024),
+                maximum_lexical_fallback_documents: Some(1000),
                 ..Default::default()
             }),
         }
@@ -461,15 +488,19 @@ mod tests {
             .unwrap();
             assert_eq!(mapped.accuracy, accuracy as i32);
         }
-        assert_eq!(
-            policy
-                .coverage_budget
-                .unwrap()
-                .maximum_pending_revision_span,
-            Some(12)
-        );
+        let budget = policy.coverage_budget.unwrap();
+        assert_eq!(budget.maximum_pending_revision_span, Some(12));
+        assert_eq!(budget.maximum_query_local_lexical_documents, Some(500));
+        assert_eq!(budget.maximum_lexical_source_bytes, Some(1024 * 1024));
+        assert_eq!(budget.maximum_lexical_fallback_documents, Some(1000));
         assert!(CoverageBudgetOptions {
             maximum_working_memory_bytes: Some(MAXIMUM_RETRIEVAL_WORKING_MEMORY_BYTES + 1),
+            ..Default::default()
+        }
+        .to_proto()
+        .is_err());
+        assert!(CoverageBudgetOptions {
+            maximum_lexical_source_bytes: Some(MAXIMUM_RETRIEVAL_LEXICAL_SOURCE_BYTES + 1),
             ..Default::default()
         }
         .to_proto()

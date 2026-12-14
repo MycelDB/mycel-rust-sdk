@@ -164,10 +164,12 @@ while !pager.done() {
 }
 ```
 
-Phase 7 also exposes configuration-only lexical builders. They validate stable
+Phase 7 added lexical configuration builders. They validate stable
 projection/field identities, analyzer-version bindings, BM25/BM25F settings,
-and structured TERM/AND/OR/NOT/PHRASE/FIELD/KEYWORD expressions without
-advertising a lexical retrieval execution RPC:
+and structured TERM/AND/OR/NOT/PHRASE/FIELD/KEYWORD expressions. Phase 8
+generated bindings now include the typed lexical retrieval branch and lexical
+coverage-budget fields; high-level lexical execute helpers remain intentionally
+deferred until the daemon serving path is qualified:
 
 ```rust
 let membership = mycel_sdk::lexical_index_membership(vec![

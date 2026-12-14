@@ -821,6 +821,15 @@ pub struct CoverageBudget {
     pub maximum_working_memory_bytes: ::core::option::Option<u64>,
     #[prost(message, optional, tag = "6")]
     pub maximum_wait: ::core::option::Option<::prost_types::Duration>,
+    /// Lexical catch-up analyzes only currently authorized source documents.
+    /// Defaults and hard ceilings are enforced by server policy; callers may only
+    /// lower them.
+    #[prost(uint64, optional, tag = "7")]
+    pub maximum_query_local_lexical_documents: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub maximum_lexical_source_bytes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub maximum_lexical_fallback_documents: ::core::option::Option<u64>,
 }
 /// RetrievalPolicy keeps freshness, coverage, accuracy and partial-result
 /// choices independent.
@@ -869,6 +878,14 @@ pub struct RetrievalPathEvidence {
     pub partial: bool,
     #[prost(bool, tag = "14")]
     pub truncated: bool,
+    /// Lexical coverage evidence contains only bounded work performed for the
+    /// authorized read view. It never reports unrestricted corpus counts.
+    #[prost(uint64, tag = "15")]
+    pub query_local_lexical_documents: u64,
+    #[prost(uint64, tag = "16")]
+    pub lexical_source_bytes_analyzed: u64,
+    #[prost(uint64, tag = "17")]
+    pub lexical_fallback_documents_scored: u64,
 }
 /// RetrievalReadEvidence binds a response to one data snapshot and current
 /// security context. authorization_revision is opaque and not client-orderable.
@@ -913,6 +930,12 @@ pub struct RetrievalExecutionStatistics {
     pub retained_memory_bytes: u64,
     #[prost(message, optional, tag = "6")]
     pub elapsed: ::core::option::Option<::prost_types::Duration>,
+    #[prost(uint64, tag = "7")]
+    pub lexical_documents_analyzed: u64,
+    #[prost(uint64, tag = "8")]
+    pub lexical_source_bytes_read: u64,
+    #[prost(uint64, tag = "9")]
+    pub postings_decoded: u64,
 }
 /// FreshnessPolicy controls whether stale but otherwise valid derived data may
 /// participate. INVALID data is never eligible.

@@ -9263,11 +9263,43 @@ pub struct VectorRetrievalSpec {
     #[prost(message, optional, tag = "5")]
     pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
 }
-/// RetrievalSpec is intentionally vector-only in Phase 5. Future lexical and
-/// composed branches are not declared until they are functional.
+/// LexicalPopulationSelector resolves one immutable lexical index version.
+/// projection_ids optionally narrows logical document projections.
+/// eligible_entities is the explicit authorized candidate universe when a
+/// graph-first caller has already selected one; an empty list selects the full
+/// authorized security population. NOT is always evaluated relative to this
+/// resolved eligible universe.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalPopulationSelector {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub projection_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "4")]
+    pub eligible_entities: ::prost::alloc::vec::Vec<RetrievalEntityRef>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalRetrievalSpec {
+    #[prost(message, optional, tag = "1")]
+    pub expression: ::core::option::Option<super::super::common::v1::LexicalExpression>,
+    #[prost(message, optional, tag = "2")]
+    pub population: ::core::option::Option<LexicalPopulationSelector>,
+    #[prost(message, optional, tag = "3")]
+    pub ranking: ::core::option::Option<
+        super::super::common::v1::LexicalRankingConfiguration,
+    >,
+    #[prost(uint32, tag = "4")]
+    pub limit: u32,
+    #[prost(double, optional, tag = "5")]
+    pub minimum_score: ::core::option::Option<f64>,
+    #[prost(message, optional, tag = "6")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievalSpec {
-    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1")]
+    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1, 2")]
     pub retrieval: ::core::option::Option<retrieval_spec::Retrieval>,
 }
 /// Nested message and enum types in `RetrievalSpec`.
@@ -9276,6 +9308,8 @@ pub mod retrieval_spec {
     pub enum Retrieval {
         #[prost(message, tag = "1")]
         Vector(super::VectorRetrievalSpec),
+        #[prost(message, tag = "2")]
+        Lexical(super::LexicalRetrievalSpec),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -9318,6 +9352,32 @@ pub struct VectorRetrievalEvidence {
     #[prost(enumeration = "super::super::common::v1::MetricOrientation", tag = "9")]
     pub raw_metric_orientation: i32,
 }
+/// LexicalRetrievalEvidence identifies the stable logical document and immutable
+/// index contract that produced one result. Field identities are schema-stable;
+/// raw query text, normalized terms, source values and corpus statistics are not
+/// returned.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub lexical_document_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub projection_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::LexicalRankingAlgorithm",
+        tag = "6"
+    )]
+    pub ranking_algorithm: i32,
+    #[prost(string, repeated, tag = "7")]
+    pub matched_lexical_field_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievalResult {
     #[prost(message, optional, tag = "1")]
@@ -9330,6 +9390,8 @@ pub struct RetrievalResult {
     pub freshness: i32,
     #[prost(message, optional, tag = "5")]
     pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
+    #[prost(message, optional, tag = "6")]
+    pub lexical_evidence: ::core::option::Option<LexicalRetrievalEvidence>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievalCursorEvidence {
@@ -9413,6 +9475,10 @@ pub struct ExplainRetrievalResponse {
     pub provider_invocation_required_at_execution: bool,
     #[prost(bool, tag = "10")]
     pub executable_in_selected_transaction: bool,
+    #[prost(message, optional, tag = "11")]
+    pub resolved_lexical_ranking: ::core::option::Option<
+        super::super::common::v1::LexicalRankingConfiguration,
+    >,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -9426,6 +9492,14 @@ pub enum RetrievalPlanOperatorKind {
     CandidateFilter = 6,
     EntityAggregate = 7,
     TopK = 8,
+    LexicalTermScan = 9,
+    LexicalDictionaryScan = 10,
+    LexicalPostingIntersect = 11,
+    LexicalPostingUnion = 12,
+    LexicalPostingDifference = 13,
+    LexicalPhraseMatch = 14,
+    LexicalScore = 15,
+    LexicalDeltaScan = 16,
 }
 impl RetrievalPlanOperatorKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -9445,6 +9519,24 @@ impl RetrievalPlanOperatorKind {
             Self::CandidateFilter => "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER",
             Self::EntityAggregate => "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE",
             Self::TopK => "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K",
+            Self::LexicalTermScan => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_TERM_SCAN",
+            Self::LexicalDictionaryScan => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DICTIONARY_SCAN"
+            }
+            Self::LexicalPostingIntersect => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_INTERSECT"
+            }
+            Self::LexicalPostingUnion => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_UNION"
+            }
+            Self::LexicalPostingDifference => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_DIFFERENCE"
+            }
+            Self::LexicalPhraseMatch => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_PHRASE_MATCH"
+            }
+            Self::LexicalScore => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_SCORE",
+            Self::LexicalDeltaScan => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DELTA_SCAN",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -9471,6 +9563,28 @@ impl RetrievalPlanOperatorKind {
                 Some(Self::EntityAggregate)
             }
             "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K" => Some(Self::TopK),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_TERM_SCAN" => {
+                Some(Self::LexicalTermScan)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DICTIONARY_SCAN" => {
+                Some(Self::LexicalDictionaryScan)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_INTERSECT" => {
+                Some(Self::LexicalPostingIntersect)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_UNION" => {
+                Some(Self::LexicalPostingUnion)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_DIFFERENCE" => {
+                Some(Self::LexicalPostingDifference)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_PHRASE_MATCH" => {
+                Some(Self::LexicalPhraseMatch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_SCORE" => Some(Self::LexicalScore),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DELTA_SCAN" => {
+                Some(Self::LexicalDeltaScan)
+            }
             _ => None,
         }
     }
@@ -9486,9 +9600,9 @@ pub mod retrieval_service_client {
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
-    /// RetrievalService initially advertises only exact vector execution and
-    /// side-effect-free explanation. Lexical, composed and Search Profile RPCs are
-    /// added only in their owning functional phases.
+    /// RetrievalService owns typed vector and lexical execution plus side-effect-
+    /// free explanation. Composed and Search Profile execution are added only in
+    /// their owning functional phases.
     #[derive(Debug, Clone)]
     pub struct RetrievalServiceClient<T> {
         inner: tonic::client::Grpc<T>,
