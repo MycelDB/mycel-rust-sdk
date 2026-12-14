@@ -67,9 +67,19 @@ pub use phase3::{
     SchemaPlanHandle,
 };
 pub use retrieval::{
-    natural_language_request, typed_vector_request, CoverageBudgetOptions, RetrievalPager,
+    lexical_access_paths, lexical_evidence, lexical_explain_request, lexical_request,
+    lexical_retrieval_reason, natural_language_request, typed_vector_request,
+    CoverageBudgetOptions, LexicalPopulationOptions, LexicalRetrievalOptions, RetrievalPager,
     RetrievalPolicyOptions, VectorPopulationOptions, VectorRetrievalOptions,
-    MAXIMUM_RETRIEVAL_PAGE_SIZE,
+    LEXICAL_REASON_AUTHORIZATION_CHANGED, LEXICAL_REASON_CATCHUP_BYTE_LIMIT_EXCEEDED,
+    LEXICAL_REASON_CATCHUP_DOCUMENT_LIMIT_EXCEEDED, LEXICAL_REASON_COVERAGE_MEMORY_LIMIT_EXCEEDED,
+    LEXICAL_REASON_CURSOR_EXPIRED, LEXICAL_REASON_FALLBACK_DOCUMENT_LIMIT_EXCEEDED,
+    LEXICAL_REASON_FALLBACK_POPULATION_LIMIT_EXCEEDED, LEXICAL_REASON_INDEX_COVERAGE_UNAVAILABLE,
+    LEXICAL_REASON_INDEX_NOT_READY, LEXICAL_REASON_INDEX_VERSION_INCOMPATIBLE,
+    LEXICAL_REASON_INDEX_WAIT_TIMEOUT, LEXICAL_REASON_MISSING_DERIVED_DATA,
+    LEXICAL_REASON_PENDING_REVISION_SPAN_LIMIT_EXCEEDED,
+    LEXICAL_REASON_QUERY_RESOURCE_LIMIT_EXCEEDED, LEXICAL_REASON_SECURITY_POPULATION_UNSUPPORTED,
+    LEXICAL_REASON_SNAPSHOT_EXPIRED, MAXIMUM_RETRIEVAL_PAGE_SIZE,
 };
 pub use retrieval_maintenance::RetrievalMaintenanceWatchOptions;
 pub use revision::{

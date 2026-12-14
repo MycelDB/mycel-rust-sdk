@@ -392,9 +392,9 @@ fn lexical_boolean(children: Vec<LexicalExpression>, and: bool) -> Result<Lexica
 }
 
 fn validate_lexical_children(children: &[LexicalExpression], name: &str) -> Result<()> {
-    if children.is_empty() {
+    if children.len() < 2 {
         return Err(Error::Message(format!(
-            "{name} requires at least one child"
+            "{name} requires at least two children"
         )));
     }
     for child in children {
