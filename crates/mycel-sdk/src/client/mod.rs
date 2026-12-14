@@ -421,5 +421,6 @@ impl From<String> for Error {
 }
 
 pub mod graph;
+pub use graph::{ExecuteGqlOptions, ExecuteGqlScriptOptions};
 pub mod graph_change;
 pub mod session;

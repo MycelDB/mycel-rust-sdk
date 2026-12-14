@@ -8227,970 +8227,6 @@ pub mod metadata_catalog_service_client {
         }
     }
 }
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteQueryRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub query: ::core::option::Option<GraphQuery>,
-    /// Maximum number of rows to return. The daemon may cap this value.
-    #[prost(int32, tag = "3")]
-    pub page_size: i32,
-    /// Opaque continuation token returned by a previous query call.
-    #[prost(string, tag = "4")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "5")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteQueryResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub rows: ::prost::alloc::vec::Vec<QueryRow>,
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-    /// Normalized result envelope shared with textual GQL responses.
-    #[prost(message, optional, tag = "3")]
-    pub result: ::core::option::Option<QueryResult>,
-    #[prost(message, optional, tag = "4")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-    #[prost(message, optional, tag = "5")]
-    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteGqlRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub query: ::prost::alloc::string::String,
-    #[prost(map = "string, message", tag = "3")]
-    pub params: ::std::collections::HashMap<
-        ::prost::alloc::string::String,
-        ::prost_types::Value,
-    >,
-    #[prost(int32, tag = "4")]
-    pub page_size: i32,
-    #[prost(string, tag = "5")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "6")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteGqlResponse {
-    #[prost(message, optional, tag = "1")]
-    pub result: ::core::option::Option<QueryResult>,
-    #[prost(message, optional, tag = "2")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-    #[prost(message, optional, tag = "3")]
-    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExplainQueryRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub query: ::core::option::Option<GraphQuery>,
-    #[prost(message, optional, tag = "3")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExplainQueryResponse {
-    #[prost(message, optional, tag = "1")]
-    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExplainGqlRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub query: ::prost::alloc::string::String,
-    #[prost(map = "string, message", tag = "3")]
-    pub params: ::std::collections::HashMap<
-        ::prost::alloc::string::String,
-        ::prost_types::Value,
-    >,
-    #[prost(message, optional, tag = "4")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExplainGqlResponse {
-    #[prost(message, optional, tag = "1")]
-    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteGqlScriptRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub script: ::prost::alloc::string::String,
-    #[prost(map = "string, message", tag = "3")]
-    pub params: ::std::collections::HashMap<
-        ::prost::alloc::string::String,
-        ::prost_types::Value,
-    >,
-    #[prost(bool, tag = "4")]
-    pub stop_on_error: bool,
-    #[prost(int32, tag = "5")]
-    pub page_size: i32,
-    #[prost(message, optional, tag = "6")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteGqlScriptResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub statements: ::prost::alloc::vec::Vec<GqlStatementResult>,
-    #[prost(message, optional, tag = "2")]
-    pub result: ::core::option::Option<QueryResult>,
-    #[prost(message, optional, tag = "3")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GqlStatementResult {
-    #[prost(int32, tag = "1")]
-    pub index: i32,
-    #[prost(string, tag = "2")]
-    pub statement: ::prost::alloc::string::String,
-    #[prost(bool, tag = "3")]
-    pub success: bool,
-    #[prost(message, optional, tag = "4")]
-    pub result: ::core::option::Option<QueryResult>,
-    #[prost(string, tag = "5")]
-    pub error: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "6")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct QueryResult {
-    #[prost(message, repeated, tag = "1")]
-    pub rows: ::prost::alloc::vec::Vec<QueryRow>,
-    #[prost(message, optional, tag = "2")]
-    pub graph: ::core::option::Option<ResultGraph>,
-    #[prost(message, optional, tag = "3")]
-    pub counters: ::core::option::Option<QueryCounters>,
-    #[prost(string, tag = "4")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ResultGraph {
-    #[prost(message, repeated, tag = "1")]
-    pub nodes: ::prost::alloc::vec::Vec<Node>,
-    #[prost(message, repeated, tag = "2")]
-    pub edges: ::prost::alloc::vec::Vec<Edge>,
-}
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct QueryCounters {
-    #[prost(int32, tag = "1")]
-    pub rows_returned: i32,
-    #[prost(int32, tag = "2")]
-    pub nodes_inserted: i32,
-    #[prost(int32, tag = "3")]
-    pub nodes_updated: i32,
-    #[prost(int32, tag = "4")]
-    pub nodes_deleted: i32,
-    #[prost(int32, tag = "5")]
-    pub edges_inserted: i32,
-    #[prost(int32, tag = "6")]
-    pub edges_deleted: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct QueryDiagnostics {
-    #[prost(string, tag = "1")]
-    pub plan: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "2")]
-    pub indexes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(bool, tag = "3")]
-    pub full_scan: bool,
-    #[prost(int32, tag = "4")]
-    pub index_entries_scanned: i32,
-    #[prost(int32, tag = "5")]
-    pub nodes_loaded: i32,
-    #[prost(int32, tag = "6")]
-    pub edges_loaded: i32,
-    #[prost(int32, tag = "7")]
-    pub rows_returned: i32,
-    #[prost(string, tag = "8")]
-    pub next_cursor_kind: ::prost::alloc::string::String,
-    #[prost(string, tag = "9")]
-    pub rejected_reason: ::prost::alloc::string::String,
-    #[prost(string, tag = "10")]
-    pub required_index: ::prost::alloc::string::String,
-    #[prost(int32, tag = "11")]
-    pub root_count: i32,
-    #[prost(bool, tag = "12")]
-    pub truncated: bool,
-    #[prost(string, tag = "13")]
-    pub truncation_reason: ::prost::alloc::string::String,
-    #[prost(int64, tag = "14")]
-    pub root_scan_millis: i64,
-    #[prost(int64, tag = "15")]
-    pub expansion_millis: i64,
-    #[prost(int32, tag = "16")]
-    pub adjacency_scan_calls: i32,
-    #[prost(int32, tag = "17")]
-    pub node_read_calls: i32,
-    #[prost(string, tag = "18")]
-    pub planner: ::prost::alloc::string::String,
-    #[prost(string, tag = "19")]
-    pub planner_version: ::prost::alloc::string::String,
-    #[prost(string, tag = "20")]
-    pub plan_kind: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "21")]
-    pub pushed_predicates: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag = "22")]
-    pub residual_predicates: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(int32, tag = "23")]
-    pub rows_scanned: i32,
-    #[prost(int32, tag = "24")]
-    pub rows_produced: i32,
-    #[prost(int32, tag = "25")]
-    pub candidate_count: i32,
-    #[prost(bool, tag = "26")]
-    pub explain_only: bool,
-    #[prost(int64, tag = "27")]
-    pub planning_millis: i64,
-    #[prost(int64, tag = "28")]
-    pub execution_millis: i64,
-    #[prost(int64, tag = "29")]
-    pub shaping_millis: i64,
-    #[prost(string, tag = "30")]
-    pub fallback_mode: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GraphQuery {
-    #[prost(message, optional, tag = "1")]
-    pub r#match: ::core::option::Option<GraphPattern>,
-    #[prost(message, optional, tag = "2")]
-    pub r#where: ::core::option::Option<Expr>,
-    #[prost(message, repeated, tag = "3")]
-    pub returns: ::prost::alloc::vec::Vec<ReturnProjection>,
-    #[prost(message, repeated, tag = "4")]
-    pub order_by: ::prost::alloc::vec::Vec<OrderSpec>,
-    /// Optional row/root limit. A value of 0 means no explicit query-level limit;
-    /// daemon policy may still impose limits. For indexed-root subtree plans this
-    /// limit applies to root nodes before traversal expansion.
-    #[prost(int32, tag = "5")]
-    pub limit: i32,
-    /// Optional safety caps for traversal/result graph expansion. A value of 0
-    /// uses daemon defaults. If a cap is hit, the response diagnostics mark the
-    /// result as truncated rather than falling back to a broad scan.
-    #[prost(int32, tag = "6")]
-    pub max_nodes: i32,
-    #[prost(int32, tag = "7")]
-    pub max_edges: i32,
-    /// Optional path alias for callers that project the full ordered traversal.
-    /// Path rows are returned with RETURN_PROJECTION_KIND_PATH / QueryValue.path.
-    #[prost(string, tag = "8")]
-    pub path_alias: ::prost::alloc::string::String,
-    /// Aggregate projections are evaluated after matching/filtering and before
-    /// final result-shaping pagination.
-    #[prost(message, repeated, tag = "9")]
-    pub aggregate_returns: ::prost::alloc::vec::Vec<AggregateProjection>,
-    /// Deduplicate projected rows before offset/limit pagination. Initial daemon
-    /// support is intended for scalar projections and aggregate grouping keys.
-    #[prost(bool, tag = "10")]
-    pub distinct: bool,
-    /// Number of shaped rows to skip after ordering/distinct and before limit/page
-    /// pagination. Negative values are rejected by the daemon.
-    #[prost(int32, tag = "11")]
-    pub offset: i32,
-}
-/// GraphPattern describes a single linear graph traversal pattern.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GraphPattern {
-    #[prost(message, optional, tag = "1")]
-    pub start: ::core::option::Option<NodePattern>,
-    #[prost(message, repeated, tag = "2")]
-    pub steps: ::prost::alloc::vec::Vec<TraversalStep>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NodePattern {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    /// Optional exact node IDs to match. When present, the planner should use
-    /// direct node lookups or adjacency indexes instead of broad node scans.
-    #[prost(string, repeated, tag = "2")]
-    pub node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Required labels for the matched node.
-    #[prost(string, repeated, tag = "3")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct TraversalStep {
-    #[prost(enumeration = "TraversalDirection", tag = "1")]
-    pub direction: i32,
-    #[prost(string, tag = "2")]
-    pub edge_kind: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub depth: ::core::option::Option<DepthSpec>,
-    #[prost(message, optional, tag = "4")]
-    pub target: ::core::option::Option<NodePattern>,
-    /// Optional alias for the traversed edge. This lets callers project the edge
-    /// and evaluate edge property predicates such as ref.normalized_target.
-    #[prost(string, tag = "5")]
-    pub edge_alias: ::prost::alloc::string::String,
-}
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct DepthSpec {
-    #[prost(int32, tag = "1")]
-    pub min_depth: i32,
-    /// -1 means unbounded.
-    #[prost(int32, tag = "2")]
-    pub max_depth: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Expr {
-    #[prost(oneof = "expr::Expr", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11")]
-    pub expr: ::core::option::Option<expr::Expr>,
-}
-/// Nested message and enum types in `Expr`.
-pub mod expr {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Expr {
-        #[prost(message, tag = "1")]
-        Between(super::BetweenExpr),
-        #[prost(message, tag = "2")]
-        And(super::AndExpr),
-        #[prost(message, tag = "3")]
-        HasTag(super::HasTagExpr),
-        #[prost(message, tag = "4")]
-        PropertyExists(super::PropertyExistsExpr),
-        #[prost(message, tag = "5")]
-        PropertyEquals(super::PropertyEqualsExpr),
-        #[prost(message, tag = "6")]
-        LessThan(super::LessThanExpr),
-        #[prost(message, tag = "7")]
-        Or(super::OrExpr),
-        #[prost(message, tag = "8")]
-        Null(super::NullExpr),
-        #[prost(message, tag = "9")]
-        StringPredicate(super::StringPredicateExpr),
-        #[prost(message, tag = "10")]
-        Text(super::TextSearchExpr),
-        #[prost(message, tag = "11")]
-        Semantic(super::SemanticSearchExpr),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct BetweenExpr {
-    #[prost(message, optional, tag = "1")]
-    pub value: ::core::option::Option<ValueExpr>,
-    #[prost(message, optional, tag = "2")]
-    pub low: ::core::option::Option<ValueExpr>,
-    #[prost(message, optional, tag = "3")]
-    pub high: ::core::option::Option<ValueExpr>,
-}
-/// LessThanExpr compares two value expressions and matches when left < right.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct LessThanExpr {
-    #[prost(message, optional, tag = "1")]
-    pub left: ::core::option::Option<ValueExpr>,
-    #[prost(message, optional, tag = "2")]
-    pub right: ::core::option::Option<ValueExpr>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct AndExpr {
-    #[prost(message, repeated, tag = "1")]
-    pub exprs: ::prost::alloc::vec::Vec<Expr>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct OrExpr {
-    #[prost(message, repeated, tag = "1")]
-    pub exprs: ::prost::alloc::vec::Vec<Expr>,
-}
-/// HasTagExpr matches nodes whose user properties include the tag. The daemon
-/// applies Mycel tag normalization rules before evaluating the predicate.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct HasTagExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub tag: ::prost::alloc::string::String,
-}
-/// PropertyExistsExpr matches nodes whose user properties contain name. The
-/// daemon applies Mycel property-name normalization rules.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PropertyExistsExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-}
-/// PropertyEqualsExpr matches nodes whose user property name equals value.
-/// Supported values are string, number, and boolean.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PropertyEqualsExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub value: ::core::option::Option<::prost_types::Value>,
-}
-/// NullExpr matches whether a node or edge property/payload/meta field is null
-/// or absent. name uses the same field spelling as PropExpr.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NullExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(bool, tag = "3")]
-    pub is_null: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct StringPredicateExpr {
-    #[prost(message, optional, tag = "1")]
-    pub value: ::core::option::Option<ValueExpr>,
-    #[prost(string, tag = "2")]
-    pub query: ::prost::alloc::string::String,
-    #[prost(enumeration = "StringPredicateMode", tag = "3")]
-    pub mode: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct TextSearchExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub field: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub query: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticSearchExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub field: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub query: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub rule_ref: ::prost::alloc::string::String,
-    #[prost(int32, tag = "5")]
-    pub limit: i32,
-    #[prost(string, tag = "6")]
-    pub embedding_binding_key: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ValueExpr {
-    #[prost(oneof = "value_expr::Expr", tags = "1, 2, 3, 4")]
-    pub expr: ::core::option::Option<value_expr::Expr>,
-}
-/// Nested message and enum types in `ValueExpr`.
-pub mod value_expr {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Expr {
-        #[prost(message, tag = "1")]
-        Prop(super::PropExpr),
-        #[prost(message, tag = "2")]
-        Literal(super::LiteralExpr),
-        #[prost(message, tag = "3")]
-        Date(super::DateExpr),
-        #[prost(message, tag = "4")]
-        CurrentDate(super::CurrentDateExpr),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PropExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct LiteralExpr {
-    #[prost(message, optional, tag = "1")]
-    pub value: ::core::option::Option<::prost_types::Value>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DateExpr {
-    /// Calendar date literal in YYYY-MM-DD form.
-    #[prost(string, tag = "1")]
-    pub value: ::prost::alloc::string::String,
-    /// Optional signed day offset applied after evaluating the date.
-    #[prost(int32, tag = "2")]
-    pub offset_days: i32,
-}
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct CurrentDateExpr {
-    /// Optional signed day offset applied after evaluating the current date.
-    #[prost(int32, tag = "1")]
-    pub offset_days: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReturnProjection {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub output_name: ::prost::alloc::string::String,
-    #[prost(enumeration = "ReturnProjectionKind", tag = "3")]
-    pub kind: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct AggregateArgument {
-    #[prost(oneof = "aggregate_argument::Argument", tags = "1, 2, 3")]
-    pub argument: ::core::option::Option<aggregate_argument::Argument>,
-}
-/// Nested message and enum types in `AggregateArgument`.
-pub mod aggregate_argument {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Argument {
-        #[prost(bool, tag = "1")]
-        Star(bool),
-        #[prost(string, tag = "2")]
-        Alias(::prost::alloc::string::String),
-        #[prost(message, tag = "3")]
-        Value(super::ValueExpr),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct AggregateProjection {
-    #[prost(string, tag = "1")]
-    pub output_name: ::prost::alloc::string::String,
-    #[prost(enumeration = "AggregateFunction", tag = "2")]
-    pub function: i32,
-    #[prost(message, optional, tag = "3")]
-    pub argument: ::core::option::Option<AggregateArgument>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct OrderSpec {
-    #[prost(message, optional, tag = "1")]
-    pub value: ::core::option::Option<ValueExpr>,
-    #[prost(enumeration = "SortDirection", tag = "2")]
-    pub direction: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct QueryRow {
-    #[prost(map = "string, message", tag = "1")]
-    pub fields: ::std::collections::HashMap<::prost::alloc::string::String, QueryValue>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct QueryValue {
-    #[prost(oneof = "query_value::Value", tags = "1, 2, 3, 4, 5")]
-    pub value: ::core::option::Option<query_value::Value>,
-}
-/// Nested message and enum types in `QueryValue`.
-pub mod query_value {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Value {
-        #[prost(message, tag = "1")]
-        Node(super::Node),
-        #[prost(message, tag = "2")]
-        Tree(super::Tree),
-        #[prost(message, tag = "3")]
-        Scalar(::prost_types::Value),
-        #[prost(message, tag = "4")]
-        Edge(super::Edge),
-        #[prost(message, tag = "5")]
-        Path(super::PathValue),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PathValue {
-    #[prost(message, repeated, tag = "1")]
-    pub nodes: ::prost::alloc::vec::Vec<Node>,
-    #[prost(message, repeated, tag = "2")]
-    pub edges: ::prost::alloc::vec::Vec<Edge>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Tree {
-    #[prost(message, repeated, tag = "1")]
-    pub roots: ::prost::alloc::vec::Vec<TreeNode>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct TreeNode {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-    #[prost(message, repeated, tag = "2")]
-    pub children: ::prost::alloc::vec::Vec<TreeNode>,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum TraversalDirection {
-    Unspecified = 0,
-    Out = 1,
-    In = 2,
-}
-impl TraversalDirection {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "TRAVERSAL_DIRECTION_UNSPECIFIED",
-            Self::Out => "TRAVERSAL_DIRECTION_OUT",
-            Self::In => "TRAVERSAL_DIRECTION_IN",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "TRAVERSAL_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
-            "TRAVERSAL_DIRECTION_OUT" => Some(Self::Out),
-            "TRAVERSAL_DIRECTION_IN" => Some(Self::In),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum StringPredicateMode {
-    Unspecified = 0,
-    Contains = 1,
-    StartsWith = 2,
-    EndsWith = 3,
-}
-impl StringPredicateMode {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "STRING_PREDICATE_MODE_UNSPECIFIED",
-            Self::Contains => "STRING_PREDICATE_MODE_CONTAINS",
-            Self::StartsWith => "STRING_PREDICATE_MODE_STARTS_WITH",
-            Self::EndsWith => "STRING_PREDICATE_MODE_ENDS_WITH",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "STRING_PREDICATE_MODE_UNSPECIFIED" => Some(Self::Unspecified),
-            "STRING_PREDICATE_MODE_CONTAINS" => Some(Self::Contains),
-            "STRING_PREDICATE_MODE_STARTS_WITH" => Some(Self::StartsWith),
-            "STRING_PREDICATE_MODE_ENDS_WITH" => Some(Self::EndsWith),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum AggregateFunction {
-    Unspecified = 0,
-    Count = 1,
-    Sum = 2,
-    Avg = 3,
-    Min = 4,
-    Max = 5,
-}
-impl AggregateFunction {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "AGGREGATE_FUNCTION_UNSPECIFIED",
-            Self::Count => "AGGREGATE_FUNCTION_COUNT",
-            Self::Sum => "AGGREGATE_FUNCTION_SUM",
-            Self::Avg => "AGGREGATE_FUNCTION_AVG",
-            Self::Min => "AGGREGATE_FUNCTION_MIN",
-            Self::Max => "AGGREGATE_FUNCTION_MAX",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "AGGREGATE_FUNCTION_UNSPECIFIED" => Some(Self::Unspecified),
-            "AGGREGATE_FUNCTION_COUNT" => Some(Self::Count),
-            "AGGREGATE_FUNCTION_SUM" => Some(Self::Sum),
-            "AGGREGATE_FUNCTION_AVG" => Some(Self::Avg),
-            "AGGREGATE_FUNCTION_MIN" => Some(Self::Min),
-            "AGGREGATE_FUNCTION_MAX" => Some(Self::Max),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum ReturnProjectionKind {
-    Unspecified = 0,
-    Node = 1,
-    Tree = 2,
-    Scalar = 3,
-    Edge = 4,
-    Path = 5,
-}
-impl ReturnProjectionKind {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RETURN_PROJECTION_KIND_UNSPECIFIED",
-            Self::Node => "RETURN_PROJECTION_KIND_NODE",
-            Self::Tree => "RETURN_PROJECTION_KIND_TREE",
-            Self::Scalar => "RETURN_PROJECTION_KIND_SCALAR",
-            Self::Edge => "RETURN_PROJECTION_KIND_EDGE",
-            Self::Path => "RETURN_PROJECTION_KIND_PATH",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RETURN_PROJECTION_KIND_UNSPECIFIED" => Some(Self::Unspecified),
-            "RETURN_PROJECTION_KIND_NODE" => Some(Self::Node),
-            "RETURN_PROJECTION_KIND_TREE" => Some(Self::Tree),
-            "RETURN_PROJECTION_KIND_SCALAR" => Some(Self::Scalar),
-            "RETURN_PROJECTION_KIND_EDGE" => Some(Self::Edge),
-            "RETURN_PROJECTION_KIND_PATH" => Some(Self::Path),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SortDirection {
-    Unspecified = 0,
-    Asc = 1,
-    Desc = 2,
-}
-impl SortDirection {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SORT_DIRECTION_UNSPECIFIED",
-            Self::Asc => "SORT_DIRECTION_ASC",
-            Self::Desc => "SORT_DIRECTION_DESC",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SORT_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
-            "SORT_DIRECTION_ASC" => Some(Self::Asc),
-            "SORT_DIRECTION_DESC" => Some(Self::Desc),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod query_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// QueryService provides transaction-scoped structured graph queries.
-    #[derive(Debug, Clone)]
-    pub struct QueryServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl QueryServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> QueryServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::BoxBody>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> QueryServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            QueryServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        /// ExecuteQuery executes a read-only structured graph query inside a
-        /// transaction read context. Read-only transactions use the graph snapshot
-        /// pinned to their base_revision.
-        pub async fn execute_query(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ExecuteQueryRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ExecuteQueryResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.QueryService/ExecuteQuery",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteQuery"));
-            self.inner.unary(req, path, codec).await
-        }
-        /// ExecuteGQL executes textual Mycel GQL inside an existing transaction.
-        pub async fn execute_gql(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ExecuteGqlRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ExecuteGqlResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.QueryService/ExecuteGQL",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteGQL"));
-            self.inner.unary(req, path, codec).await
-        }
-        /// ExplainQuery plans a structured graph query without executing graph reads or mutations.
-        pub async fn explain_query(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ExplainQueryRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ExplainQueryResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.QueryService/ExplainQuery",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExplainQuery"));
-            self.inner.unary(req, path, codec).await
-        }
-        /// ExplainGQL plans textual Mycel GQL without executing graph reads or mutations.
-        pub async fn explain_gql(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ExplainGqlRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ExplainGqlResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.QueryService/ExplainGQL",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExplainGQL"));
-            self.inner.unary(req, path, codec).await
-        }
-        /// ExecuteGQLScript executes multiple semicolon-separated Mycel GQL statements.
-        pub async fn execute_gql_script(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ExecuteGqlScriptRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ExecuteGqlScriptResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.QueryService/ExecuteGQLScript",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteGQLScript"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
 /// TypedQueryVector carries exact dense Float32 components. vector_float32_le is
 /// dimensions IEEE-754 binary32 values in little-endian order. The server
 /// resolves and validates the immutable type contract; clients do not supply a
@@ -9738,6 +8774,1376 @@ pub mod retrieval_service_client {
                         "mycel.client.v1.RetrievalService",
                         "ExplainRetrieval",
                     ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteQueryRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub query: ::core::option::Option<GraphQuery>,
+    /// Maximum number of rows to return. The daemon may cap this value. This is
+    /// not an execution-work budget.
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Opaque continuation token returned by a previous query call.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "6")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteQueryResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub rows: ::prost::alloc::vec::Vec<QueryRow>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Normalized result envelope shared with textual GQL responses.
+    #[prost(message, optional, tag = "3")]
+    pub result: ::core::option::Option<QueryResult>,
+    #[prost(message, optional, tag = "4")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+    #[prost(message, optional, tag = "5")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteGqlRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub query: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "3")]
+    pub params: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        QueryParameterValue,
+    >,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "7")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteGqlResponse {
+    #[prost(message, optional, tag = "1")]
+    pub result: ::core::option::Option<QueryResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+    #[prost(message, optional, tag = "3")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainQueryRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub query: ::core::option::Option<GraphQuery>,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "4")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainQueryResponse {
+    #[prost(message, optional, tag = "1")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainGqlRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub query: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "3")]
+    pub params: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        QueryParameterValue,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "5")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainGqlResponse {
+    #[prost(message, optional, tag = "1")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteGqlScriptRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub script: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "3")]
+    pub params: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        QueryParameterValue,
+    >,
+    #[prost(bool, tag = "4")]
+    pub stop_on_error: bool,
+    #[prost(int32, tag = "5")]
+    pub page_size: i32,
+    #[prost(message, optional, tag = "6")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "7")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteGqlScriptResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub statements: ::prost::alloc::vec::Vec<GqlStatementResult>,
+    #[prost(message, optional, tag = "2")]
+    pub result: ::core::option::Option<QueryResult>,
+    #[prost(message, optional, tag = "3")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GqlStatementResult {
+    #[prost(int32, tag = "1")]
+    pub index: i32,
+    #[prost(string, tag = "2")]
+    pub statement: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub success: bool,
+    #[prost(message, optional, tag = "4")]
+    pub result: ::core::option::Option<QueryResult>,
+    #[prost(string, tag = "5")]
+    pub error: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "6")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+/// QueryParameterValue is the typed GQL parameter union. Ordinary values retain
+/// protobuf Value scalar/list/object/null semantics. typed_vector preserves
+/// canonical little-endian Float32 bytes and immutable embedding-type identity.
+/// Retrieval query text and vectors must be supplied through parameters rather
+/// than embedded as structural literals.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryParameterValue {
+    #[prost(oneof = "query_parameter_value::Value", tags = "1, 2")]
+    pub value: ::core::option::Option<query_parameter_value::Value>,
+}
+/// Nested message and enum types in `QueryParameterValue`.
+pub mod query_parameter_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "1")]
+        ScalarOrStructured(::prost_types::Value),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+/// QueryResourceLimits contains caller-lowered execution ceilings. Omitted
+/// fields use the strictest server, policy, plan and transaction limits. A
+/// caller cannot raise any effective limit and zero never means unbounded.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryResourceLimits {
+    #[prost(uint64, optional, tag = "1")]
+    pub maximum_retrieval_paths: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "2")]
+    pub maximum_term_expansions: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "3")]
+    pub maximum_postings_or_index_entries: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "4")]
+    pub maximum_candidates_examined: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "5")]
+    pub maximum_vectors_scored: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "6")]
+    pub maximum_graph_start_nodes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "7")]
+    pub maximum_nodes_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub maximum_edges_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub maximum_adjacency_calls: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "10")]
+    pub maximum_intermediate_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "11")]
+    pub maximum_output_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "12")]
+    pub maximum_retained_memory_bytes: ::core::option::Option<u64>,
+    #[prost(uint32, optional, tag = "13")]
+    pub maximum_parallel_workers: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "14")]
+    pub maximum_traversal_depth: ::core::option::Option<u32>,
+    #[prost(message, optional, tag = "15")]
+    pub maximum_execution_time: ::core::option::Option<::prost_types::Duration>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryResult {
+    #[prost(message, repeated, tag = "1")]
+    pub rows: ::prost::alloc::vec::Vec<QueryRow>,
+    #[prost(message, optional, tag = "2")]
+    pub graph: ::core::option::Option<ResultGraph>,
+    #[prost(message, optional, tag = "3")]
+    pub counters: ::core::option::Option<QueryCounters>,
+    #[prost(string, tag = "4")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResultGraph {
+    #[prost(message, repeated, tag = "1")]
+    pub nodes: ::prost::alloc::vec::Vec<Node>,
+    #[prost(message, repeated, tag = "2")]
+    pub edges: ::prost::alloc::vec::Vec<Edge>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryCounters {
+    #[prost(int32, tag = "1")]
+    pub rows_returned: i32,
+    #[prost(int32, tag = "2")]
+    pub nodes_inserted: i32,
+    #[prost(int32, tag = "3")]
+    pub nodes_updated: i32,
+    #[prost(int32, tag = "4")]
+    pub nodes_deleted: i32,
+    #[prost(int32, tag = "5")]
+    pub edges_inserted: i32,
+    #[prost(int32, tag = "6")]
+    pub edges_deleted: i32,
+}
+/// QueryResourceLimitEvidence reports one resolved limit and actual usage. Units
+/// are implied by resource; deadline usage and limits are milliseconds.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryResourceLimitEvidence {
+    #[prost(enumeration = "QueryResourceKind", tag = "1")]
+    pub resource: i32,
+    #[prost(uint64, optional, tag = "2")]
+    pub caller_limit: ::core::option::Option<u64>,
+    #[prost(uint64, tag = "3")]
+    pub effective_limit: u64,
+    #[prost(uint64, tag = "4")]
+    pub used: u64,
+    #[prost(bool, tag = "5")]
+    pub exhausted: bool,
+    #[prost(enumeration = "QueryResourceExhaustionReason", tag = "6")]
+    pub exhaustion_reason: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryExecutionPrecondition {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub satisfied: bool,
+}
+/// QueryPlanCacheStatistics contains aggregate daemon-local counters only. It
+/// never contains a query, parameter value, principal, snapshot or cache key.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryPlanCacheStatistics {
+    #[prost(uint64, tag = "1")]
+    pub hits: u64,
+    #[prost(uint64, tag = "2")]
+    pub misses: u64,
+    #[prost(uint64, tag = "3")]
+    pub evictions: u64,
+    #[prost(uint64, tag = "4")]
+    pub entries: u64,
+    #[prost(uint64, tag = "5")]
+    pub retained_bytes: u64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryDiagnostics {
+    #[prost(string, tag = "1")]
+    pub plan: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "2")]
+    pub indexes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, tag = "3")]
+    pub full_scan: bool,
+    #[prost(int32, tag = "4")]
+    pub index_entries_scanned: i32,
+    #[prost(int32, tag = "5")]
+    pub nodes_loaded: i32,
+    #[prost(int32, tag = "6")]
+    pub edges_loaded: i32,
+    #[prost(int32, tag = "7")]
+    pub rows_returned: i32,
+    #[prost(string, tag = "8")]
+    pub next_cursor_kind: ::prost::alloc::string::String,
+    #[prost(string, tag = "9")]
+    pub rejected_reason: ::prost::alloc::string::String,
+    #[prost(string, tag = "10")]
+    pub required_index: ::prost::alloc::string::String,
+    #[prost(int32, tag = "11")]
+    pub root_count: i32,
+    #[prost(bool, tag = "12")]
+    pub truncated: bool,
+    #[prost(string, tag = "13")]
+    pub truncation_reason: ::prost::alloc::string::String,
+    #[prost(int64, tag = "14")]
+    pub root_scan_millis: i64,
+    #[prost(int64, tag = "15")]
+    pub expansion_millis: i64,
+    #[prost(int32, tag = "16")]
+    pub adjacency_scan_calls: i32,
+    #[prost(int32, tag = "17")]
+    pub node_read_calls: i32,
+    #[prost(string, tag = "18")]
+    pub planner: ::prost::alloc::string::String,
+    #[prost(string, tag = "19")]
+    pub planner_version: ::prost::alloc::string::String,
+    #[prost(string, tag = "20")]
+    pub plan_kind: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "21")]
+    pub pushed_predicates: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "22")]
+    pub residual_predicates: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(int32, tag = "23")]
+    pub rows_scanned: i32,
+    #[prost(int32, tag = "24")]
+    pub rows_produced: i32,
+    #[prost(int32, tag = "25")]
+    pub candidate_count: i32,
+    #[prost(bool, tag = "26")]
+    pub explain_only: bool,
+    #[prost(int64, tag = "27")]
+    pub planning_millis: i64,
+    #[prost(int64, tag = "28")]
+    pub execution_millis: i64,
+    #[prost(int64, tag = "29")]
+    pub shaping_millis: i64,
+    #[prost(string, tag = "30")]
+    pub fallback_mode: ::prost::alloc::string::String,
+    #[prost(string, tag = "31")]
+    pub gql_retrieval_extension_version: ::prost::alloc::string::String,
+    #[prost(string, tag = "32")]
+    pub planner_resource_policy_version: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "33")]
+    pub resource_limit_evidence: ::prost::alloc::vec::Vec<QueryResourceLimitEvidence>,
+    #[prost(message, repeated, tag = "34")]
+    pub execution_preconditions: ::prost::alloc::vec::Vec<QueryExecutionPrecondition>,
+    #[prost(bool, tag = "35")]
+    pub executable_in_selected_transaction: bool,
+    #[prost(message, optional, tag = "36")]
+    pub plan_cache_statistics: ::core::option::Option<QueryPlanCacheStatistics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GraphQuery {
+    #[prost(message, optional, tag = "1")]
+    pub r#match: ::core::option::Option<GraphPattern>,
+    #[prost(message, optional, tag = "2")]
+    pub r#where: ::core::option::Option<Expr>,
+    #[prost(message, repeated, tag = "3")]
+    pub returns: ::prost::alloc::vec::Vec<ReturnProjection>,
+    #[prost(message, repeated, tag = "4")]
+    pub order_by: ::prost::alloc::vec::Vec<OrderSpec>,
+    /// Optional row/root limit. A value of 0 means no explicit query-level limit;
+    /// daemon policy may still impose limits. For indexed-root subtree plans this
+    /// limit applies to root nodes before traversal expansion.
+    #[prost(int32, tag = "5")]
+    pub limit: i32,
+    /// Optional safety caps for traversal/result graph expansion. A value of 0
+    /// uses daemon defaults. If a cap is hit, the response diagnostics mark the
+    /// result as truncated rather than falling back to a broad scan.
+    #[prost(int32, tag = "6")]
+    pub max_nodes: i32,
+    #[prost(int32, tag = "7")]
+    pub max_edges: i32,
+    /// Optional path alias for callers that project the full ordered traversal.
+    /// Path rows are returned with RETURN_PROJECTION_KIND_PATH / QueryValue.path.
+    #[prost(string, tag = "8")]
+    pub path_alias: ::prost::alloc::string::String,
+    /// Aggregate projections are evaluated after matching/filtering and before
+    /// final result-shaping pagination.
+    #[prost(message, repeated, tag = "9")]
+    pub aggregate_returns: ::prost::alloc::vec::Vec<AggregateProjection>,
+    /// Deduplicate projected rows before offset/limit pagination. Initial daemon
+    /// support is intended for scalar projections and aggregate grouping keys.
+    #[prost(bool, tag = "10")]
+    pub distinct: bool,
+    /// Number of shaped rows to skip after ordering/distinct and before limit/page
+    /// pagination. Negative values are rejected by the daemon.
+    #[prost(int32, tag = "11")]
+    pub offset: i32,
+}
+/// GraphPattern describes a single linear graph traversal pattern.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GraphPattern {
+    #[prost(message, optional, tag = "1")]
+    pub start: ::core::option::Option<NodePattern>,
+    #[prost(message, repeated, tag = "2")]
+    pub steps: ::prost::alloc::vec::Vec<TraversalStep>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodePattern {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    /// Optional exact node IDs to match. When present, the planner should use
+    /// direct node lookups or adjacency indexes instead of broad node scans.
+    #[prost(string, repeated, tag = "2")]
+    pub node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Required labels for the matched node.
+    #[prost(string, repeated, tag = "3")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TraversalStep {
+    #[prost(enumeration = "TraversalDirection", tag = "1")]
+    pub direction: i32,
+    #[prost(string, tag = "2")]
+    pub edge_kind: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub depth: ::core::option::Option<DepthSpec>,
+    #[prost(message, optional, tag = "4")]
+    pub target: ::core::option::Option<NodePattern>,
+    /// Optional alias for the traversed edge. This lets callers project the edge
+    /// and evaluate edge property predicates such as ref.normalized_target.
+    #[prost(string, tag = "5")]
+    pub edge_alias: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct DepthSpec {
+    #[prost(int32, tag = "1")]
+    pub min_depth: i32,
+    /// -1 means unbounded.
+    #[prost(int32, tag = "2")]
+    pub max_depth: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Expr {
+    #[prost(oneof = "expr::Expr", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
+    pub expr: ::core::option::Option<expr::Expr>,
+}
+/// Nested message and enum types in `Expr`.
+pub mod expr {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Expr {
+        #[prost(message, tag = "1")]
+        Between(super::BetweenExpr),
+        #[prost(message, tag = "2")]
+        And(super::AndExpr),
+        #[prost(message, tag = "3")]
+        HasTag(super::HasTagExpr),
+        #[prost(message, tag = "4")]
+        PropertyExists(super::PropertyExistsExpr),
+        #[prost(message, tag = "5")]
+        PropertyEquals(super::PropertyEqualsExpr),
+        #[prost(message, tag = "6")]
+        LessThan(super::LessThanExpr),
+        #[prost(message, tag = "7")]
+        Or(super::OrExpr),
+        #[prost(message, tag = "8")]
+        Null(super::NullExpr),
+        #[prost(message, tag = "9")]
+        StringPredicate(super::StringPredicateExpr),
+        #[prost(message, tag = "10")]
+        Text(super::TextSearchExpr),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BetweenExpr {
+    #[prost(message, optional, tag = "1")]
+    pub value: ::core::option::Option<ValueExpr>,
+    #[prost(message, optional, tag = "2")]
+    pub low: ::core::option::Option<ValueExpr>,
+    #[prost(message, optional, tag = "3")]
+    pub high: ::core::option::Option<ValueExpr>,
+}
+/// LessThanExpr compares two value expressions and matches when left < right.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LessThanExpr {
+    #[prost(message, optional, tag = "1")]
+    pub left: ::core::option::Option<ValueExpr>,
+    #[prost(message, optional, tag = "2")]
+    pub right: ::core::option::Option<ValueExpr>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AndExpr {
+    #[prost(message, repeated, tag = "1")]
+    pub exprs: ::prost::alloc::vec::Vec<Expr>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OrExpr {
+    #[prost(message, repeated, tag = "1")]
+    pub exprs: ::prost::alloc::vec::Vec<Expr>,
+}
+/// HasTagExpr matches nodes whose user properties include the tag. The daemon
+/// applies Mycel tag normalization rules before evaluating the predicate.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct HasTagExpr {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub tag: ::prost::alloc::string::String,
+}
+/// PropertyExistsExpr matches nodes whose user properties contain name. The
+/// daemon applies Mycel property-name normalization rules.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PropertyExistsExpr {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+}
+/// PropertyEqualsExpr matches nodes whose user property name equals value.
+/// Supported values are string, number, and boolean.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PropertyEqualsExpr {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub value: ::core::option::Option<::prost_types::Value>,
+}
+/// NullExpr matches whether a node or edge property/payload/meta field is null
+/// or absent. name uses the same field spelling as PropExpr.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NullExpr {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub is_null: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StringPredicateExpr {
+    #[prost(message, optional, tag = "1")]
+    pub value: ::core::option::Option<ValueExpr>,
+    #[prost(string, tag = "2")]
+    pub query: ::prost::alloc::string::String,
+    #[prost(enumeration = "StringPredicateMode", tag = "3")]
+    pub mode: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TextSearchExpr {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub field: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub query: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValueExpr {
+    #[prost(oneof = "value_expr::Expr", tags = "1, 2, 3, 4")]
+    pub expr: ::core::option::Option<value_expr::Expr>,
+}
+/// Nested message and enum types in `ValueExpr`.
+pub mod value_expr {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Expr {
+        #[prost(message, tag = "1")]
+        Prop(super::PropExpr),
+        #[prost(message, tag = "2")]
+        Literal(super::LiteralExpr),
+        #[prost(message, tag = "3")]
+        Date(super::DateExpr),
+        #[prost(message, tag = "4")]
+        CurrentDate(super::CurrentDateExpr),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PropExpr {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LiteralExpr {
+    #[prost(message, optional, tag = "1")]
+    pub value: ::core::option::Option<::prost_types::Value>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DateExpr {
+    /// Calendar date literal in YYYY-MM-DD form.
+    #[prost(string, tag = "1")]
+    pub value: ::prost::alloc::string::String,
+    /// Optional signed day offset applied after evaluating the date.
+    #[prost(int32, tag = "2")]
+    pub offset_days: i32,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct CurrentDateExpr {
+    /// Optional signed day offset applied after evaluating the current date.
+    #[prost(int32, tag = "1")]
+    pub offset_days: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReturnProjection {
+    #[prost(string, tag = "1")]
+    pub alias: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub output_name: ::prost::alloc::string::String,
+    #[prost(enumeration = "ReturnProjectionKind", tag = "3")]
+    pub kind: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AggregateArgument {
+    #[prost(oneof = "aggregate_argument::Argument", tags = "1, 2, 3")]
+    pub argument: ::core::option::Option<aggregate_argument::Argument>,
+}
+/// Nested message and enum types in `AggregateArgument`.
+pub mod aggregate_argument {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Argument {
+        #[prost(bool, tag = "1")]
+        Star(bool),
+        #[prost(string, tag = "2")]
+        Alias(::prost::alloc::string::String),
+        #[prost(message, tag = "3")]
+        Value(super::ValueExpr),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AggregateProjection {
+    #[prost(string, tag = "1")]
+    pub output_name: ::prost::alloc::string::String,
+    #[prost(enumeration = "AggregateFunction", tag = "2")]
+    pub function: i32,
+    #[prost(message, optional, tag = "3")]
+    pub argument: ::core::option::Option<AggregateArgument>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct OrderSpec {
+    #[prost(message, optional, tag = "1")]
+    pub value: ::core::option::Option<ValueExpr>,
+    #[prost(enumeration = "SortDirection", tag = "2")]
+    pub direction: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryRow {
+    #[prost(map = "string, message", tag = "1")]
+    pub fields: ::std::collections::HashMap<::prost::alloc::string::String, QueryValue>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryValue {
+    #[prost(oneof = "query_value::Value", tags = "1, 2, 3, 4, 5, 6, 7, 8")]
+    pub value: ::core::option::Option<query_value::Value>,
+}
+/// Nested message and enum types in `QueryValue`.
+pub mod query_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "1")]
+        Node(super::Node),
+        #[prost(message, tag = "2")]
+        Tree(super::Tree),
+        #[prost(message, tag = "3")]
+        Scalar(::prost_types::Value),
+        #[prost(message, tag = "4")]
+        Edge(super::Edge),
+        #[prost(message, tag = "5")]
+        Path(super::PathValue),
+        #[prost(message, tag = "6")]
+        Score(super::QueryScoreValue),
+        #[prost(message, tag = "7")]
+        Rank(super::QueryRankValue),
+        #[prost(message, tag = "8")]
+        Evidence(super::QueryRetrievalEvidence),
+    }
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryScoreValue {
+    #[prost(double, tag = "1")]
+    pub value: f64,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryRankValue {
+    #[prost(uint32, tag = "1")]
+    pub value: u32,
+}
+/// QueryRetrievalEvidence is safe for the current caller and contains one
+/// direct retrieval path's public evidence. Raw query text, vectors, unrestricted
+/// corpus statistics and unauthorized identifiers are never returned.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::RetrievalAccessPathKind",
+        tag = "2"
+    )]
+    pub kind: i32,
+    #[prost(oneof = "query_retrieval_evidence::Evidence", tags = "3, 4")]
+    pub evidence: ::core::option::Option<query_retrieval_evidence::Evidence>,
+}
+/// Nested message and enum types in `QueryRetrievalEvidence`.
+pub mod query_retrieval_evidence {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Evidence {
+        #[prost(message, tag = "3")]
+        Vector(super::VectorRetrievalEvidence),
+        #[prost(message, tag = "4")]
+        Lexical(super::LexicalRetrievalEvidence),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PathValue {
+    #[prost(message, repeated, tag = "1")]
+    pub nodes: ::prost::alloc::vec::Vec<Node>,
+    #[prost(message, repeated, tag = "2")]
+    pub edges: ::prost::alloc::vec::Vec<Edge>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Tree {
+    #[prost(message, repeated, tag = "1")]
+    pub roots: ::prost::alloc::vec::Vec<TreeNode>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TreeNode {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+    #[prost(message, repeated, tag = "2")]
+    pub children: ::prost::alloc::vec::Vec<TreeNode>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QueryResourceKind {
+    Unspecified = 0,
+    GqlBytes = 1,
+    ScriptBytes = 2,
+    ScriptStatements = 3,
+    Parameters = 4,
+    ParameterBytes = 5,
+    QueryTextBytes = 6,
+    RetrievalPaths = 7,
+    TermExpansions = 8,
+    PostingsOrIndexEntries = 9,
+    Candidates = 10,
+    Vectors = 11,
+    GraphStartNodes = 12,
+    Nodes = 13,
+    Edges = 14,
+    AdjacencyCalls = 15,
+    IntermediateRows = 16,
+    OutputRows = 17,
+    RetainedMemoryBytes = 18,
+    ParallelWorkers = 19,
+    TraversalDepth = 20,
+    DeadlineMillis = 21,
+}
+impl QueryResourceKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "QUERY_RESOURCE_KIND_UNSPECIFIED",
+            Self::GqlBytes => "QUERY_RESOURCE_KIND_GQL_BYTES",
+            Self::ScriptBytes => "QUERY_RESOURCE_KIND_SCRIPT_BYTES",
+            Self::ScriptStatements => "QUERY_RESOURCE_KIND_SCRIPT_STATEMENTS",
+            Self::Parameters => "QUERY_RESOURCE_KIND_PARAMETERS",
+            Self::ParameterBytes => "QUERY_RESOURCE_KIND_PARAMETER_BYTES",
+            Self::QueryTextBytes => "QUERY_RESOURCE_KIND_QUERY_TEXT_BYTES",
+            Self::RetrievalPaths => "QUERY_RESOURCE_KIND_RETRIEVAL_PATHS",
+            Self::TermExpansions => "QUERY_RESOURCE_KIND_TERM_EXPANSIONS",
+            Self::PostingsOrIndexEntries => {
+                "QUERY_RESOURCE_KIND_POSTINGS_OR_INDEX_ENTRIES"
+            }
+            Self::Candidates => "QUERY_RESOURCE_KIND_CANDIDATES",
+            Self::Vectors => "QUERY_RESOURCE_KIND_VECTORS",
+            Self::GraphStartNodes => "QUERY_RESOURCE_KIND_GRAPH_START_NODES",
+            Self::Nodes => "QUERY_RESOURCE_KIND_NODES",
+            Self::Edges => "QUERY_RESOURCE_KIND_EDGES",
+            Self::AdjacencyCalls => "QUERY_RESOURCE_KIND_ADJACENCY_CALLS",
+            Self::IntermediateRows => "QUERY_RESOURCE_KIND_INTERMEDIATE_ROWS",
+            Self::OutputRows => "QUERY_RESOURCE_KIND_OUTPUT_ROWS",
+            Self::RetainedMemoryBytes => "QUERY_RESOURCE_KIND_RETAINED_MEMORY_BYTES",
+            Self::ParallelWorkers => "QUERY_RESOURCE_KIND_PARALLEL_WORKERS",
+            Self::TraversalDepth => "QUERY_RESOURCE_KIND_TRAVERSAL_DEPTH",
+            Self::DeadlineMillis => "QUERY_RESOURCE_KIND_DEADLINE_MILLIS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "QUERY_RESOURCE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "QUERY_RESOURCE_KIND_GQL_BYTES" => Some(Self::GqlBytes),
+            "QUERY_RESOURCE_KIND_SCRIPT_BYTES" => Some(Self::ScriptBytes),
+            "QUERY_RESOURCE_KIND_SCRIPT_STATEMENTS" => Some(Self::ScriptStatements),
+            "QUERY_RESOURCE_KIND_PARAMETERS" => Some(Self::Parameters),
+            "QUERY_RESOURCE_KIND_PARAMETER_BYTES" => Some(Self::ParameterBytes),
+            "QUERY_RESOURCE_KIND_QUERY_TEXT_BYTES" => Some(Self::QueryTextBytes),
+            "QUERY_RESOURCE_KIND_RETRIEVAL_PATHS" => Some(Self::RetrievalPaths),
+            "QUERY_RESOURCE_KIND_TERM_EXPANSIONS" => Some(Self::TermExpansions),
+            "QUERY_RESOURCE_KIND_POSTINGS_OR_INDEX_ENTRIES" => {
+                Some(Self::PostingsOrIndexEntries)
+            }
+            "QUERY_RESOURCE_KIND_CANDIDATES" => Some(Self::Candidates),
+            "QUERY_RESOURCE_KIND_VECTORS" => Some(Self::Vectors),
+            "QUERY_RESOURCE_KIND_GRAPH_START_NODES" => Some(Self::GraphStartNodes),
+            "QUERY_RESOURCE_KIND_NODES" => Some(Self::Nodes),
+            "QUERY_RESOURCE_KIND_EDGES" => Some(Self::Edges),
+            "QUERY_RESOURCE_KIND_ADJACENCY_CALLS" => Some(Self::AdjacencyCalls),
+            "QUERY_RESOURCE_KIND_INTERMEDIATE_ROWS" => Some(Self::IntermediateRows),
+            "QUERY_RESOURCE_KIND_OUTPUT_ROWS" => Some(Self::OutputRows),
+            "QUERY_RESOURCE_KIND_RETAINED_MEMORY_BYTES" => {
+                Some(Self::RetainedMemoryBytes)
+            }
+            "QUERY_RESOURCE_KIND_PARALLEL_WORKERS" => Some(Self::ParallelWorkers),
+            "QUERY_RESOURCE_KIND_TRAVERSAL_DEPTH" => Some(Self::TraversalDepth),
+            "QUERY_RESOURCE_KIND_DEADLINE_MILLIS" => Some(Self::DeadlineMillis),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QueryResourceExhaustionReason {
+    Unspecified = 0,
+    GqlBytesLimitExceeded = 1,
+    ScriptBytesLimitExceeded = 2,
+    ScriptStatementLimitExceeded = 3,
+    ParameterCountLimitExceeded = 4,
+    ParameterBytesLimitExceeded = 5,
+    QueryTextBytesLimitExceeded = 6,
+    RetrievalPathLimitExceeded = 7,
+    TermExpansionLimitExceeded = 8,
+    PostingsOrIndexEntryLimitExceeded = 9,
+    CandidateLimitExceeded = 10,
+    VectorLimitExceeded = 11,
+    GraphStartLimitExceeded = 12,
+    NodeLimitExceeded = 13,
+    EdgeLimitExceeded = 14,
+    AdjacencyCallLimitExceeded = 15,
+    IntermediateRowLimitExceeded = 16,
+    OutputRowLimitExceeded = 17,
+    RetainedMemoryLimitExceeded = 18,
+    ParallelWorkerLimitExceeded = 19,
+    TraversalDepthLimitExceeded = 20,
+    DeadlineExceeded = 21,
+}
+impl QueryResourceExhaustionReason {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "QUERY_RESOURCE_EXHAUSTION_REASON_UNSPECIFIED",
+            Self::GqlBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_GQL_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::ScriptBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::ScriptStatementLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_STATEMENT_LIMIT_EXCEEDED"
+            }
+            Self::ParameterCountLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_COUNT_LIMIT_EXCEEDED"
+            }
+            Self::ParameterBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::QueryTextBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_QUERY_TEXT_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::RetrievalPathLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_RETRIEVAL_PATH_LIMIT_EXCEEDED"
+            }
+            Self::TermExpansionLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_TERM_EXPANSION_LIMIT_EXCEEDED"
+            }
+            Self::PostingsOrIndexEntryLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_POSTINGS_OR_INDEX_ENTRY_LIMIT_EXCEEDED"
+            }
+            Self::CandidateLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_CANDIDATE_LIMIT_EXCEEDED"
+            }
+            Self::VectorLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_VECTOR_LIMIT_EXCEEDED"
+            }
+            Self::GraphStartLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_GRAPH_START_LIMIT_EXCEEDED"
+            }
+            Self::NodeLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_NODE_LIMIT_EXCEEDED"
+            }
+            Self::EdgeLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_EDGE_LIMIT_EXCEEDED"
+            }
+            Self::AdjacencyCallLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_ADJACENCY_CALL_LIMIT_EXCEEDED"
+            }
+            Self::IntermediateRowLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_INTERMEDIATE_ROW_LIMIT_EXCEEDED"
+            }
+            Self::OutputRowLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_OUTPUT_ROW_LIMIT_EXCEEDED"
+            }
+            Self::RetainedMemoryLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_RETAINED_MEMORY_LIMIT_EXCEEDED"
+            }
+            Self::ParallelWorkerLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_PARALLEL_WORKER_LIMIT_EXCEEDED"
+            }
+            Self::TraversalDepthLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_TRAVERSAL_DEPTH_LIMIT_EXCEEDED"
+            }
+            Self::DeadlineExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_DEADLINE_EXCEEDED"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "QUERY_RESOURCE_EXHAUSTION_REASON_UNSPECIFIED" => Some(Self::Unspecified),
+            "QUERY_RESOURCE_EXHAUSTION_REASON_GQL_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::GqlBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::ScriptBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_STATEMENT_LIMIT_EXCEEDED" => {
+                Some(Self::ScriptStatementLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_COUNT_LIMIT_EXCEEDED" => {
+                Some(Self::ParameterCountLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::ParameterBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_QUERY_TEXT_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::QueryTextBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_RETRIEVAL_PATH_LIMIT_EXCEEDED" => {
+                Some(Self::RetrievalPathLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_TERM_EXPANSION_LIMIT_EXCEEDED" => {
+                Some(Self::TermExpansionLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_POSTINGS_OR_INDEX_ENTRY_LIMIT_EXCEEDED" => {
+                Some(Self::PostingsOrIndexEntryLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_CANDIDATE_LIMIT_EXCEEDED" => {
+                Some(Self::CandidateLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_VECTOR_LIMIT_EXCEEDED" => {
+                Some(Self::VectorLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_GRAPH_START_LIMIT_EXCEEDED" => {
+                Some(Self::GraphStartLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_NODE_LIMIT_EXCEEDED" => {
+                Some(Self::NodeLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_EDGE_LIMIT_EXCEEDED" => {
+                Some(Self::EdgeLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_ADJACENCY_CALL_LIMIT_EXCEEDED" => {
+                Some(Self::AdjacencyCallLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_INTERMEDIATE_ROW_LIMIT_EXCEEDED" => {
+                Some(Self::IntermediateRowLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_OUTPUT_ROW_LIMIT_EXCEEDED" => {
+                Some(Self::OutputRowLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_RETAINED_MEMORY_LIMIT_EXCEEDED" => {
+                Some(Self::RetainedMemoryLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_PARALLEL_WORKER_LIMIT_EXCEEDED" => {
+                Some(Self::ParallelWorkerLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_TRAVERSAL_DEPTH_LIMIT_EXCEEDED" => {
+                Some(Self::TraversalDepthLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_DEADLINE_EXCEEDED" => {
+                Some(Self::DeadlineExceeded)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum TraversalDirection {
+    Unspecified = 0,
+    Out = 1,
+    In = 2,
+}
+impl TraversalDirection {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "TRAVERSAL_DIRECTION_UNSPECIFIED",
+            Self::Out => "TRAVERSAL_DIRECTION_OUT",
+            Self::In => "TRAVERSAL_DIRECTION_IN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "TRAVERSAL_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "TRAVERSAL_DIRECTION_OUT" => Some(Self::Out),
+            "TRAVERSAL_DIRECTION_IN" => Some(Self::In),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StringPredicateMode {
+    Unspecified = 0,
+    Contains = 1,
+    StartsWith = 2,
+    EndsWith = 3,
+}
+impl StringPredicateMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "STRING_PREDICATE_MODE_UNSPECIFIED",
+            Self::Contains => "STRING_PREDICATE_MODE_CONTAINS",
+            Self::StartsWith => "STRING_PREDICATE_MODE_STARTS_WITH",
+            Self::EndsWith => "STRING_PREDICATE_MODE_ENDS_WITH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "STRING_PREDICATE_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "STRING_PREDICATE_MODE_CONTAINS" => Some(Self::Contains),
+            "STRING_PREDICATE_MODE_STARTS_WITH" => Some(Self::StartsWith),
+            "STRING_PREDICATE_MODE_ENDS_WITH" => Some(Self::EndsWith),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AggregateFunction {
+    Unspecified = 0,
+    Count = 1,
+    Sum = 2,
+    Avg = 3,
+    Min = 4,
+    Max = 5,
+}
+impl AggregateFunction {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "AGGREGATE_FUNCTION_UNSPECIFIED",
+            Self::Count => "AGGREGATE_FUNCTION_COUNT",
+            Self::Sum => "AGGREGATE_FUNCTION_SUM",
+            Self::Avg => "AGGREGATE_FUNCTION_AVG",
+            Self::Min => "AGGREGATE_FUNCTION_MIN",
+            Self::Max => "AGGREGATE_FUNCTION_MAX",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "AGGREGATE_FUNCTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "AGGREGATE_FUNCTION_COUNT" => Some(Self::Count),
+            "AGGREGATE_FUNCTION_SUM" => Some(Self::Sum),
+            "AGGREGATE_FUNCTION_AVG" => Some(Self::Avg),
+            "AGGREGATE_FUNCTION_MIN" => Some(Self::Min),
+            "AGGREGATE_FUNCTION_MAX" => Some(Self::Max),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ReturnProjectionKind {
+    Unspecified = 0,
+    Node = 1,
+    Tree = 2,
+    Scalar = 3,
+    Edge = 4,
+    Path = 5,
+}
+impl ReturnProjectionKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETURN_PROJECTION_KIND_UNSPECIFIED",
+            Self::Node => "RETURN_PROJECTION_KIND_NODE",
+            Self::Tree => "RETURN_PROJECTION_KIND_TREE",
+            Self::Scalar => "RETURN_PROJECTION_KIND_SCALAR",
+            Self::Edge => "RETURN_PROJECTION_KIND_EDGE",
+            Self::Path => "RETURN_PROJECTION_KIND_PATH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETURN_PROJECTION_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETURN_PROJECTION_KIND_NODE" => Some(Self::Node),
+            "RETURN_PROJECTION_KIND_TREE" => Some(Self::Tree),
+            "RETURN_PROJECTION_KIND_SCALAR" => Some(Self::Scalar),
+            "RETURN_PROJECTION_KIND_EDGE" => Some(Self::Edge),
+            "RETURN_PROJECTION_KIND_PATH" => Some(Self::Path),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SortDirection {
+    Unspecified = 0,
+    Asc = 1,
+    Desc = 2,
+}
+impl SortDirection {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SORT_DIRECTION_UNSPECIFIED",
+            Self::Asc => "SORT_DIRECTION_ASC",
+            Self::Desc => "SORT_DIRECTION_DESC",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SORT_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "SORT_DIRECTION_ASC" => Some(Self::Asc),
+            "SORT_DIRECTION_DESC" => Some(Self::Desc),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod query_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// QueryService provides transaction-scoped structured graph queries.
+    #[derive(Debug, Clone)]
+    pub struct QueryServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl QueryServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> QueryServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> QueryServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            QueryServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// ExecuteQuery executes a read-only structured graph query inside a
+        /// transaction read context. Read-only transactions use the graph snapshot
+        /// pinned to their base_revision.
+        pub async fn execute_query(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteQueryRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExecuteQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteQuery"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExecuteGQL executes textual Mycel GQL inside an existing transaction.
+        pub async fn execute_gql(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteGqlRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteGqlResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExecuteGQL",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteGQL"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExplainQuery plans a structured graph query without executing graph reads or mutations.
+        pub async fn explain_query(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainQueryRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExplainQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExplainQuery"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExplainGQL plans textual Mycel GQL without executing graph reads or mutations.
+        pub async fn explain_gql(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainGqlRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainGqlResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExplainGQL",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.QueryService", "ExplainGQL"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExecuteGQLScript executes multiple semicolon-separated Mycel GQL statements.
+        pub async fn execute_gql_script(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteGqlScriptRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteGqlScriptResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExecuteGQLScript",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteGQLScript"),
                 );
             self.inner.unary(req, path, codec).await
         }

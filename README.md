@@ -315,7 +315,37 @@ let result = client.execute_query(tx_id, query, 50).await?;
 let _ = (diagnostics.plan, result.result);
 ```
 
-Other builders include `ordered_node_query`, `text_predicate_query`, `semantic_predicate_query`, `path_query`, `aggregate_count_query`, `aggregate_property_query`, and `Client::explain_gql`.
+Other builders include `ordered_node_query`, `text_predicate_query`, `path_query`, `aggregate_count_query`, `aggregate_property_query`, and `Client::explain_gql`.
+
+Ranked lexical and exact-vector retrieval use typed GQL parameters. Query text and `TOP` are values, while index and optional immutable version IDs remain structural:
+
+```rust
+use mycel_sdk::{
+    client::ExecuteGqlOptions,
+    query::{number_value, query_parameter, query_text_parameter, QueryResourceLimitOptions},
+};
+
+let limits = QueryResourceLimitOptions {
+    maximum_candidates_examined: Some(1_000),
+    ..Default::default()
+}.into_proto()?;
+let response = client.execute_gql_with_options(
+    tx_id,
+    "MATCH (n:Article) SEARCH n USING LEXICAL INDEX 'articles' QUERY TEXT $query TOP $top AS hit RETURN n, SCORE(hit), RANK(hit), EVIDENCE(hit)",
+    ExecuteGqlOptions {
+        params: [
+            ("query".into(), query_text_parameter("raft recovery")),
+            ("top".into(), query_parameter(number_value(25.0))),
+        ].into(),
+        page_size: 25,
+        resource_limits: Some(limits),
+        ..Default::default()
+    },
+).await?;
+let _ = response.diagnostics.and_then(|diagnostics| diagnostics.plan_cache_statistics);
+```
+
+Use `query_vector_parameter` or `query_vector_bytes_parameter` for canonical typed vectors. `structured_error` exposes stable resource-exhaustion reasons and limit evidence.
 
 Direct semantic search supports typed hard-eligibility filters and opaque continuation tokens from Mycel API/daemon v0.21.0 or later:
 
