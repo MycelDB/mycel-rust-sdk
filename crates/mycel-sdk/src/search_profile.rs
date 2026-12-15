@@ -6,9 +6,16 @@ use std::{
 use mycel::{
     admin::v1::{
         ActivateSearchProfileVersionRequest, ActivateSearchProfileVersionResponse,
-        GetSearchProfileVersionRequest, ListSearchProfileUsageRequest,
-        ListSearchProfileVersionsRequest, ListSearchProfilesRequest, SearchProfile,
+        CreateSearchProfileRequest, CreateSearchProfileResponse, CreateSearchProfileVersionRequest,
+        CreateSearchProfileVersionResponse, DeleteSearchProfileRequest,
+        DeleteSearchProfileResponse, DeprecateSearchProfileVersionRequest,
+        DeprecateSearchProfileVersionResponse, GetSearchProfileRequest, GetSearchProfileResponse,
+        GetSearchProfileVersionRequest, GetSearchProfileVersionResponse,
+        ListSearchProfileUsageRequest, ListSearchProfileVersionsRequest, ListSearchProfilesRequest,
+        ReactivateSearchProfileVersionRequest, ReactivateSearchProfileVersionResponse,
+        RetireSearchProfileVersionRequest, RetireSearchProfileVersionResponse, SearchProfile,
         SearchProfileVersion, ValidateSearchProfileVersionRequest,
+        ValidateSearchProfileVersionResponse,
     },
     client::v1::{
         composed_retrieval_path, retrieval_spec, search_profile_parameter_value,
@@ -583,6 +590,167 @@ impl Client {
 }
 
 impl AdminClient {
+    pub async fn create_search_profile(
+        &mut self,
+        request: CreateSearchProfileRequest,
+    ) -> Result<CreateSearchProfileResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .create_search_profile(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn get_search_profile(
+        &mut self,
+        request: GetSearchProfileRequest,
+    ) -> Result<GetSearchProfileResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .get_search_profile(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn create_search_profile_version(
+        &mut self,
+        request: CreateSearchProfileVersionRequest,
+    ) -> Result<CreateSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .create_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn get_search_profile_version(
+        &mut self,
+        request: GetSearchProfileVersionRequest,
+    ) -> Result<GetSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .get_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn validate_search_profile_version(
+        &mut self,
+        request: ValidateSearchProfileVersionRequest,
+    ) -> Result<ValidateSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .validate_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn activate_search_profile_version(
+        &mut self,
+        request: ActivateSearchProfileVersionRequest,
+    ) -> Result<ActivateSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .activate_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn deprecate_search_profile_version(
+        &mut self,
+        request: DeprecateSearchProfileVersionRequest,
+    ) -> Result<DeprecateSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .deprecate_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn reactivate_search_profile_version(
+        &mut self,
+        request: ReactivateSearchProfileVersionRequest,
+    ) -> Result<ReactivateSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .reactivate_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn retire_search_profile_version(
+        &mut self,
+        request: RetireSearchProfileVersionRequest,
+    ) -> Result<RetireSearchProfileVersionResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .retire_search_profile_version(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+    pub async fn delete_search_profile(
+        &mut self,
+        request: DeleteSearchProfileRequest,
+    ) -> Result<DeleteSearchProfileResponse> {
+        self.authenticated_call(|client| {
+            let request = request.clone();
+            Box::pin(async move {
+                client
+                    .search_profiles
+                    .delete_search_profile(client.auth_request(request))
+                    .await
+                    .map(|response| response.into_inner())
+            })
+        })
+        .await
+    }
+
     pub async fn list_all_search_profiles(
         &mut self,
         request: Option<ListSearchProfilesRequest>,
