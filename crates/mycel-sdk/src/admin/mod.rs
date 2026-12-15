@@ -3,22 +3,25 @@ use std::{future::Future, pin::Pin, sync::Arc, time::SystemTime};
 use mycel::admin::v1::find_principal_request;
 use mycel::admin::v1::{
     admin_activity_service_client::AdminActivityServiceClient,
+    admin_analyzer_service_client::AdminAnalyzerServiceClient,
     admin_automation_service_client::AdminAutomationServiceClient,
     admin_backup_service_client::AdminBackupServiceClient,
     admin_cluster_service_client::AdminClusterServiceClient,
     admin_domain_service_client::AdminDomainServiceClient,
+    admin_embedding_definition_service_client::AdminEmbeddingDefinitionServiceClient,
+    admin_embedding_type_service_client::AdminEmbeddingTypeServiceClient,
+    admin_index_service_client::AdminIndexServiceClient,
+    admin_inference_attempt_service_client::AdminInferenceAttemptServiceClient,
+    admin_inference_authorization_service_client::AdminInferenceAuthorizationServiceClient,
+    admin_inference_budget_service_client::AdminInferenceBudgetServiceClient,
     admin_inference_catalog_service_client::AdminInferenceCatalogServiceClient,
-    admin_intelligence_access_credential_service_client::AdminIntelligenceAccessCredentialServiceClient,
-    admin_intelligence_access_grant_service_client::AdminIntelligenceAccessGrantServiceClient,
-    admin_intelligence_access_policy_service_client::AdminIntelligenceAccessPolicyServiceClient,
-    admin_intelligence_access_profile_service_client::AdminIntelligenceAccessProfileServiceClient,
-    admin_intelligence_access_usage_service_client::AdminIntelligenceAccessUsageServiceClient,
-    admin_lexical_maintenance_service_client::AdminLexicalMaintenanceServiceClient,
+    admin_inference_credential_service_client::AdminInferenceCredentialServiceClient,
+    admin_inference_profile_service_client::AdminInferenceProfileServiceClient,
     admin_principal_service_client::AdminPrincipalServiceClient,
+    admin_retrieval_maintenance_service_client::AdminRetrievalMaintenanceServiceClient,
+    admin_retrieval_storage_service_client::AdminRetrievalStorageServiceClient,
     admin_schema_service_client::AdminSchemaServiceClient,
-    admin_semantic_maintenance_service_client::AdminSemanticMaintenanceServiceClient,
-    admin_semantic_migration_service_client::AdminSemanticMigrationServiceClient,
-    admin_semantic_service_client::AdminSemanticServiceClient,
+    admin_search_profile_service_client::AdminSearchProfileServiceClient,
     admin_space_service_client::AdminSpaceServiceClient,
     admin_usage_accounting_service_client::AdminUsageAccountingServiceClient,
     admin_usage_admission_service_client::AdminUsageAdmissionServiceClient,
@@ -155,22 +158,25 @@ pub struct AdminClient {
     pub spaces: AdminSpaceServiceClient<AuthenticatedService>,
     pub domains: AdminDomainServiceClient<AuthenticatedService>,
     pub activity: AdminActivityServiceClient<AuthenticatedService>,
-    pub lexical_maintenance: AdminLexicalMaintenanceServiceClient<AuthenticatedService>,
-    pub semantic: AdminSemanticServiceClient<AuthenticatedService>,
-    pub semantic_maintenance: AdminSemanticMaintenanceServiceClient<AuthenticatedService>,
-    pub semantic_migration: AdminSemanticMigrationServiceClient<AuthenticatedService>,
+    pub embedding_types: AdminEmbeddingTypeServiceClient<AuthenticatedService>,
+    pub embedding_definitions: AdminEmbeddingDefinitionServiceClient<AuthenticatedService>,
+    pub analyzers: AdminAnalyzerServiceClient<AuthenticatedService>,
     pub inference_catalog: AdminInferenceCatalogServiceClient<AuthenticatedService>,
-    pub inference_profiles: AdminIntelligenceAccessProfileServiceClient<AuthenticatedService>,
-    pub inference_credentials: AdminIntelligenceAccessCredentialServiceClient<AuthenticatedService>,
-    pub inference_grants: AdminIntelligenceAccessGrantServiceClient<AuthenticatedService>,
-    pub inference_policies: AdminIntelligenceAccessPolicyServiceClient<AuthenticatedService>,
-    pub inference_usage: AdminIntelligenceAccessUsageServiceClient<AuthenticatedService>,
+    pub managed_inference_profiles: AdminInferenceProfileServiceClient<AuthenticatedService>,
+    pub managed_inference_credentials: AdminInferenceCredentialServiceClient<AuthenticatedService>,
+    pub inference_authorization: AdminInferenceAuthorizationServiceClient<AuthenticatedService>,
+    pub inference_budgets: AdminInferenceBudgetServiceClient<AuthenticatedService>,
+    pub inference_attempts: AdminInferenceAttemptServiceClient<AuthenticatedService>,
     pub backup: AdminBackupServiceClient<AuthenticatedService>,
     pub usage: AdminUsageAccountingServiceClient<AuthenticatedService>,
     pub usage_admission: AdminUsageAdmissionServiceClient<AuthenticatedService>,
     pub schema: AdminSchemaServiceClient<AuthenticatedService>,
     pub automation: AdminAutomationServiceClient<AuthenticatedService>,
     pub cluster: AdminClusterServiceClient<AuthenticatedService>,
+    pub indexes: AdminIndexServiceClient<AuthenticatedService>,
+    pub retrieval_maintenance: AdminRetrievalMaintenanceServiceClient<AuthenticatedService>,
+    pub retrieval_storage: AdminRetrievalStorageServiceClient<AuthenticatedService>,
+    pub search_profiles: AdminSearchProfileServiceClient<AuthenticatedService>,
 
     channel: Channel,
     tokens: TokenSource,
@@ -198,19 +204,15 @@ impl AdminClient {
                 channel.clone(),
                 interceptor.clone(),
             ),
-            lexical_maintenance: AdminLexicalMaintenanceServiceClient::with_interceptor(
+            embedding_types: AdminEmbeddingTypeServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
-            semantic: AdminSemanticServiceClient::with_interceptor(
+            embedding_definitions: AdminEmbeddingDefinitionServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
-            semantic_maintenance: AdminSemanticMaintenanceServiceClient::with_interceptor(
-                channel.clone(),
-                interceptor.clone(),
-            ),
-            semantic_migration: AdminSemanticMigrationServiceClient::with_interceptor(
+            analyzers: AdminAnalyzerServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
@@ -218,23 +220,23 @@ impl AdminClient {
                 channel.clone(),
                 interceptor.clone(),
             ),
-            inference_profiles: AdminIntelligenceAccessProfileServiceClient::with_interceptor(
+            managed_inference_profiles: AdminInferenceProfileServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
-            inference_credentials: AdminIntelligenceAccessCredentialServiceClient::with_interceptor(
+            managed_inference_credentials: AdminInferenceCredentialServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
-            inference_grants: AdminIntelligenceAccessGrantServiceClient::with_interceptor(
+            inference_authorization: AdminInferenceAuthorizationServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
-            inference_policies: AdminIntelligenceAccessPolicyServiceClient::with_interceptor(
+            inference_budgets: AdminInferenceBudgetServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
-            inference_usage: AdminIntelligenceAccessUsageServiceClient::with_interceptor(
+            inference_attempts: AdminInferenceAttemptServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
             ),
@@ -258,7 +260,26 @@ impl AdminClient {
                 channel.clone(),
                 interceptor.clone(),
             ),
-            cluster: AdminClusterServiceClient::with_interceptor(channel.clone(), interceptor),
+            cluster: AdminClusterServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            indexes: AdminIndexServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            retrieval_maintenance: AdminRetrievalMaintenanceServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            retrieval_storage: AdminRetrievalStorageServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            search_profiles: AdminSearchProfileServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor,
+            ),
             channel,
             tokens,
             refresh_lock: Arc::new(Mutex::new(())),
@@ -1009,7 +1030,7 @@ impl AdminClient {
                 .validate_backup_set(self.auth_request(ValidateBackupSetRequest {
                     repository_id: repository_id.clone(),
                     backup_set_id: backup_set_id.clone(),
-                    validation_options: validation_options.clone(),
+                    validation_options,
                 })),
             self.backup
                 .validate_backup_set(self.auth_request(ValidateBackupSetRequest {

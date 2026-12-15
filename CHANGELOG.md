@@ -6,6 +6,37 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [v0.27.0] - 2026-12-15
+
+### Added
+
+- Added generated clients and typed helpers for revision-aware schemas and reads, embedding types and definitions, embedding sets, indexes, inference catalogs, profiles, credentials, authorizations, budgets, attempts, Search Profiles, and derived-data operations.
+- Added exact lexical, vector, composed, and Search Profile `RetrievalService` builders with typed policies, explain evidence, graph expansion, and opaque continuation handling.
+- Added typed QueryService retrieval clauses, query parameter values, bounded predicate negation, and revision evidence helpers.
+- Added retrieval maintenance and retrieval-storage clients for status, operations, classified inventory, digest-bound plans, daemon confirmation evidence, apply, cancel, and watch flows.
+- Added stable structured-error, revision, operation, catalog, retrieval, and managed-inference helpers plus the frozen Phase 13 SDK interoperability fixture.
+
+### Changed
+
+- Regenerated committed Rust `prost`/`tonic` bindings and pinned `third_party/mycel-api` to exact v0.27.0 API release source `d11381b2524e63979a0dacb6bce637327b55d2d9`.
+- Bumped `mycel-sdk` and `myceldb-proto` package versions to `0.27.0`.
+- SDK helpers preserve daemon-provided opaque cursors, digests, confirmation tokens, revisions, and preconditions without synthesizing authority evidence.
+
+### Fixed
+
+- Updated generated-file filtering in the protobuf build helper to pass current workspace Clippy validation without changing generated output.
+
+### Removed
+
+- Removed direct semantic and legacy search generated clients, wrappers, tests, and semantic-trigger compatibility fixtures.
+- Removed semantic, lexical-maintenance, semantic-maintenance/migration, and intelligence-access Admin clients.
+
+### Compatibility
+
+- This is a coordinated pre-v1 breaking line. Use it with the v0.27 API and daemon and migrate removed Search/Semantic surfaces to `RetrievalService`, Search Profiles, and the replacement managed admin services.
+- v0.25 and v0.26 daemon API lines are incompatible with the v0.27 SDK contract.
+- Distribution remains Git tag/GitHub source release only; neither package is published to crates.io.
+
 ## [v0.26.0] - 2026-11-26
 
 ### Changed
