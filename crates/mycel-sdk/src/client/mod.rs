@@ -9,8 +9,7 @@ use mycel::client::v1::{
     import_export_service_client::ImportExportServiceClient,
     metadata_catalog_service_client::MetadataCatalogServiceClient,
     query_service_client::QueryServiceClient, retrieval_service_client::RetrievalServiceClient,
-    schema_service_client::SchemaServiceClient, search_service_client::SearchServiceClient,
-    semantic_service_client::SemanticServiceClient, session_service_client::SessionServiceClient,
+    schema_service_client::SchemaServiceClient, session_service_client::SessionServiceClient,
     space_service_client::SpaceServiceClient, transaction_service_client::TransactionServiceClient,
 };
 use mycel::common::v1::{
@@ -55,8 +54,6 @@ pub struct Client {
     pub automation: AutomationServiceClient<AuthenticatedService>,
     pub import_export: ImportExportServiceClient<AuthenticatedService>,
     pub metadata: MetadataCatalogServiceClient<AuthenticatedService>,
-    pub search: SearchServiceClient<AuthenticatedService>,
-    pub semantic: SemanticServiceClient<AuthenticatedService>,
     pub graph_change: GraphChangeServiceClient<AuthenticatedService>,
     pub embedding: EmbeddingServiceClient<AuthenticatedService>,
     pub derived_data: DerivedDataServiceClient<AuthenticatedService>,
@@ -129,8 +126,6 @@ impl Client {
                 channel.clone(),
                 interceptor.clone(),
             ),
-            search: SearchServiceClient::with_interceptor(channel.clone(), interceptor.clone()),
-            semantic: SemanticServiceClient::with_interceptor(channel.clone(), interceptor.clone()),
             graph_change: GraphChangeServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor.clone(),
@@ -421,5 +416,6 @@ impl From<String> for Error {
 }
 
 pub mod graph;
+pub use graph::{ExecuteGqlOptions, ExecuteGqlScriptOptions};
 pub mod graph_change;
 pub mod session;

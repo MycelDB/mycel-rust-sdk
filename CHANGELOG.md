@@ -6,6 +6,19 @@ This project follows the spirit of [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+### Changed
+
+- Regenerated bindings from the Phase 12 API removal contract and pinned the API submodule to its coordinated revision.
+
+### Removed
+
+- Removed direct semantic and legacy search generated clients, wrappers, tests and semantic-trigger compatibility fixtures.
+- Removed semantic, lexical-maintenance, semantic-maintenance/migration and intelligence-access Admin clients.
+
+### Compatibility
+
+- This is a coordinated breaking line for the Phase 12 daemon contract. v0.26 daemons and SDKs are not compatible with the removed public services.
+
 ## [v0.26.0] - 2026-11-26
 
 ### Changed

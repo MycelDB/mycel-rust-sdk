@@ -259,11 +259,7 @@ impl AdminClient {
         let mut seen = HashSet::<Vec<u8>>::new();
         let mut reconnects = 0usize;
         loop {
-            let request = WatchRetrievalMaintenanceOperationRequest {
-                scope: Some(scope.clone()),
-                operation_id: operation_id.clone(),
-                cursor: current.clone(),
-            };
+            let request = maintenance_watch_request(&scope, &operation_id, current.as_ref());
             let stream_result = self
                 .authenticated_call(|client| {
                     let request = request.clone();
@@ -363,6 +359,18 @@ impl AdminClient {
     }
 }
 
+fn maintenance_watch_request(
+    scope: &ResourceScope,
+    operation_id: &str,
+    cursor: Option<&mycel::common::v1::OperationWatchCursor>,
+) -> WatchRetrievalMaintenanceOperationRequest {
+    WatchRetrievalMaintenanceOperationRequest {
+        scope: Some(scope.clone()),
+        operation_id: operation_id.to_owned(),
+        cursor: cursor.cloned(),
+    }
+}
+
 fn retryable_sdk_watch_error(err: &Error) -> bool {
     match err {
         Error::Status(status) => retryable_watch_code(status.code()),
@@ -380,6 +388,45 @@ fn retryable_watch_code(code: tonic::Code) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn phase13_fixture_preserves_opaque_maintenance_cursor() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/testdata/phase13_sdk_interoperability_v1.json"
+        ))
+        .expect("fixture");
+        let evidence = &fixture["maintenanceStorageEvidence"];
+        let scope = ResourceScope {
+            space_id: evidence["scope"]["spaceId"].as_str().unwrap().to_owned(),
+            domain_id: evidence["scope"]["domainId"].as_str().unwrap().to_owned(),
+        };
+        let token = fixture_bytes(&evidence["watchCursorBytes"]);
+        let cursor = mycel::common::v1::OperationWatchCursor {
+            operation_id: evidence["operationId"].as_str().unwrap().to_owned(),
+            event_sequence: 7,
+            token: token.clone(),
+            expire_time: None,
+        };
+        let request = maintenance_watch_request(
+            &scope,
+            evidence["operationId"].as_str().unwrap(),
+            Some(&cursor),
+        );
+        assert_eq!(request.cursor.unwrap().token, token);
+        assert_eq!(
+            evidence["expected"]["watchCursorPreserved"].as_bool(),
+            Some(true)
+        );
+    }
+
+    fn fixture_bytes(value: &serde_json::Value) -> Vec<u8> {
+        value
+            .as_array()
+            .expect("byte array")
+            .iter()
+            .map(|entry| entry.as_u64().expect("byte") as u8)
+            .collect()
+    }
 
     #[test]
     fn watch_reconnects_only_for_transient_codes() {
