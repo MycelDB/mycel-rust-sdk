@@ -195,6 +195,10 @@ pub enum Capability {
     RetrievalExplain = 322,
     RetrievalMaintenanceRead = 323,
     RetrievalMaintenanceManage = 324,
+    /// Reusable Search Profile catalog and execution capabilities.
+    SearchProfileRead = 325,
+    SearchProfileManage = 326,
+    SearchProfileExecute = 327,
 }
 impl Capability {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -289,6 +293,9 @@ impl Capability {
             Self::RetrievalExplain => "CAPABILITY_RETRIEVAL_EXPLAIN",
             Self::RetrievalMaintenanceRead => "CAPABILITY_RETRIEVAL_MAINTENANCE_READ",
             Self::RetrievalMaintenanceManage => "CAPABILITY_RETRIEVAL_MAINTENANCE_MANAGE",
+            Self::SearchProfileRead => "CAPABILITY_SEARCH_PROFILE_READ",
+            Self::SearchProfileManage => "CAPABILITY_SEARCH_PROFILE_MANAGE",
+            Self::SearchProfileExecute => "CAPABILITY_SEARCH_PROFILE_EXECUTE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -390,6 +397,9 @@ impl Capability {
             "CAPABILITY_RETRIEVAL_MAINTENANCE_MANAGE" => {
                 Some(Self::RetrievalMaintenanceManage)
             }
+            "CAPABILITY_SEARCH_PROFILE_READ" => Some(Self::SearchProfileRead),
+            "CAPABILITY_SEARCH_PROFILE_MANAGE" => Some(Self::SearchProfileManage),
+            "CAPABILITY_SEARCH_PROFILE_EXECUTE" => Some(Self::SearchProfileExecute),
             _ => None,
         }
     }
@@ -634,6 +644,12 @@ pub struct TypedParameterDefinition {
     pub maximum_number: f64,
     #[prost(uint32, tag = "11")]
     pub maximum_length: u32,
+    /// Vector parameters have no persisted default or allowed values. Their exact
+    /// immutable embedding-type contract is structural profile metadata.
+    #[prost(string, tag = "12")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "13")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ParameterValue {
@@ -776,6 +792,7 @@ pub enum ParameterValueType {
     Number = 3,
     Boolean = 4,
     StringList = 5,
+    TypedVector = 6,
 }
 impl ParameterValueType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -790,6 +807,7 @@ impl ParameterValueType {
             Self::Number => "PARAMETER_VALUE_TYPE_NUMBER",
             Self::Boolean => "PARAMETER_VALUE_TYPE_BOOLEAN",
             Self::StringList => "PARAMETER_VALUE_TYPE_STRING_LIST",
+            Self::TypedVector => "PARAMETER_VALUE_TYPE_TYPED_VECTOR",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -801,6 +819,7 @@ impl ParameterValueType {
             "PARAMETER_VALUE_TYPE_NUMBER" => Some(Self::Number),
             "PARAMETER_VALUE_TYPE_BOOLEAN" => Some(Self::Boolean),
             "PARAMETER_VALUE_TYPE_STRING_LIST" => Some(Self::StringList),
+            "PARAMETER_VALUE_TYPE_TYPED_VECTOR" => Some(Self::TypedVector),
             _ => None,
         }
     }
@@ -845,6 +864,43 @@ pub struct RetrievalPolicy {
     pub partial_results: i32,
     #[prost(message, optional, tag = "5")]
     pub coverage_budget: ::core::option::Option<CoverageBudget>,
+}
+/// RetrievalExecutionLimits contains immutable profile/plan ceilings or
+/// caller-lowered composed-retrieval ceilings. Effective execution uses the
+/// strictest server hard limit, policy, profile, plan, transaction and caller
+/// value. Omitted values inherit stricter authorities; zero is never unbounded.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RetrievalExecutionLimits {
+    #[prost(uint64, optional, tag = "1")]
+    pub maximum_retrieval_paths: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "2")]
+    pub maximum_term_expansions: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "3")]
+    pub maximum_postings_or_index_entries: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "4")]
+    pub maximum_candidates_examined: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "5")]
+    pub maximum_vectors_scored: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "6")]
+    pub maximum_graph_start_nodes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "7")]
+    pub maximum_nodes_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub maximum_edges_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub maximum_adjacency_calls: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "10")]
+    pub maximum_intermediate_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "11")]
+    pub maximum_output_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "12")]
+    pub maximum_retained_memory_bytes: ::core::option::Option<u64>,
+    #[prost(uint32, optional, tag = "13")]
+    pub maximum_parallel_workers: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "14")]
+    pub maximum_traversal_depth: ::core::option::Option<u32>,
+    #[prost(message, optional, tag = "15")]
+    pub maximum_execution_time: ::core::option::Option<::prost_types::Duration>,
 }
 /// RetrievalPathEvidence reports one path's independent physical coverage.
 /// Inapplicable index fields remain absent/default for direct fallback.
@@ -936,6 +992,18 @@ pub struct RetrievalExecutionStatistics {
     pub lexical_source_bytes_read: u64,
     #[prost(uint64, tag = "9")]
     pub postings_decoded: u64,
+    #[prost(uint64, tag = "10")]
+    pub retrieval_paths_executed: u64,
+    #[prost(uint64, tag = "11")]
+    pub retrieval_paths_degraded: u64,
+    #[prost(uint64, tag = "12")]
+    pub graph_entities_examined: u64,
+    #[prost(uint64, tag = "13")]
+    pub graph_edges_examined: u64,
+    #[prost(uint64, tag = "14")]
+    pub projected_candidates: u64,
+    #[prost(uint64, tag = "15")]
+    pub fused_candidates: u64,
 }
 /// FreshnessPolicy controls whether stale but otherwise valid derived data may
 /// participate. INVALID data is never eligible.
@@ -1178,6 +1246,7 @@ pub enum RetrievalAccessPathKind {
     Vector = 1,
     Lexical = 2,
     Graph = 3,
+    Fusion = 4,
 }
 impl RetrievalAccessPathKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1190,6 +1259,7 @@ impl RetrievalAccessPathKind {
             Self::Vector => "RETRIEVAL_ACCESS_PATH_KIND_VECTOR",
             Self::Lexical => "RETRIEVAL_ACCESS_PATH_KIND_LEXICAL",
             Self::Graph => "RETRIEVAL_ACCESS_PATH_KIND_GRAPH",
+            Self::Fusion => "RETRIEVAL_ACCESS_PATH_KIND_FUSION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1199,6 +1269,7 @@ impl RetrievalAccessPathKind {
             "RETRIEVAL_ACCESS_PATH_KIND_VECTOR" => Some(Self::Vector),
             "RETRIEVAL_ACCESS_PATH_KIND_LEXICAL" => Some(Self::Lexical),
             "RETRIEVAL_ACCESS_PATH_KIND_GRAPH" => Some(Self::Graph),
+            "RETRIEVAL_ACCESS_PATH_KIND_FUSION" => Some(Self::Fusion),
             _ => None,
         }
     }

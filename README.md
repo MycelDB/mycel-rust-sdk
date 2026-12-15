@@ -164,6 +164,43 @@ while !pager.done() {
 }
 ```
 
+Phase 10 adds immutable Search Profile lifecycle, execution, explanation,
+composed retrieval, and GQL-clause helpers. Runtime parameter values remain
+execution-only and are removed before profile continuation calls:
+
+```rust
+let mut parameters = std::collections::HashMap::new();
+parameters.insert("query".into(), mycel_sdk::search_profile_text_parameter(query_text));
+let limits = mycel_sdk::RetrievalExecutionLimitOptions {
+    maximum_candidates_examined: Some(10_000),
+    ..Default::default()
+}.to_proto()?;
+let request = mycel_sdk::search_profile_request(mycel_sdk::SearchProfileExecutionOptions {
+    scope: mycel_sdk::proto::common::v1::ResourceScope {
+        space_id: space_id.clone(), domain_id: domain_id.clone(),
+    },
+    search_profile_id: profile_id,
+    search_profile_version_id: profile_version_id, // empty pins active
+    parameters,
+    retrieval_request_id: request_id,
+    page_size: 25,
+    execution_limits: Some(limits),
+    ..Default::default()
+})?;
+let mut pager = mycel_sdk::SearchProfilePager::new(request)?;
+while !pager.done() {
+    let page = pager.next(&mut client).await?;
+    let _ = page.results;
+}
+```
+
+`composed_retrieval_request` validates exact/AUTO production policy, bounded
+paths and limits, finite positive fusion weights, and defaults weighted RRF to
+`k=60`. `search_profile_gql_clause` separates structural identities from typed
+runtime parameters. `AdminClient.search_profiles`, list-all helpers, and
+`validate_and_activate_search_profile_version` preserve ETag and validation-plan
+evidence across immutable lifecycle operations.
+
 Phase 7 added lexical configuration builders. They validate stable
 projection/field identities, analyzer-version bindings, BM25/BM25F settings,
 and structured TERM/AND/OR/NOT/PHRASE/FIELD/KEYWORD expressions. Phase 8

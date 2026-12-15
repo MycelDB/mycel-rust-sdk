@@ -19627,6 +19627,1221 @@ pub mod admin_schema_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfile {
+    #[prost(string, tag = "1")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub active_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "7")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(map = "string, string", tag = "8")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub delete_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// SearchProfileLexicalPath binds query text supplied through one typed profile
+/// parameter to one immutable lexical index version.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileLexicalPath {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub query_text_parameter: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "4")]
+    pub projection_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "5")]
+    pub ranking: ::core::option::Option<
+        super::super::common::v1::LexicalRankingConfiguration,
+    >,
+    #[prost(uint32, tag = "6")]
+    pub candidate_limit: u32,
+    #[prost(double, optional, tag = "7")]
+    pub minimum_score: ::core::option::Option<f64>,
+}
+/// SearchProfileVectorPath accepts exactly one parameter binding. Text bindings
+/// pin exact embedding-definition and inference-profile versions. Typed-vector
+/// bindings pin an embedding type and structural fingerprint and invoke no
+/// provider.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileVectorPath {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "8")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(uint32, tag = "9")]
+    pub candidate_limit: u32,
+    #[prost(double, optional, tag = "10")]
+    pub minimum_score: ::core::option::Option<f64>,
+    #[prost(oneof = "search_profile_vector_path::QueryBinding", tags = "3, 4")]
+    pub query_binding: ::core::option::Option<search_profile_vector_path::QueryBinding>,
+}
+/// Nested message and enum types in `SearchProfileVectorPath`.
+pub mod search_profile_vector_path {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum QueryBinding {
+        #[prost(string, tag = "3")]
+        QueryTextParameter(::prost::alloc::string::String),
+        #[prost(string, tag = "4")]
+        QueryVectorParameter(::prost::alloc::string::String),
+    }
+}
+/// SearchProfileRetrievalPath is one independently ranked discovery or exact
+/// refinement path. Refinement paths name their candidate-producing inputs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileRetrievalPath {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(enumeration = "SearchProfilePathStage", tag = "3")]
+    pub stage: i32,
+    #[prost(string, repeated, tag = "4")]
+    pub input_path_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(enumeration = "SearchProfilePathFailurePolicy", tag = "5")]
+    pub failure_policy: i32,
+    #[prost(oneof = "search_profile_retrieval_path::Retrieval", tags = "6, 7")]
+    pub retrieval: ::core::option::Option<search_profile_retrieval_path::Retrieval>,
+}
+/// Nested message and enum types in `SearchProfileRetrievalPath`.
+pub mod search_profile_retrieval_path {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Retrieval {
+        #[prost(message, tag = "6")]
+        Lexical(super::SearchProfileLexicalPath),
+        #[prost(message, tag = "7")]
+        Vector(super::SearchProfileVectorPath),
+    }
+}
+/// SearchProfileGraphTraversal declares graph work explicitly. CONSTRAINT is
+/// mandatory. DISCOVERY may add candidates. EXPANSION and REFINEMENT do not
+/// inherit a source candidate's score.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileGraphTraversal {
+    #[prost(string, tag = "1")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "SearchProfileGraphRole", tag = "2")]
+    pub role: i32,
+    #[prost(string, repeated, tag = "3")]
+    pub input_path_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "4")]
+    pub edge_type_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "SearchProfileGraphDirection", tag = "5")]
+    pub direction: i32,
+    #[prost(uint32, tag = "6")]
+    pub minimum_depth: u32,
+    #[prost(uint32, tag = "7")]
+    pub maximum_depth: u32,
+    #[prost(string, tag = "8")]
+    pub target_node_type_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "9")]
+    pub maximum_expanded_entities: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileProjection {
+    #[prost(enumeration = "SearchProfileProjectionTarget", tag = "1")]
+    pub target: i32,
+    #[prost(string, tag = "2")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub deduplicate: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileFusionInput {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(double, tag = "2")]
+    pub weight: f64,
+}
+/// Weighted reciprocal-rank fusion computes sum(weight/(k+rank)); ranks begin at
+/// one and absent paths contribute zero. reciprocal_rank_constant defaults to 60.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileFusion {
+    #[prost(enumeration = "SearchProfileFusionAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(uint32, tag = "2")]
+    pub reciprocal_rank_constant: u32,
+    #[prost(message, repeated, tag = "3")]
+    pub inputs: ::prost::alloc::vec::Vec<SearchProfileFusionInput>,
+    #[prost(uint32, tag = "4")]
+    pub result_limit: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileVersion {
+    #[prost(string, tag = "1")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub version: u64,
+    #[prost(message, optional, tag = "4")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, repeated, tag = "5")]
+    pub parameters: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+    #[prost(message, repeated, tag = "6")]
+    pub retrieval_paths: ::prost::alloc::vec::Vec<SearchProfileRetrievalPath>,
+    #[prost(message, repeated, tag = "7")]
+    pub graph_traversals: ::prost::alloc::vec::Vec<SearchProfileGraphTraversal>,
+    #[prost(message, optional, tag = "8")]
+    pub projection: ::core::option::Option<SearchProfileProjection>,
+    #[prost(message, optional, tag = "9")]
+    pub fusion: ::core::option::Option<SearchProfileFusion>,
+    #[prost(message, optional, tag = "10")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+    #[prost(message, optional, tag = "11")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+    #[prost(string, tag = "12")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "13")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(bytes = "vec", tag = "14")]
+    pub structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(enumeration = "SearchProfileVersionLifecycle", tag = "15")]
+    pub lifecycle: i32,
+    #[prost(enumeration = "super::super::common::v1::ResourceReadiness", tag = "16")]
+    pub readiness: i32,
+    #[prost(message, repeated, tag = "17")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, optional, tag = "18")]
+    pub activation_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(bytes = "vec", tag = "19")]
+    pub etag: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "20")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "21")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+/// SearchProfileValidationPlan is bounded side-effect-free activation evidence.
+/// Activation rechecks its catalog revision, profile fingerprint and dependency
+/// fingerprints atomically; a plan is never authorization for execution.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileValidationPlan {
+    #[prost(string, tag = "1")]
+    pub validation_plan_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub base_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "5")]
+    pub resolved_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(message, repeated, tag = "6")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bool, tag = "7")]
+    pub valid: bool,
+    #[prost(bytes = "vec", tag = "8")]
+    pub validation_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "9")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub display_name: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(map = "string, string", tag = "6")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSearchProfileResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile: ::core::option::Option<SearchProfile>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSearchProfileResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile: ::core::option::Option<SearchProfile>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchProfilesRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(bool, tag = "2")]
+    pub include_deleted: bool,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchProfilesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub search_profiles: ::prost::alloc::vec::Vec<SearchProfile>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "4")]
+    pub parameters: ::prost::alloc::vec::Vec<
+        super::super::common::v1::TypedParameterDefinition,
+    >,
+    #[prost(message, repeated, tag = "5")]
+    pub retrieval_paths: ::prost::alloc::vec::Vec<SearchProfileRetrievalPath>,
+    #[prost(message, repeated, tag = "6")]
+    pub graph_traversals: ::prost::alloc::vec::Vec<SearchProfileGraphTraversal>,
+    #[prost(message, optional, tag = "7")]
+    pub projection: ::core::option::Option<SearchProfileProjection>,
+    #[prost(message, optional, tag = "8")]
+    pub fusion: ::core::option::Option<SearchProfileFusion>,
+    #[prost(message, optional, tag = "9")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+    #[prost(message, optional, tag = "10")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+    #[prost(string, tag = "11")]
+    pub inference_budget_policy_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "12")]
+    pub profile_precondition: ::core::option::Option<
+        super::super::common::v1::EtagPrecondition,
+    >,
+    #[prost(string, tag = "13")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile_version: ::core::option::Option<SearchProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile_version: ::core::option::Option<SearchProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchProfileVersionsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "SearchProfileVersionLifecycle", repeated, tag = "3")]
+    pub lifecycle: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchProfileVersionsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub search_profile_versions: ::prost::alloc::vec::Vec<SearchProfileVersion>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValidateSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ValidateSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub validation_plan: ::core::option::Option<SearchProfileValidationPlan>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub validation_plan_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "5")]
+    pub validation_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ActivateSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile: ::core::option::Option<SearchProfile>,
+    #[prost(message, optional, tag = "2")]
+    pub search_profile_version: ::core::option::Option<SearchProfileVersion>,
+    #[prost(string, tag = "3")]
+    pub predecessor_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub activation_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub reason: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "5")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeprecateSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile_version: ::core::option::Option<SearchProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub validation_plan_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "5")]
+    pub validation_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "6")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReactivateSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile: ::core::option::Option<SearchProfile>,
+    #[prost(message, optional, tag = "2")]
+    pub search_profile_version: ::core::option::Option<SearchProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireSearchProfileVersionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetireSearchProfileVersionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile_version: ::core::option::Option<SearchProfileVersion>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub precondition: ::core::option::Option<super::super::common::v1::EtagPrecondition>,
+    #[prost(string, tag = "4")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteSearchProfileResponse {
+    #[prost(message, optional, tag = "1")]
+    pub search_profile: ::core::option::Option<SearchProfile>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchProfileUsageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSearchProfileUsageResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub usage: ::prost::alloc::vec::Vec<super::super::common::v1::UsageReference>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfileVersionLifecycle {
+    Unspecified = 0,
+    Preparing = 1,
+    Active = 2,
+    Deprecated = 3,
+    Retired = 4,
+    Deleted = 5,
+}
+impl SearchProfileVersionLifecycle {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_VERSION_LIFECYCLE_UNSPECIFIED",
+            Self::Preparing => "SEARCH_PROFILE_VERSION_LIFECYCLE_PREPARING",
+            Self::Active => "SEARCH_PROFILE_VERSION_LIFECYCLE_ACTIVE",
+            Self::Deprecated => "SEARCH_PROFILE_VERSION_LIFECYCLE_DEPRECATED",
+            Self::Retired => "SEARCH_PROFILE_VERSION_LIFECYCLE_RETIRED",
+            Self::Deleted => "SEARCH_PROFILE_VERSION_LIFECYCLE_DELETED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_VERSION_LIFECYCLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_VERSION_LIFECYCLE_PREPARING" => Some(Self::Preparing),
+            "SEARCH_PROFILE_VERSION_LIFECYCLE_ACTIVE" => Some(Self::Active),
+            "SEARCH_PROFILE_VERSION_LIFECYCLE_DEPRECATED" => Some(Self::Deprecated),
+            "SEARCH_PROFILE_VERSION_LIFECYCLE_RETIRED" => Some(Self::Retired),
+            "SEARCH_PROFILE_VERSION_LIFECYCLE_DELETED" => Some(Self::Deleted),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfilePathStage {
+    Unspecified = 0,
+    Discovery = 1,
+    Refinement = 2,
+}
+impl SearchProfilePathStage {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_PATH_STAGE_UNSPECIFIED",
+            Self::Discovery => "SEARCH_PROFILE_PATH_STAGE_DISCOVERY",
+            Self::Refinement => "SEARCH_PROFILE_PATH_STAGE_REFINEMENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_PATH_STAGE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_PATH_STAGE_DISCOVERY" => Some(Self::Discovery),
+            "SEARCH_PROFILE_PATH_STAGE_REFINEMENT" => Some(Self::Refinement),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfilePathFailurePolicy {
+    Unspecified = 0,
+    Required = 1,
+    AllowDegradation = 2,
+}
+impl SearchProfilePathFailurePolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_PATH_FAILURE_POLICY_UNSPECIFIED",
+            Self::Required => "SEARCH_PROFILE_PATH_FAILURE_POLICY_REQUIRED",
+            Self::AllowDegradation => {
+                "SEARCH_PROFILE_PATH_FAILURE_POLICY_ALLOW_DEGRADATION"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_PATH_FAILURE_POLICY_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_PATH_FAILURE_POLICY_REQUIRED" => Some(Self::Required),
+            "SEARCH_PROFILE_PATH_FAILURE_POLICY_ALLOW_DEGRADATION" => {
+                Some(Self::AllowDegradation)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfileGraphRole {
+    Unspecified = 0,
+    Constraint = 1,
+    Discovery = 2,
+    Expansion = 3,
+    Refinement = 4,
+}
+impl SearchProfileGraphRole {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_GRAPH_ROLE_UNSPECIFIED",
+            Self::Constraint => "SEARCH_PROFILE_GRAPH_ROLE_CONSTRAINT",
+            Self::Discovery => "SEARCH_PROFILE_GRAPH_ROLE_DISCOVERY",
+            Self::Expansion => "SEARCH_PROFILE_GRAPH_ROLE_EXPANSION",
+            Self::Refinement => "SEARCH_PROFILE_GRAPH_ROLE_REFINEMENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_GRAPH_ROLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_GRAPH_ROLE_CONSTRAINT" => Some(Self::Constraint),
+            "SEARCH_PROFILE_GRAPH_ROLE_DISCOVERY" => Some(Self::Discovery),
+            "SEARCH_PROFILE_GRAPH_ROLE_EXPANSION" => Some(Self::Expansion),
+            "SEARCH_PROFILE_GRAPH_ROLE_REFINEMENT" => Some(Self::Refinement),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfileGraphDirection {
+    Unspecified = 0,
+    Outgoing = 1,
+    Incoming = 2,
+    Undirected = 3,
+}
+impl SearchProfileGraphDirection {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_GRAPH_DIRECTION_UNSPECIFIED",
+            Self::Outgoing => "SEARCH_PROFILE_GRAPH_DIRECTION_OUTGOING",
+            Self::Incoming => "SEARCH_PROFILE_GRAPH_DIRECTION_INCOMING",
+            Self::Undirected => "SEARCH_PROFILE_GRAPH_DIRECTION_UNDIRECTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_GRAPH_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_GRAPH_DIRECTION_OUTGOING" => Some(Self::Outgoing),
+            "SEARCH_PROFILE_GRAPH_DIRECTION_INCOMING" => Some(Self::Incoming),
+            "SEARCH_PROFILE_GRAPH_DIRECTION_UNDIRECTED" => Some(Self::Undirected),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfileProjectionTarget {
+    Unspecified = 0,
+    MatchedEntity = 1,
+    TraversalTarget = 2,
+}
+impl SearchProfileProjectionTarget {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_PROJECTION_TARGET_UNSPECIFIED",
+            Self::MatchedEntity => "SEARCH_PROFILE_PROJECTION_TARGET_MATCHED_ENTITY",
+            Self::TraversalTarget => "SEARCH_PROFILE_PROJECTION_TARGET_TRAVERSAL_TARGET",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_PROJECTION_TARGET_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_PROJECTION_TARGET_MATCHED_ENTITY" => {
+                Some(Self::MatchedEntity)
+            }
+            "SEARCH_PROFILE_PROJECTION_TARGET_TRAVERSAL_TARGET" => {
+                Some(Self::TraversalTarget)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SearchProfileFusionAlgorithm {
+    Unspecified = 0,
+    WeightedReciprocalRank = 1,
+}
+impl SearchProfileFusionAlgorithm {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SEARCH_PROFILE_FUSION_ALGORITHM_UNSPECIFIED",
+            Self::WeightedReciprocalRank => {
+                "SEARCH_PROFILE_FUSION_ALGORITHM_WEIGHTED_RECIPROCAL_RANK"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SEARCH_PROFILE_FUSION_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+            "SEARCH_PROFILE_FUSION_ALGORITHM_WEIGHTED_RECIPROCAL_RANK" => {
+                Some(Self::WeightedReciprocalRank)
+            }
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_search_profile_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// AdminSearchProfileService owns domain-scoped reusable retrieval plans. Profile
+    /// versions are immutable and execute only after explicit validation and
+    /// activation against exact dependency versions.
+    #[derive(Debug, Clone)]
+    pub struct AdminSearchProfileServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminSearchProfileServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminSearchProfileServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminSearchProfileServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminSearchProfileServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn create_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/CreateSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "CreateSearchProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/GetSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "GetSearchProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_search_profiles(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSearchProfilesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSearchProfilesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/ListSearchProfiles",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "ListSearchProfiles",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateSearchProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/CreateSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "CreateSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSearchProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/GetSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "GetSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_search_profile_versions(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSearchProfileVersionsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSearchProfileVersionsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/ListSearchProfileVersions",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "ListSearchProfileVersions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn validate_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ValidateSearchProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ValidateSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/ValidateSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "ValidateSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn activate_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ActivateSearchProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ActivateSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/ActivateSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "ActivateSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn deprecate_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeprecateSearchProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeprecateSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/DeprecateSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "DeprecateSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reactivate_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ReactivateSearchProfileVersionRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ReactivateSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/ReactivateSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "ReactivateSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn retire_search_profile_version(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RetireSearchProfileVersionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RetireSearchProfileVersionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/RetireSearchProfileVersion",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "RetireSearchProfileVersion",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/DeleteSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "DeleteSearchProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_search_profile_usage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSearchProfileUsageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSearchProfileUsageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminSearchProfileService/ListSearchProfileUsage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminSearchProfileService",
+                        "ListSearchProfileUsage",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListSemanticRulesRequest {
     #[prost(string, tag = "1")]
     pub space_id: ::prost::alloc::string::String,

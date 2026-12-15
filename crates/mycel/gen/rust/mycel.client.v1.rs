@@ -8334,8 +8334,92 @@ pub struct LexicalRetrievalSpec {
     pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalPath {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalPathFailurePolicy", tag = "2")]
+    pub failure_policy: i32,
+    #[prost(oneof = "composed_retrieval_path::Retrieval", tags = "3, 4")]
+    pub retrieval: ::core::option::Option<composed_retrieval_path::Retrieval>,
+}
+/// Nested message and enum types in `ComposedRetrievalPath`.
+pub mod composed_retrieval_path {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Retrieval {
+        #[prost(message, tag = "3")]
+        Vector(super::VectorRetrievalSpec),
+        #[prost(message, tag = "4")]
+        Lexical(super::LexicalRetrievalSpec),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalGraphTraversal {
+    #[prost(string, tag = "1")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalGraphRole", tag = "2")]
+    pub role: i32,
+    #[prost(string, repeated, tag = "3")]
+    pub input_path_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "4")]
+    pub edge_type_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalGraphDirection", tag = "5")]
+    pub direction: i32,
+    #[prost(uint32, tag = "6")]
+    pub minimum_depth: u32,
+    #[prost(uint32, tag = "7")]
+    pub maximum_depth: u32,
+    #[prost(string, tag = "8")]
+    pub target_node_type_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "9")]
+    pub maximum_expanded_entities: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalProjection {
+    #[prost(enumeration = "ComposedRetrievalProjectionTarget", tag = "1")]
+    pub target: i32,
+    #[prost(string, tag = "2")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub deduplicate: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalFusionInput {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(double, tag = "2")]
+    pub weight: f64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalFusion {
+    #[prost(enumeration = "ComposedRetrievalFusionAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(uint32, tag = "2")]
+    pub reciprocal_rank_constant: u32,
+    #[prost(message, repeated, tag = "3")]
+    pub inputs: ::prost::alloc::vec::Vec<ComposedRetrievalFusionInput>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalSpec {
+    #[prost(message, repeated, tag = "1")]
+    pub paths: ::prost::alloc::vec::Vec<ComposedRetrievalPath>,
+    #[prost(message, repeated, tag = "2")]
+    pub graph_traversals: ::prost::alloc::vec::Vec<ComposedRetrievalGraphTraversal>,
+    #[prost(message, optional, tag = "3")]
+    pub projection: ::core::option::Option<ComposedRetrievalProjection>,
+    #[prost(message, optional, tag = "4")]
+    pub fusion: ::core::option::Option<ComposedRetrievalFusion>,
+    #[prost(uint32, tag = "5")]
+    pub limit: u32,
+    #[prost(message, optional, tag = "6")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+    #[prost(message, optional, tag = "7")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievalSpec {
-    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1, 2")]
+    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1, 2, 3")]
     pub retrieval: ::core::option::Option<retrieval_spec::Retrieval>,
 }
 /// Nested message and enum types in `RetrievalSpec`.
@@ -8346,6 +8430,8 @@ pub mod retrieval_spec {
         Vector(super::VectorRetrievalSpec),
         #[prost(message, tag = "2")]
         Lexical(super::LexicalRetrievalSpec),
+        #[prost(message, tag = "3")]
+        Composed(super::ComposedRetrievalSpec),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -8366,6 +8452,12 @@ pub struct ExecuteRetrievalRequest {
     /// contains query text or raw vector bytes.
     #[prost(bytes = "vec", tag = "6")]
     pub page_token: ::prost::alloc::vec::Vec<u8>,
+    /// Caller-lowered direct/composed execution ceilings. Profile execution also
+    /// composes these with immutable profile limits.
+    #[prost(message, optional, tag = "7")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VectorRetrievalEvidence {
@@ -8415,6 +8507,47 @@ pub struct LexicalRetrievalEvidence {
     >,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalGraphEvidence {
+    #[prost(string, tag = "1")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalGraphRole", tag = "2")]
+    pub role: i32,
+    #[prost(string, tag = "3")]
+    pub edge_type_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "4")]
+    pub depth: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalResultPathEvidence {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "2")]
+    pub original_rank: u32,
+    #[prost(double, tag = "3")]
+    pub raw_score: f64,
+    #[prost(double, tag = "4")]
+    pub reciprocal_rank_contribution: f64,
+    #[prost(message, optional, tag = "5")]
+    pub source_entity: ::core::option::Option<RetrievalEntityRef>,
+    #[prost(message, optional, tag = "6")]
+    pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
+    #[prost(message, optional, tag = "7")]
+    pub lexical_evidence: ::core::option::Option<LexicalRetrievalEvidence>,
+    #[prost(message, repeated, tag = "8")]
+    pub graph_evidence: ::prost::alloc::vec::Vec<RetrievalGraphEvidence>,
+    #[prost(bool, tag = "9")]
+    pub degraded: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalFusionEvidence {
+    #[prost(enumeration = "ComposedRetrievalFusionAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(uint32, tag = "2")]
+    pub reciprocal_rank_constant: u32,
+    #[prost(string, repeated, tag = "3")]
+    pub contributing_path_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievalResult {
     #[prost(message, optional, tag = "1")]
     pub entity: ::core::option::Option<RetrievalEntityRef>,
@@ -8428,6 +8561,10 @@ pub struct RetrievalResult {
     pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
     #[prost(message, optional, tag = "6")]
     pub lexical_evidence: ::core::option::Option<LexicalRetrievalEvidence>,
+    #[prost(message, repeated, tag = "7")]
+    pub path_evidence: ::prost::alloc::vec::Vec<RetrievalResultPathEvidence>,
+    #[prost(message, optional, tag = "8")]
+    pub fusion_evidence: ::core::option::Option<RetrievalFusionEvidence>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RetrievalCursorEvidence {
@@ -8515,6 +8652,297 @@ pub struct ExplainRetrievalResponse {
     pub resolved_lexical_ranking: ::core::option::Option<
         super::super::common::v1::LexicalRankingConfiguration,
     >,
+    #[prost(string, tag = "12")]
+    pub resolved_search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "13")]
+    pub resolved_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "14")]
+    pub resolved_search_profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "15")]
+    pub resolved_profile_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+}
+/// SearchProfileParameterValue is a strict runtime value for one immutable
+/// profile parameter definition. Query text and vectors are execution-only and
+/// never enter cursors, evidence, cache entries or diagnostics.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileParameterValue {
+    #[prost(oneof = "search_profile_parameter_value::Value", tags = "1, 2")]
+    pub value: ::core::option::Option<search_profile_parameter_value::Value>,
+}
+/// Nested message and enum types in `SearchProfileParameterValue`.
+pub mod search_profile_parameter_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "1")]
+        ScalarOrStructured(::prost_types::Value),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(string, tag = "3")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "5")]
+    pub parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        SearchProfileParameterValue,
+    >,
+    #[prost(string, tag = "6")]
+    pub retrieval_request_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "7")]
+    pub page_size: u32,
+    #[prost(bytes = "vec", tag = "8")]
+    pub page_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "9")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteSearchProfileResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<RetrievalResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<
+        super::super::common::v1::RetrievalReadEvidence,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub execution_statistics: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionStatistics,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub next_page: ::core::option::Option<RetrievalCursorEvidence>,
+    #[prost(string, tag = "5")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(string, tag = "3")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "5")]
+    pub parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        SearchProfileParameterValue,
+    >,
+    #[prost(message, optional, tag = "6")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainSearchProfileResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operators: ::prost::alloc::vec::Vec<RetrievalPlanOperator>,
+    #[prost(message, repeated, tag = "2")]
+    pub preconditions: ::prost::alloc::vec::Vec<RetrievalExecutionPrecondition>,
+    #[prost(message, optional, tag = "3")]
+    pub requested_policy: ::core::option::Option<
+        super::super::common::v1::RetrievalPolicy,
+    >,
+    #[prost(enumeration = "super::super::common::v1::RetrievalFallback", tag = "4")]
+    pub planned_fallback: i32,
+    #[prost(bool, tag = "5")]
+    pub provider_invocation_required_at_execution: bool,
+    #[prost(bool, tag = "6")]
+    pub executable_in_selected_transaction: bool,
+    #[prost(string, tag = "7")]
+    pub resolved_search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub resolved_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "9")]
+    pub resolved_search_profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "10")]
+    pub resolved_profile_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub effective_execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalPathFailurePolicy {
+    Unspecified = 0,
+    Required = 1,
+    AllowDegradation = 2,
+}
+impl ComposedRetrievalPathFailurePolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_UNSPECIFIED",
+            Self::Required => "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_REQUIRED",
+            Self::AllowDegradation => {
+                "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_ALLOW_DEGRADATION"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_UNSPECIFIED" => {
+                Some(Self::Unspecified)
+            }
+            "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_REQUIRED" => Some(Self::Required),
+            "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_ALLOW_DEGRADATION" => {
+                Some(Self::AllowDegradation)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalGraphRole {
+    Unspecified = 0,
+    Constraint = 1,
+    Discovery = 2,
+    Expansion = 3,
+    Refinement = 4,
+}
+impl ComposedRetrievalGraphRole {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_GRAPH_ROLE_UNSPECIFIED",
+            Self::Constraint => "COMPOSED_RETRIEVAL_GRAPH_ROLE_CONSTRAINT",
+            Self::Discovery => "COMPOSED_RETRIEVAL_GRAPH_ROLE_DISCOVERY",
+            Self::Expansion => "COMPOSED_RETRIEVAL_GRAPH_ROLE_EXPANSION",
+            Self::Refinement => "COMPOSED_RETRIEVAL_GRAPH_ROLE_REFINEMENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_CONSTRAINT" => Some(Self::Constraint),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_DISCOVERY" => Some(Self::Discovery),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_EXPANSION" => Some(Self::Expansion),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_REFINEMENT" => Some(Self::Refinement),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalGraphDirection {
+    Unspecified = 0,
+    Outgoing = 1,
+    Incoming = 2,
+    Undirected = 3,
+}
+impl ComposedRetrievalGraphDirection {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNSPECIFIED",
+            Self::Outgoing => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_OUTGOING",
+            Self::Incoming => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_INCOMING",
+            Self::Undirected => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNDIRECTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_OUTGOING" => Some(Self::Outgoing),
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_INCOMING" => Some(Self::Incoming),
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNDIRECTED" => Some(Self::Undirected),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalProjectionTarget {
+    Unspecified = 0,
+    MatchedEntity = 1,
+    TraversalTarget = 2,
+}
+impl ComposedRetrievalProjectionTarget {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_PROJECTION_TARGET_UNSPECIFIED",
+            Self::MatchedEntity => "COMPOSED_RETRIEVAL_PROJECTION_TARGET_MATCHED_ENTITY",
+            Self::TraversalTarget => {
+                "COMPOSED_RETRIEVAL_PROJECTION_TARGET_TRAVERSAL_TARGET"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_PROJECTION_TARGET_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_PROJECTION_TARGET_MATCHED_ENTITY" => {
+                Some(Self::MatchedEntity)
+            }
+            "COMPOSED_RETRIEVAL_PROJECTION_TARGET_TRAVERSAL_TARGET" => {
+                Some(Self::TraversalTarget)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalFusionAlgorithm {
+    Unspecified = 0,
+    WeightedReciprocalRank = 1,
+}
+impl ComposedRetrievalFusionAlgorithm {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_UNSPECIFIED",
+            Self::WeightedReciprocalRank => {
+                "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_WEIGHTED_RECIPROCAL_RANK"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_WEIGHTED_RECIPROCAL_RANK" => {
+                Some(Self::WeightedReciprocalRank)
+            }
+            _ => None,
+        }
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -8536,6 +8964,12 @@ pub enum RetrievalPlanOperatorKind {
     LexicalPhraseMatch = 14,
     LexicalScore = 15,
     LexicalDeltaScan = 16,
+    GraphConstraint = 17,
+    GraphDiscovery = 18,
+    GraphExpansion = 19,
+    ResultProjection = 20,
+    PathDeduplication = 21,
+    WeightedReciprocalRankFusion = 22,
 }
 impl RetrievalPlanOperatorKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -8573,6 +9007,14 @@ impl RetrievalPlanOperatorKind {
             }
             Self::LexicalScore => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_SCORE",
             Self::LexicalDeltaScan => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DELTA_SCAN",
+            Self::GraphConstraint => "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_CONSTRAINT",
+            Self::GraphDiscovery => "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_DISCOVERY",
+            Self::GraphExpansion => "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_EXPANSION",
+            Self::ResultProjection => "RETRIEVAL_PLAN_OPERATOR_KIND_RESULT_PROJECTION",
+            Self::PathDeduplication => "RETRIEVAL_PLAN_OPERATOR_KIND_PATH_DEDUPLICATION",
+            Self::WeightedReciprocalRankFusion => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_WEIGHTED_RECIPROCAL_RANK_FUSION"
+            }
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -8621,6 +9063,20 @@ impl RetrievalPlanOperatorKind {
             "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DELTA_SCAN" => {
                 Some(Self::LexicalDeltaScan)
             }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_CONSTRAINT" => {
+                Some(Self::GraphConstraint)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_DISCOVERY" => Some(Self::GraphDiscovery),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_EXPANSION" => Some(Self::GraphExpansion),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESULT_PROJECTION" => {
+                Some(Self::ResultProjection)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_PATH_DEDUPLICATION" => {
+                Some(Self::PathDeduplication)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_WEIGHTED_RECIPROCAL_RANK_FUSION" => {
+                Some(Self::WeightedReciprocalRankFusion)
+            }
             _ => None,
         }
     }
@@ -8636,9 +9092,9 @@ pub mod retrieval_service_client {
     )]
     use tonic::codegen::*;
     use tonic::codegen::http::Uri;
-    /// RetrievalService owns typed vector and lexical execution plus side-effect-
-    /// free explanation. Composed and Search Profile execution are added only in
-    /// their owning functional phases.
+    /// RetrievalService owns direct, composed and reusable Search Profile execution
+    /// plus side-effect-free explanation. Every form compiles through the same
+    /// planner and bounded executor.
     #[derive(Debug, Clone)]
     pub struct RetrievalServiceClient<T> {
         inner: tonic::client::Grpc<T>,
@@ -8773,6 +9229,64 @@ pub mod retrieval_service_client {
                     GrpcMethod::new(
                         "mycel.client.v1.RetrievalService",
                         "ExplainRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn execute_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExecuteSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExecuteSearchProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn explain_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExplainSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExplainSearchProfile",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -9125,6 +9639,14 @@ pub struct QueryDiagnostics {
     pub executable_in_selected_transaction: bool,
     #[prost(message, optional, tag = "36")]
     pub plan_cache_statistics: ::core::option::Option<QueryPlanCacheStatistics>,
+    #[prost(string, tag = "37")]
+    pub resolved_search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "38")]
+    pub resolved_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "39")]
+    pub resolved_search_profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, repeated, tag = "40")]
+    pub operators: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GraphQuery {
@@ -9466,6 +9988,16 @@ pub struct QueryRetrievalEvidence {
         tag = "2"
     )]
     pub kind: i32,
+    /// Profile retrieval preserves bounded per-path and fusion evidence after
+    /// projection and deduplication. Direct retrieval leaves these fields empty.
+    #[prost(message, repeated, tag = "5")]
+    pub path_evidence: ::prost::alloc::vec::Vec<RetrievalResultPathEvidence>,
+    #[prost(message, optional, tag = "6")]
+    pub fusion_evidence: ::core::option::Option<RetrievalFusionEvidence>,
+    #[prost(string, tag = "7")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
     #[prost(oneof = "query_retrieval_evidence::Evidence", tags = "3, 4")]
     pub evidence: ::core::option::Option<query_retrieval_evidence::Evidence>,
 }

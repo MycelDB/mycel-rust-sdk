@@ -14,6 +14,7 @@ pub mod query;
 pub mod retrieval;
 pub mod retrieval_maintenance;
 pub mod revision;
+pub mod search_profile;
 pub mod semantic;
 mod transport;
 
@@ -85,6 +86,14 @@ pub use retrieval_maintenance::RetrievalMaintenanceWatchOptions;
 pub use revision::{
     exact_read_context, latest_read_context, minimum_read_context, read_only_transaction_context,
     DomainRevision, OpaqueAuthorizationRevision,
+};
+pub use search_profile::{
+    composed_retrieval_request, explain_search_profile_request, search_profile_gql_clause,
+    search_profile_parameter, search_profile_request, search_profile_text_parameter,
+    search_profile_vector_bytes_parameter, search_profile_vector_parameter,
+    ComposedRetrievalOptions, RetrievalExecutionLimitOptions, SearchProfileExecutionOptions,
+    SearchProfilePager, MAXIMUM_PROFILE_EXECUTION_TIME, MAXIMUM_PROFILE_OUTPUT_ROWS,
+    MAXIMUM_PROFILE_RETRIEVAL_PATHS, MAXIMUM_PROFILE_TRAVERSAL_DEPTH,
 };
 
 pub async fn dial(cfg: Config) -> Result<Client> {

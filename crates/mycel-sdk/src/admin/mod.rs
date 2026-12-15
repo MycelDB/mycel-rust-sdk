@@ -26,6 +26,7 @@ use mycel::admin::v1::{
     admin_principal_service_client::AdminPrincipalServiceClient,
     admin_retrieval_maintenance_service_client::AdminRetrievalMaintenanceServiceClient,
     admin_schema_service_client::AdminSchemaServiceClient,
+    admin_search_profile_service_client::AdminSearchProfileServiceClient,
     admin_semantic_maintenance_service_client::AdminSemanticMaintenanceServiceClient,
     admin_semantic_migration_service_client::AdminSemanticMigrationServiceClient,
     admin_semantic_service_client::AdminSemanticServiceClient,
@@ -191,6 +192,7 @@ pub struct AdminClient {
     pub cluster: AdminClusterServiceClient<AuthenticatedService>,
     pub indexes: AdminIndexServiceClient<AuthenticatedService>,
     pub retrieval_maintenance: AdminRetrievalMaintenanceServiceClient<AuthenticatedService>,
+    pub search_profiles: AdminSearchProfileServiceClient<AuthenticatedService>,
 
     channel: Channel,
     tokens: TokenSource,
@@ -319,6 +321,10 @@ impl AdminClient {
                 interceptor.clone(),
             ),
             retrieval_maintenance: AdminRetrievalMaintenanceServiceClient::with_interceptor(
+                channel.clone(),
+                interceptor.clone(),
+            ),
+            search_profiles: AdminSearchProfileServiceClient::with_interceptor(
                 channel.clone(),
                 interceptor,
             ),

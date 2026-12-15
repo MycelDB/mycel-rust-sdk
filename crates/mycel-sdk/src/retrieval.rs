@@ -344,6 +344,7 @@ fn build_request(
         retrieval_request_id: options.retrieval_request_id.trim().into(),
         page_size: options.page_size,
         page_token: Vec::new(),
+        execution_limits: None,
     })
 }
 
@@ -467,6 +468,7 @@ pub fn lexical_request(options: LexicalRetrievalOptions) -> Result<ExecuteRetrie
         retrieval_request_id: options.retrieval_request_id.trim().into(),
         page_size: options.page_size,
         page_token: Vec::new(),
+        execution_limits: None,
     })
 }
 
@@ -595,6 +597,7 @@ impl RetrievalPager {
                 retrieval_request_id: String::new(),
                 page_size: self.first.page_size,
                 page_token: self.next.clone(),
+                execution_limits: None,
             }
         };
         let response = client.execute_retrieval(request).await?;
