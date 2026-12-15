@@ -81,12 +81,12 @@ impl AdminClient {
         let selected_item_ids = normalize_item_ids(selected_item_ids)?;
         let response = self
             .authenticated_call(|client| {
-                let request = PlanRetrievalStorageActionRequest {
-                    scope: Some(scope.clone()),
-                    action: action as i32,
-                    inventory_digest: inspection.inventory_digest.clone(),
-                    selected_item_ids: selected_item_ids.clone(),
-                };
+                let request = storage_plan_request(
+                    &scope,
+                    action,
+                    &inspection.inventory_digest,
+                    &selected_item_ids,
+                );
                 Box::pin(async move {
                     client
                         .retrieval_storage
@@ -137,19 +137,9 @@ impl AdminClient {
                 ));
             }
         }
-        let scope = plan.scope.clone().expect("validated plan scope");
         let response = self
             .authenticated_call(|client| {
-                let request = ApplyRetrievalStorageActionRequest {
-                    scope: Some(scope.clone()),
-                    plan_id: plan.plan_id.clone(),
-                    plan_digest: plan.plan_digest.clone(),
-                    confirmation_token: plan.confirmation_token.clone(),
-                    verified_backup_set_id: options.verified_backup_set_id.trim().to_owned(),
-                    acknowledge_external_data_cannot_be_regenerated: options
-                        .acknowledge_external_data_cannot_be_regenerated,
-                    idempotency_key: options.idempotency_key.trim().to_owned(),
-                };
+                let request = storage_apply_request(plan, &options);
                 Box::pin(async move {
                     client
                         .retrieval_storage
@@ -365,6 +355,36 @@ fn validate_scope(scope: &ResourceScope) -> Result<()> {
     Ok(())
 }
 
+fn storage_plan_request(
+    scope: &ResourceScope,
+    action: RetrievalStorageAction,
+    inventory_digest: &[u8],
+    selected_item_ids: &[String],
+) -> PlanRetrievalStorageActionRequest {
+    PlanRetrievalStorageActionRequest {
+        scope: Some(scope.clone()),
+        action: action as i32,
+        inventory_digest: inventory_digest.to_vec(),
+        selected_item_ids: selected_item_ids.to_vec(),
+    }
+}
+
+fn storage_apply_request(
+    plan: &RetrievalStorageActionPlan,
+    options: &RetrievalStorageApplyOptions,
+) -> ApplyRetrievalStorageActionRequest {
+    ApplyRetrievalStorageActionRequest {
+        scope: plan.scope.clone(),
+        plan_id: plan.plan_id.clone(),
+        plan_digest: plan.plan_digest.clone(),
+        confirmation_token: plan.confirmation_token.clone(),
+        verified_backup_set_id: options.verified_backup_set_id.trim().to_owned(),
+        acknowledge_external_data_cannot_be_regenerated: options
+            .acknowledge_external_data_cannot_be_regenerated,
+        idempotency_key: options.idempotency_key.trim().to_owned(),
+    }
+}
+
 fn validate_plan_evidence(plan: &RetrievalStorageActionPlan) -> Result<()> {
     let scope = plan
         .scope
@@ -438,6 +458,76 @@ mod tests {
             }),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn phase13_fixture_preserves_storage_evidence_without_synthesis() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/testdata/phase13_sdk_interoperability_v1.json"
+        ))
+        .expect("fixture");
+        let evidence = &fixture["maintenanceStorageEvidence"];
+        let scope = ResourceScope {
+            space_id: evidence["scope"]["spaceId"].as_str().unwrap().to_owned(),
+            domain_id: evidence["scope"]["domainId"].as_str().unwrap().to_owned(),
+        };
+        let inventory_digest = fixture_bytes(&evidence["inventoryDigestBytes"]);
+        let selected_item_ids: Vec<String> = evidence["selectedItemIds"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|value| value.as_str().unwrap().to_owned())
+            .collect();
+        let plan_request = storage_plan_request(
+            &scope,
+            RetrievalStorageAction::try_from(evidence["action"].as_i64().unwrap() as i32).unwrap(),
+            &inventory_digest,
+            &selected_item_ids,
+        );
+        let plan_digest = fixture_bytes(&evidence["planDigestBytes"]);
+        let confirmation_token = fixture_bytes(&evidence["confirmationTokenBytes"]);
+        let plan = RetrievalStorageActionPlan {
+            scope: Some(scope),
+            plan_id: evidence["planId"].as_str().unwrap().to_owned(),
+            inventory_digest: inventory_digest.clone(),
+            plan_digest: plan_digest.clone(),
+            confirmation_token: confirmation_token.clone(),
+            applicable: true,
+            ..Default::default()
+        };
+        let apply = &evidence["apply"];
+        let apply_request = storage_apply_request(
+            &plan,
+            &RetrievalStorageApplyOptions {
+                idempotency_key: apply["idempotencyKey"].as_str().unwrap().to_owned(),
+                verified_backup_set_id: apply["verifiedBackupSetId"].as_str().unwrap().to_owned(),
+                acknowledge_external_data_cannot_be_regenerated: apply
+                    ["acknowledgeExternalDataCannotBeRegenerated"]
+                    .as_bool()
+                    .unwrap(),
+            },
+        );
+        let expected = &evidence["expected"];
+        assert_eq!(plan_request.inventory_digest, inventory_digest);
+        assert_eq!(plan_request.selected_item_ids, selected_item_ids);
+        assert_eq!(apply_request.plan_id, plan.plan_id);
+        assert_eq!(apply_request.plan_digest, plan_digest);
+        assert_eq!(apply_request.confirmation_token, confirmation_token);
+        assert_eq!(expected["inventoryDigestPreserved"].as_bool(), Some(true));
+        assert_eq!(expected["selectedItemOrderPreserved"].as_bool(), Some(true));
+        assert_eq!(expected["planIdPreserved"].as_bool(), Some(true));
+        assert_eq!(expected["planDigestPreserved"].as_bool(), Some(true));
+        assert_eq!(expected["confirmationTokenPreserved"].as_bool(), Some(true));
+        assert_eq!(expected["evidenceSynthesizedBySdk"].as_bool(), Some(false));
+    }
+
+    fn fixture_bytes(value: &serde_json::Value) -> Vec<u8> {
+        value
+            .as_array()
+            .expect("byte array")
+            .iter()
+            .map(|entry| entry.as_u64().expect("byte") as u8)
+            .collect()
     }
 
     #[test]
