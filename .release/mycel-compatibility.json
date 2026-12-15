@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
   "component": "mycel-rust-sdk",
-  "component_release": "v0.26.0",
-  "source_revision": "045e82281aef820debde308e83f73abb7a1b3706",
-  "mycel_api_line": "0.26",
+  "component_release": "v0.27.0",
+  "source_revision": "70bf4a9639534615ac74a1f674b785783e75ae3e",
+  "mycel_api_line": "0.27",
   "supported_daemon_api_lines": [
-    "0.25",
-    "0.26"
+    "0.27"
   ],
   "incompatible_daemon_api_lines": [
     {
@@ -35,7 +34,23 @@
         "repository-only-backup-api-v1",
         "deployment-wide-backup-api-v1"
       ]
+    },
+    {
+      "line": "0.25",
+      "contracts": [
+        "retrieval-service-v1",
+        "managed-catalog-v1",
+        "obsolete-semantic-surface-removal-v1"
+      ]
+    },
+    {
+      "line": "0.26",
+      "contracts": [
+        "retrieval-service-v1",
+        "managed-catalog-v1",
+        "obsolete-semantic-surface-removal-v1"
+      ]
     }
   ],
-  "published_at": "2026-12-14T18:19:04Z"
+  "published_at": "2026-12-15T23:13:12Z"
 }

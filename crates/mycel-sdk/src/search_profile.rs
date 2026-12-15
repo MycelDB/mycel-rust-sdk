@@ -449,12 +449,8 @@ pub fn composed_retrieval_request(
         }
         path.path_id = path.path_id.trim().into();
         match path.retrieval.as_mut() {
-            Some(composed_retrieval_path::Retrieval::Vector(value)) => {
-                value.policy = Some(policy.clone())
-            }
-            Some(composed_retrieval_path::Retrieval::Lexical(value)) => {
-                value.policy = Some(policy.clone())
-            }
+            Some(composed_retrieval_path::Retrieval::Vector(value)) => value.policy = Some(policy),
+            Some(composed_retrieval_path::Retrieval::Lexical(value)) => value.policy = Some(policy),
             None => unreachable!(),
         }
     }
@@ -490,7 +486,7 @@ pub fn composed_retrieval_request(
         fusion: options.fusion,
         limit: options.limit,
         policy: Some(policy),
-        execution_limits: options.execution_limits.clone(),
+        execution_limits: options.execution_limits,
     };
     Ok(ExecuteRetrievalRequest {
         scope: Some(options.scope),

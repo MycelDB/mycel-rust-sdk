@@ -553,10 +553,8 @@ pub fn usage_admission_reason(err: &(dyn StdError + 'static)) -> Option<&'static
 }
 
 fn auth_session_invalid_reason_direct(err: &(dyn StdError + 'static)) -> Option<&'static str> {
-    if let Some(sdk) = err.downcast_ref::<Error>() {
-        if let Error::Status(status) = sdk {
-            return auth_session_invalid_reason_for_status(status);
-        }
+    if let Some(Error::Status(status)) = err.downcast_ref::<Error>() {
+        return auth_session_invalid_reason_for_status(status);
     }
     err.downcast_ref::<tonic::Status>()
         .and_then(auth_session_invalid_reason_for_status)
@@ -578,10 +576,8 @@ fn auth_session_invalid_reason_for_status(status: &tonic::Status) -> Option<&'st
 }
 
 fn backup_quiesce_reason_direct(err: &(dyn StdError + 'static)) -> Option<&'static str> {
-    if let Some(sdk) = err.downcast_ref::<Error>() {
-        if let Error::Status(status) = sdk {
-            return backup_quiesce_reason_for_status(status);
-        }
+    if let Some(Error::Status(status)) = err.downcast_ref::<Error>() {
+        return backup_quiesce_reason_for_status(status);
     }
     err.downcast_ref::<tonic::Status>()
         .and_then(backup_quiesce_reason_for_status)
@@ -607,10 +603,8 @@ fn backup_quiesce_reason_for_status(status: &tonic::Status) -> Option<&'static s
 }
 
 fn usage_admission_reason_direct(err: &(dyn StdError + 'static)) -> Option<&'static str> {
-    if let Some(sdk) = err.downcast_ref::<Error>() {
-        if let Error::Status(status) = sdk {
-            return usage_admission_reason_for_status(status);
-        }
+    if let Some(Error::Status(status)) = err.downcast_ref::<Error>() {
+        return usage_admission_reason_for_status(status);
     }
     err.downcast_ref::<tonic::Status>()
         .and_then(usage_admission_reason_for_status)

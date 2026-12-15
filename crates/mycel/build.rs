@@ -79,7 +79,7 @@ fn stamp_generated_headers(out_dir: &Path) -> Result<(), Box<dyn std::error::Err
     for entry in fs::read_dir(out_dir)? {
         let entry = entry?;
         let path = entry.path();
-        if path.extension().map_or(true, |ext| ext != "rs") {
+        if path.extension().is_none_or(|ext| ext != "rs") {
             continue;
         }
         let contents = fs::read_to_string(&path)?;
