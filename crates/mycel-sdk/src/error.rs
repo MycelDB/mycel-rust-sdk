@@ -989,6 +989,72 @@ mod tests {
     }
 
     #[test]
+    fn phase13_interoperability_fixture_preserves_structured_error_wire_shape() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/testdata/phase13_sdk_interoperability_v1.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            fixture["contract"].as_str(),
+            Some("semantic-refactoring-phase13-sdk-interoperability-v1")
+        );
+        let wire = &fixture["structuredError"];
+        assert_eq!(
+            wire["grpcCode"].as_i64(),
+            Some(tonic::Code::ResourceExhausted as i64)
+        );
+        let status = tonic::Status::with_details(
+            tonic::Code::ResourceExhausted,
+            wire["message"].as_str().unwrap(),
+            phase13_fixture_bytes(&wire["statusDetailsBytes"]).into(),
+        );
+        let parsed = structured_error(&Error::from(status)).unwrap();
+        let expected = &wire["expected"];
+        assert_eq!(parsed.code, tonic::Code::ResourceExhausted);
+        assert_eq!(parsed.reason, expected["reason"].as_str().unwrap());
+        assert_eq!(parsed.domain, expected["domain"].as_str().unwrap());
+        assert_eq!(
+            parsed.retry_disposition as i32,
+            expected["retryDisposition"].as_i64().unwrap() as i32
+        );
+        assert_eq!(
+            parsed.resource_type,
+            expected["resourceType"].as_str().unwrap()
+        );
+        assert_eq!(parsed.resource_id, expected["resourceId"].as_str().unwrap());
+        assert_eq!(
+            parsed.revision.as_ref().unwrap().revision,
+            expected["revision"].as_str().unwrap()
+        );
+        let retrieval = parsed.retrieval.as_ref().unwrap();
+        assert_eq!(
+            retrieval.requested_coverage as i32,
+            expected["requestedCoverage"].as_i64().unwrap() as i32
+        );
+        assert_eq!(
+            retrieval.searchable_revision.as_ref().unwrap().revision,
+            expected["searchableRevision"].as_str().unwrap()
+        );
+        let limit = parsed.limit.as_ref().unwrap();
+        assert_eq!(limit.limit_name, expected["limitName"].as_str().unwrap());
+        assert_eq!(limit.requested, expected["requested"].as_str().unwrap());
+        assert_eq!(
+            limit.effective_limit,
+            expected["effectiveLimit"].as_str().unwrap()
+        );
+        assert_eq!(limit.unit, expected["unit"].as_str().unwrap());
+    }
+
+    fn phase13_fixture_bytes(value: &serde_json::Value) -> Vec<u8> {
+        value
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|value| u8::try_from(value.as_u64().unwrap()).unwrap())
+            .collect()
+    }
+
+    #[test]
     fn structured_error_preserves_phase5_typed_details() {
         let info = ErrorInfo {
             reason: "COVERAGE_MEMORY_LIMIT_EXCEEDED".into(),

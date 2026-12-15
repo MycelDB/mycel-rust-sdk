@@ -586,24 +586,28 @@ impl RetrievalPager {
         if self.done {
             return Err(Error::Message("retrieval pagination is complete".into()));
         }
-        let first_call = !self.started;
-        let request = if first_call {
-            self.first.clone()
-        } else {
-            ExecuteRetrievalRequest {
-                scope: self.first.scope.clone(),
-                read_context: self.first.read_context.clone(),
-                retrieval: None,
-                retrieval_request_id: String::new(),
-                page_size: self.first.page_size,
-                page_token: self.next.clone(),
-                execution_limits: None,
-            }
-        };
-        let response = client.execute_retrieval(request).await?;
-        if first_call {
-            self.started = true;
+        let response = client.execute_retrieval(self.next_request()).await?;
+        self.record_response(&response)?;
+        Ok(response)
+    }
+
+    fn next_request(&self) -> ExecuteRetrievalRequest {
+        if !self.started {
+            return self.first.clone();
         }
+        ExecuteRetrievalRequest {
+            scope: self.first.scope.clone(),
+            read_context: self.first.read_context.clone(),
+            retrieval: None,
+            retrieval_request_id: String::new(),
+            page_size: self.first.page_size,
+            page_token: self.next.clone(),
+            execution_limits: None,
+        }
+    }
+
+    fn record_response(&mut self, response: &ExecuteRetrievalResponse) -> Result<()> {
+        self.started = true;
         self.first.retrieval = None;
         self.first.retrieval_request_id.clear();
         match response
@@ -625,7 +629,7 @@ impl RetrievalPager {
                 self.done = true;
             }
         }
-        Ok(response)
+        Ok(())
     }
 }
 
@@ -778,6 +782,70 @@ mod tests {
             .unwrap()
             .retrieval
             .is_some());
+    }
+
+    #[test]
+    fn phase13_interoperability_fixture_preserves_opaque_continuation() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/testdata/phase13_sdk_interoperability_v1.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            fixture["contract"].as_str(),
+            Some("semantic-refactoring-phase13-sdk-interoperability-v1")
+        );
+        let continuation = &fixture["continuation"];
+        let token = fixture_bytes(&continuation["tokenBytes"]);
+        let mut opts = options();
+        opts.scope.space_id = continuation["scope"]["spaceId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        opts.scope.domain_id = continuation["scope"]["domainId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        opts.page_size = continuation["pageSize"].as_u64().unwrap() as u32;
+        let mut request =
+            natural_language_request(opts, "must-not-be-repeated", "definition-1", "profile-1")
+                .unwrap();
+        request.execution_limits = Some(mycel::common::v1::RetrievalExecutionLimits::default());
+        let mut pager = RetrievalPager::new(request).unwrap();
+        pager
+            .record_response(&ExecuteRetrievalResponse {
+                next_page: Some(mycel::client::v1::RetrievalCursorEvidence {
+                    token: token.clone(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            })
+            .unwrap();
+        let next = pager.next_request();
+        assert_eq!(
+            next.scope.as_ref().unwrap().space_id,
+            continuation["scope"]["spaceId"].as_str().unwrap()
+        );
+        assert_eq!(
+            next.scope.as_ref().unwrap().domain_id,
+            continuation["scope"]["domainId"].as_str().unwrap()
+        );
+        assert_eq!(
+            next.page_size,
+            continuation["pageSize"].as_u64().unwrap() as u32
+        );
+        assert_eq!(next.page_token, token);
+        assert!(next.retrieval.is_none());
+        assert!(next.retrieval_request_id.is_empty());
+        assert!(next.execution_limits.is_none());
+    }
+
+    fn fixture_bytes(value: &serde_json::Value) -> Vec<u8> {
+        value
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|value| u8::try_from(value.as_u64().unwrap()).unwrap())
+            .collect()
     }
 
     #[test]
