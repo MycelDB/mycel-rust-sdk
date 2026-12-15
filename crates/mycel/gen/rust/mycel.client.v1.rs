@@ -8002,6 +8002,61 @@ pub mod retrieval_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetQueryCapabilitiesRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct GetQueryCapabilitiesResponse {
+    /// Absent if bounded predicate negation is unavailable for this transaction.
+    #[prost(message, optional, tag = "1")]
+    pub bounded_predicate_negation: ::core::option::Option<BoundedPredicateNegation>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct BoundedPredicateNegation {
+    /// Maximum size of the exact node ID universe considered by the planner;
+    /// independent of page size and query result limits.
+    #[prost(int32, tag = "1")]
+    pub max_node_ids: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteBoundedQueryRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub query: ::core::option::Option<GraphQuery>,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Opaque continuation for the same query and transaction.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteBoundedQueryResponse {
+    #[prost(message, optional, tag = "1")]
+    pub result: ::core::option::Option<QueryResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+    #[prost(message, optional, tag = "3")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainBoundedQueryRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub query: ::core::option::Option<GraphQuery>,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainBoundedQueryResponse {
+    #[prost(message, optional, tag = "1")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExecuteQueryRequest {
     #[prost(string, tag = "1")]
     pub transaction_id: ::prost::alloc::string::String,
@@ -8440,7 +8495,7 @@ pub struct DepthSpec {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Expr {
-    #[prost(oneof = "expr::Expr", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
+    #[prost(oneof = "expr::Expr", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12")]
     pub expr: ::core::option::Option<expr::Expr>,
 }
 /// Nested message and enum types in `Expr`.
@@ -8467,6 +8522,9 @@ pub mod expr {
         StringPredicate(super::StringPredicateExpr),
         #[prost(message, tag = "10")]
         Text(super::TextSearchExpr),
+        /// Only valid in ExecuteBoundedQuery and ExplainBoundedQuery.
+        #[prost(message, tag = "12")]
+        Not(::prost::alloc::boxed::Box<super::NotExpr>),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -8495,6 +8553,15 @@ pub struct AndExpr {
 pub struct OrExpr {
     #[prost(message, repeated, tag = "1")]
     pub exprs: ::prost::alloc::vec::Vec<Expr>,
+}
+/// NotExpr inverts the match result of exactly one required child predicate
+/// within a proven bounded set of visible nodes. It does not change inequality
+/// semantics: NOT(property_equals) also matches a missing property, whereas
+/// GQL != requires both operands to be present.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NotExpr {
+    #[prost(message, optional, boxed, tag = "1")]
+    pub expr: ::core::option::Option<::prost::alloc::boxed::Box<Expr>>,
 }
 /// HasTagExpr matches nodes whose user properties include the tag. The daemon
 /// applies Mycel tag normalization rules before evaluating the predicate.
@@ -9384,6 +9451,99 @@ pub mod query_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("mycel.client.v1.QueryService", "ExecuteGQLScript"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// GetQueryCapabilities advertises optional query features for the authorized
+        /// transaction. Availability does not imply that every query can be planned.
+        pub async fn get_query_capabilities(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetQueryCapabilitiesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetQueryCapabilitiesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/GetQueryCapabilities",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.QueryService",
+                        "GetQueryCapabilities",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExecuteBoundedQuery executes a structured read using the bounded predicate
+        /// negation contract. Never retry this request through ExecuteQuery: older
+        /// servers can ignore the unknown negation arm of Expr.
+        pub async fn execute_bounded_query(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteBoundedQueryRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteBoundedQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExecuteBoundedQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.QueryService",
+                        "ExecuteBoundedQuery",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExplainBoundedQuery checks the same bounded plan without reading graph data.
+        pub async fn explain_bounded_query(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainBoundedQueryRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainBoundedQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExplainBoundedQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.QueryService",
+                        "ExplainBoundedQuery",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
