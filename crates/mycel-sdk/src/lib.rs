@@ -16,7 +16,6 @@ pub mod retrieval_maintenance;
 pub mod retrieval_storage;
 pub mod revision;
 pub mod search_profile;
-pub mod semantic;
 mod transport;
 
 pub use auth::TokenSource;

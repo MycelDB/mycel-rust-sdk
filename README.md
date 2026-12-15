@@ -13,7 +13,7 @@ This SDK mirrors the Go SDK shape:
 - operator/admin login, refresh, and logout helpers
 - automatic access-token refresh for SDK convenience methods, with one retry on expired-token `Unauthenticated`
 - bearer-token metadata injection
-- generated Admin and Client service clients from the language-independent `mycel-api` protobuf contracts, including lexical Search and admin lexical maintenance clients
+- generated Admin and Client service clients from the language-independent `mycel-api` protobuf contracts, including shared retrieval, Search Profile, inference and retrieval-maintenance clients
 - call timeout helpers
 - session/transaction helpers
 - thin graph/query convenience methods
@@ -36,58 +36,15 @@ Use a daemon line listed as supported for the SDK version below. A successful gR
 | `v0.23.x` | `v0.23` | `v0.23.x` | Required for semantic projection consistency policies and per-channel freshness diagnostics. |
 | `v0.24.x` | `v0.24` | `v0.24.x` | Required for production backup/restore operations, backup observability, restored-derived readiness, usage accounting, and usage admission helpers. |
 | `v0.25.x` | `v0.25` | `v0.25.x` | Repository-backed backup sets are the only public backup model; local backup helpers and cluster-specific backup helper names were removed. |
-| `v0.26.x` | `v0.26` | `v0.25.x`, `v0.26.x` | The wire contract is unchanged. The existing usage helpers can read `graph.logical_bytes` from a daemon that supports the metric. |
+| `v0.26.x` | `v0.26` | `v0.25.x`, `v0.26.x` | Last compatibility line exposing direct semantic, legacy search and intelligence-access clients. |
+| `v0.27.x` | Phase 12 | Phase 12 only | Breaking removal line. Use retrieval, Search Profile, query, inference and retrieval-maintenance clients. v0.26 daemons are incompatible. |
 
 Machine-readable compatibility metadata is published at [`.release/mycel-compatibility.json`](.release/mycel-compatibility.json). Deployment tooling must fail closed for missing or unknown metadata/schema versions, unknown daemon lines, or contradictory compatibility declarations.
 
-### Migrating semantic trigger events to v0.21
-
-Mycel API v0.21 replaced free-form trigger strings with `SemanticTriggerEventType`. Prost stores repeated enum fields as `Vec<i32>`, so callers must cast generated enum variants rather than placing strings into field 1:
-
-```rust
-use mycel_sdk::proto::admin::v1::{
-    SemanticTriggerEventType,
-    SemanticTriggerPolicy,
-};
-
-let trigger = SemanticTriggerPolicy {
-    events: vec![
-        SemanticTriggerEventType::NodeCreated as i32,
-        SemanticTriggerEventType::NodeUpdated as i32,
-        SemanticTriggerEventType::EdgeCreated as i32,
-        SemanticTriggerEventType::EdgeDeleted as i32,
-    ],
-    labels: vec!["Note".to_string()],
-    debounce: "30s".to_string(),
-};
-```
-
-Supported explicit variants are:
-
-- `SemanticTriggerEventType::Changed`
-- `SemanticTriggerEventType::NodeCreated`
-- `SemanticTriggerEventType::NodeUpdated`
-- `SemanticTriggerEventType::NodeDeleted`
-- `SemanticTriggerEventType::EdgeChanged`
-- `SemanticTriggerEventType::EdgeCreated`
-- `SemanticTriggerEventType::EdgeUpdated`
-- `SemanticTriggerEventType::EdgeDeleted`
-
-`SemanticTriggerEventType::Unspecified` and unknown numeric values are invalid. An empty event vector asks the daemon to apply its documented `Changed` default.
-
-### Read-only daemon compatibility check
-
-The focused daemon test validates an in-memory typed v0.21 rule against an existing authorized space/domain and verifies that the wire-equivalent legacy value `110` is rejected. It performs no semantic-rule mutation:
-
-```sh
-MYCEL_V021_COMPAT_SPACE_ID=<space-uuid> \
-MYCEL_V021_COMPAT_DOMAIN_ID=<domain-uuid> \
-MYCELD_GRPC_ADDR=127.0.0.1:9091 \
-MYCEL_ACCESS_TOKEN=<operator-token> \
-cargo test -p mycel-sdk v021_semantic_trigger_compatibility_against_daemon -- --nocapture
-```
-
-The space/domain must already exist in a disposable or approved test environment, and the supplied operator must have semantic-management authority for that scope. Do not run this check against shared staging unless separately approved.
+Phase 12 intentionally removes the generated direct semantic, legacy search,
+lexical-maintenance, semantic-maintenance/migration and intelligence-access
+clients. Migrate to the replacement clients before upgrading; the SDK does not
+provide compatibility aliases or request translation.
 
 ## Distribution
 
@@ -98,7 +55,7 @@ explicit policy and release change. Consumers should pin the Git tag or use a
 checked-out path dependency; Mycel Console uses the latter. For example:
 
 ```toml
-mycel-sdk = { git = "https://github.com/MycelDB/mycel-rust-sdk.git", tag = "v0.26.0" }
+mycel-sdk = { git = "https://github.com/MycelDB/mycel-rust-sdk.git", tag = "v0.27.0" }
 ```
 
 ## Crates
@@ -110,7 +67,7 @@ mycel-sdk = { git = "https://github.com/MycelDB/mycel-rust-sdk.git", tag = "v0.2
 
 Generated Rust protobuf/gRPC bindings are committed under `crates/mycel/gen/rust/` so tagged crate releases are self-contained. Normal `cargo build` and `cargo test` use the committed generated files and do not require a `mycel-api` checkout.
 
-The current development line is aligned with `mycel-api` `v0.26.0`.
+The current development line is aligned with the Phase 12 API submodule revision recorded in this repository.
 
 To regenerate bindings, use a matching `mycel-api` checkout and run:
 
@@ -390,37 +347,6 @@ let _ = response.diagnostics.and_then(|diagnostics| diagnostics.plan_cache_stati
 ```
 
 Use `query_vector_parameter` or `query_vector_bytes_parameter` for canonical typed vectors. `structured_error` exposes stable resource-exhaustion reasons and limit evidence.
-
-Direct semantic search supports typed hard-eligibility filters and opaque continuation tokens from Mycel API/daemon v0.21.0 or later:
-
-```rust
-use mycel_sdk::{
-    proto::client::v1::SemanticSearchRequest,
-    semantic::{string_value, SemanticEligibilityFilterBuilder},
-};
-
-let filter = SemanticEligibilityFilterBuilder::new()
-    .require_label("Article")
-    .equal("status", string_value("published"))
-    .missing("deleted_at")
-    .build();
-let mut request = SemanticSearchRequest {
-    space_id,
-    domain_id,
-    query: "raft recovery".into(),
-    limit: 25,
-    filter: Some(filter),
-    ..Default::default()
-};
-let page = client.semantic_search(request.clone()).await?;
-if !page.next_page_token.is_empty() {
-    request.page_token = Some(page.next_page_token);
-    let next_page = client.semantic_search(request).await?;
-    let _ = next_page;
-}
-```
-
-Continuation tokens are request- and visibility-bound. Keep them opaque, preserve every result-affecting request field, and surface stale or mismatched-token errors instead of silently restarting pagination. `semantic::null_value()` represents explicit protobuf null; use the `missing` predicate for an absent key.
 
 Graph changes can be watched with `GraphChangeService.WatchGraphChanges` through the SDK helper. Persist the last processed `event.revision` and use it as `after_revision` when reconnecting:
 
