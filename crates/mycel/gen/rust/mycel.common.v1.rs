@@ -199,6 +199,9 @@ pub enum Capability {
     SearchProfileRead = 325,
     SearchProfileManage = 326,
     SearchProfileExecute = 327,
+    /// Retrieval-storage inspection and apply capabilities.
+    RetrievalStorageInspect = 328,
+    RetrievalStorageApply = 329,
 }
 impl Capability {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -296,6 +299,8 @@ impl Capability {
             Self::SearchProfileRead => "CAPABILITY_SEARCH_PROFILE_READ",
             Self::SearchProfileManage => "CAPABILITY_SEARCH_PROFILE_MANAGE",
             Self::SearchProfileExecute => "CAPABILITY_SEARCH_PROFILE_EXECUTE",
+            Self::RetrievalStorageInspect => "CAPABILITY_RETRIEVAL_STORAGE_INSPECT",
+            Self::RetrievalStorageApply => "CAPABILITY_RETRIEVAL_STORAGE_APPLY",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -400,6 +405,8 @@ impl Capability {
             "CAPABILITY_SEARCH_PROFILE_READ" => Some(Self::SearchProfileRead),
             "CAPABILITY_SEARCH_PROFILE_MANAGE" => Some(Self::SearchProfileManage),
             "CAPABILITY_SEARCH_PROFILE_EXECUTE" => Some(Self::SearchProfileExecute),
+            "CAPABILITY_RETRIEVAL_STORAGE_INSPECT" => Some(Self::RetrievalStorageInspect),
+            "CAPABILITY_RETRIEVAL_STORAGE_APPLY" => Some(Self::RetrievalStorageApply),
             _ => None,
         }
     }
