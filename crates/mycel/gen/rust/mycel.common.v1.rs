@@ -195,6 +195,13 @@ pub enum Capability {
     RetrievalExplain = 322,
     RetrievalMaintenanceRead = 323,
     RetrievalMaintenanceManage = 324,
+    /// Reusable Search Profile catalog and execution capabilities.
+    SearchProfileRead = 325,
+    SearchProfileManage = 326,
+    SearchProfileExecute = 327,
+    /// Retrieval-storage inspection and apply capabilities.
+    RetrievalStorageInspect = 328,
+    RetrievalStorageApply = 329,
 }
 impl Capability {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -289,6 +296,11 @@ impl Capability {
             Self::RetrievalExplain => "CAPABILITY_RETRIEVAL_EXPLAIN",
             Self::RetrievalMaintenanceRead => "CAPABILITY_RETRIEVAL_MAINTENANCE_READ",
             Self::RetrievalMaintenanceManage => "CAPABILITY_RETRIEVAL_MAINTENANCE_MANAGE",
+            Self::SearchProfileRead => "CAPABILITY_SEARCH_PROFILE_READ",
+            Self::SearchProfileManage => "CAPABILITY_SEARCH_PROFILE_MANAGE",
+            Self::SearchProfileExecute => "CAPABILITY_SEARCH_PROFILE_EXECUTE",
+            Self::RetrievalStorageInspect => "CAPABILITY_RETRIEVAL_STORAGE_INSPECT",
+            Self::RetrievalStorageApply => "CAPABILITY_RETRIEVAL_STORAGE_APPLY",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -390,6 +402,11 @@ impl Capability {
             "CAPABILITY_RETRIEVAL_MAINTENANCE_MANAGE" => {
                 Some(Self::RetrievalMaintenanceManage)
             }
+            "CAPABILITY_SEARCH_PROFILE_READ" => Some(Self::SearchProfileRead),
+            "CAPABILITY_SEARCH_PROFILE_MANAGE" => Some(Self::SearchProfileManage),
+            "CAPABILITY_SEARCH_PROFILE_EXECUTE" => Some(Self::SearchProfileExecute),
+            "CAPABILITY_RETRIEVAL_STORAGE_INSPECT" => Some(Self::RetrievalStorageInspect),
+            "CAPABILITY_RETRIEVAL_STORAGE_APPLY" => Some(Self::RetrievalStorageApply),
             _ => None,
         }
     }
@@ -634,6 +651,12 @@ pub struct TypedParameterDefinition {
     pub maximum_number: f64,
     #[prost(uint32, tag = "11")]
     pub maximum_length: u32,
+    /// Vector parameters have no persisted default or allowed values. Their exact
+    /// immutable embedding-type contract is structural profile metadata.
+    #[prost(string, tag = "12")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "13")]
+    pub embedding_type_fingerprint: ::prost::alloc::vec::Vec<u8>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ParameterValue {
@@ -776,6 +799,7 @@ pub enum ParameterValueType {
     Number = 3,
     Boolean = 4,
     StringList = 5,
+    TypedVector = 6,
 }
 impl ParameterValueType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -790,6 +814,7 @@ impl ParameterValueType {
             Self::Number => "PARAMETER_VALUE_TYPE_NUMBER",
             Self::Boolean => "PARAMETER_VALUE_TYPE_BOOLEAN",
             Self::StringList => "PARAMETER_VALUE_TYPE_STRING_LIST",
+            Self::TypedVector => "PARAMETER_VALUE_TYPE_TYPED_VECTOR",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -801,6 +826,7 @@ impl ParameterValueType {
             "PARAMETER_VALUE_TYPE_NUMBER" => Some(Self::Number),
             "PARAMETER_VALUE_TYPE_BOOLEAN" => Some(Self::Boolean),
             "PARAMETER_VALUE_TYPE_STRING_LIST" => Some(Self::StringList),
+            "PARAMETER_VALUE_TYPE_TYPED_VECTOR" => Some(Self::TypedVector),
             _ => None,
         }
     }
@@ -821,6 +847,15 @@ pub struct CoverageBudget {
     pub maximum_working_memory_bytes: ::core::option::Option<u64>,
     #[prost(message, optional, tag = "6")]
     pub maximum_wait: ::core::option::Option<::prost_types::Duration>,
+    /// Lexical catch-up analyzes only currently authorized source documents.
+    /// Defaults and hard ceilings are enforced by server policy; callers may only
+    /// lower them.
+    #[prost(uint64, optional, tag = "7")]
+    pub maximum_query_local_lexical_documents: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub maximum_lexical_source_bytes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub maximum_lexical_fallback_documents: ::core::option::Option<u64>,
 }
 /// RetrievalPolicy keeps freshness, coverage, accuracy and partial-result
 /// choices independent.
@@ -836,6 +871,43 @@ pub struct RetrievalPolicy {
     pub partial_results: i32,
     #[prost(message, optional, tag = "5")]
     pub coverage_budget: ::core::option::Option<CoverageBudget>,
+}
+/// RetrievalExecutionLimits contains immutable profile/plan ceilings or
+/// caller-lowered composed-retrieval ceilings. Effective execution uses the
+/// strictest server hard limit, policy, profile, plan, transaction and caller
+/// value. Omitted values inherit stricter authorities; zero is never unbounded.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RetrievalExecutionLimits {
+    #[prost(uint64, optional, tag = "1")]
+    pub maximum_retrieval_paths: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "2")]
+    pub maximum_term_expansions: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "3")]
+    pub maximum_postings_or_index_entries: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "4")]
+    pub maximum_candidates_examined: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "5")]
+    pub maximum_vectors_scored: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "6")]
+    pub maximum_graph_start_nodes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "7")]
+    pub maximum_nodes_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub maximum_edges_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub maximum_adjacency_calls: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "10")]
+    pub maximum_intermediate_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "11")]
+    pub maximum_output_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "12")]
+    pub maximum_retained_memory_bytes: ::core::option::Option<u64>,
+    #[prost(uint32, optional, tag = "13")]
+    pub maximum_parallel_workers: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "14")]
+    pub maximum_traversal_depth: ::core::option::Option<u32>,
+    #[prost(message, optional, tag = "15")]
+    pub maximum_execution_time: ::core::option::Option<::prost_types::Duration>,
 }
 /// RetrievalPathEvidence reports one path's independent physical coverage.
 /// Inapplicable index fields remain absent/default for direct fallback.
@@ -869,6 +941,14 @@ pub struct RetrievalPathEvidence {
     pub partial: bool,
     #[prost(bool, tag = "14")]
     pub truncated: bool,
+    /// Lexical coverage evidence contains only bounded work performed for the
+    /// authorized read view. It never reports unrestricted corpus counts.
+    #[prost(uint64, tag = "15")]
+    pub query_local_lexical_documents: u64,
+    #[prost(uint64, tag = "16")]
+    pub lexical_source_bytes_analyzed: u64,
+    #[prost(uint64, tag = "17")]
+    pub lexical_fallback_documents_scored: u64,
 }
 /// RetrievalReadEvidence binds a response to one data snapshot and current
 /// security context. authorization_revision is opaque and not client-orderable.
@@ -913,6 +993,24 @@ pub struct RetrievalExecutionStatistics {
     pub retained_memory_bytes: u64,
     #[prost(message, optional, tag = "6")]
     pub elapsed: ::core::option::Option<::prost_types::Duration>,
+    #[prost(uint64, tag = "7")]
+    pub lexical_documents_analyzed: u64,
+    #[prost(uint64, tag = "8")]
+    pub lexical_source_bytes_read: u64,
+    #[prost(uint64, tag = "9")]
+    pub postings_decoded: u64,
+    #[prost(uint64, tag = "10")]
+    pub retrieval_paths_executed: u64,
+    #[prost(uint64, tag = "11")]
+    pub retrieval_paths_degraded: u64,
+    #[prost(uint64, tag = "12")]
+    pub graph_entities_examined: u64,
+    #[prost(uint64, tag = "13")]
+    pub graph_edges_examined: u64,
+    #[prost(uint64, tag = "14")]
+    pub projected_candidates: u64,
+    #[prost(uint64, tag = "15")]
+    pub fused_candidates: u64,
 }
 /// FreshnessPolicy controls whether stale but otherwise valid derived data may
 /// participate. INVALID data is never eligible.
@@ -1155,6 +1253,7 @@ pub enum RetrievalAccessPathKind {
     Vector = 1,
     Lexical = 2,
     Graph = 3,
+    Fusion = 4,
 }
 impl RetrievalAccessPathKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1167,6 +1266,7 @@ impl RetrievalAccessPathKind {
             Self::Vector => "RETRIEVAL_ACCESS_PATH_KIND_VECTOR",
             Self::Lexical => "RETRIEVAL_ACCESS_PATH_KIND_LEXICAL",
             Self::Graph => "RETRIEVAL_ACCESS_PATH_KIND_GRAPH",
+            Self::Fusion => "RETRIEVAL_ACCESS_PATH_KIND_FUSION",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1176,6 +1276,7 @@ impl RetrievalAccessPathKind {
             "RETRIEVAL_ACCESS_PATH_KIND_VECTOR" => Some(Self::Vector),
             "RETRIEVAL_ACCESS_PATH_KIND_LEXICAL" => Some(Self::Lexical),
             "RETRIEVAL_ACCESS_PATH_KIND_GRAPH" => Some(Self::Graph),
+            "RETRIEVAL_ACCESS_PATH_KIND_FUSION" => Some(Self::Fusion),
             _ => None,
         }
     }
@@ -1206,6 +1307,8 @@ pub struct MycelErrorDetail {
     pub limit: ::core::option::Option<LimitErrorDetail>,
     #[prost(message, optional, tag = "9")]
     pub inference: ::core::option::Option<InferenceErrorDetail>,
+    #[prost(message, optional, tag = "10")]
+    pub storage_compatibility: ::core::option::Option<StorageCompatibilityErrorDetail>,
 }
 /// RetrievalErrorDetail carries bounded policy and revision evidence without
 /// unauthorized population statistics or query inputs.
@@ -1254,6 +1357,29 @@ pub struct InferenceErrorDetail {
     #[prost(bool, tag = "5")]
     pub provider_effect_may_have_started: bool,
 }
+/// StorageCompatibilityErrorDetail carries bounded plan/inventory evidence. The
+/// digests are opaque and contain no path, credential, source text, or vector.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StorageCompatibilityErrorDetail {
+    #[prost(enumeration = "StorageCompatibilityClassification", tag = "1")]
+    pub classification: i32,
+    #[prost(string, tag = "2")]
+    pub plan_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub expected_inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub observed_inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub expected_plan_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "6")]
+    pub action: ::prost::alloc::string::String,
+    #[prost(bool, tag = "7")]
+    pub requires_domain_quiescence: bool,
+    #[prost(bool, tag = "8")]
+    pub requires_verified_backup: bool,
+    #[prost(bool, tag = "9")]
+    pub requires_external_data_acknowledgement: bool,
+}
 /// RetryDisposition tells clients whether and how an expected failure may be
 /// retried. It never authorizes automatic mutation replay by itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -1290,6 +1416,50 @@ impl RetryDisposition {
             "RETRY_DISPOSITION_AFTER_STATE_CHANGE" => Some(Self::AfterStateChange),
             "RETRY_DISPOSITION_OPERATOR_ACTION" => Some(Self::OperatorAction),
             "RETRY_DISPOSITION_NO_RETRY" => Some(Self::NoRetry),
+            _ => None,
+        }
+    }
+}
+/// StorageCompatibilityClassification mirrors the safe high-level class of an
+/// incompatible retrieval-storage item without exposing local paths.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StorageCompatibilityClassification {
+    Unspecified = 0,
+    Authoritative = 1,
+    RebuildableDerived = 2,
+    AmbiguousLegacy = 3,
+}
+impl StorageCompatibilityClassification {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "STORAGE_COMPATIBILITY_CLASSIFICATION_UNSPECIFIED",
+            Self::Authoritative => "STORAGE_COMPATIBILITY_CLASSIFICATION_AUTHORITATIVE",
+            Self::RebuildableDerived => {
+                "STORAGE_COMPATIBILITY_CLASSIFICATION_REBUILDABLE_DERIVED"
+            }
+            Self::AmbiguousLegacy => {
+                "STORAGE_COMPATIBILITY_CLASSIFICATION_AMBIGUOUS_LEGACY"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_UNSPECIFIED" => Some(Self::Unspecified),
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_AUTHORITATIVE" => {
+                Some(Self::Authoritative)
+            }
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_REBUILDABLE_DERIVED" => {
+                Some(Self::RebuildableDerived)
+            }
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_AMBIGUOUS_LEGACY" => {
+                Some(Self::AmbiguousLegacy)
+            }
             _ => None,
         }
     }
@@ -2164,354 +2334,132 @@ impl Freshness {
         }
     }
 }
-/// IntelligenceAccessScope scopes grants, policies, decisions, and usage
-/// telemetry across automations, semantic generation rules, and future
-/// intelligence workloads. Populated selectors are conjunctive. An unset
-/// version matches all versions of its populated ID; a populated version
-/// requires the corresponding ID. A procedure_id with no procedure_version is
-/// therefore a logical-procedure scope across versions. Procedure-scoped
-/// positive authorization requires an exact version; deny policy may omit the
-/// version to revoke the logical procedure across versions.
+/// LexicalExpression is a structured lexical query contract. Phase 7 publishes
+/// this reusable shape for configuration and client builders, but lexical
+/// execution is not added to RetrievalService until Phase 8.
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct IntelligenceAccessScope {
+pub struct LexicalExpression {
+    #[prost(oneof = "lexical_expression::Expression", tags = "1, 2, 3, 4, 5, 6, 7")]
+    pub expression: ::core::option::Option<lexical_expression::Expression>,
+}
+/// Nested message and enum types in `LexicalExpression`.
+pub mod lexical_expression {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Expression {
+        #[prost(message, tag = "1")]
+        Term(super::LexicalTermExpression),
+        #[prost(message, tag = "2")]
+        AndExpression(super::LexicalBooleanExpression),
+        #[prost(message, tag = "3")]
+        OrExpression(super::LexicalBooleanExpression),
+        #[prost(message, tag = "4")]
+        NotExpression(::prost::alloc::boxed::Box<super::LexicalNotExpression>),
+        #[prost(message, tag = "5")]
+        Phrase(super::LexicalPhraseExpression),
+        #[prost(message, tag = "6")]
+        Field(::prost::alloc::boxed::Box<super::LexicalFieldExpression>),
+        #[prost(message, tag = "7")]
+        Keyword(super::LexicalKeywordExpression),
+    }
+}
+/// LexicalTermExpression is analyzed with the resolved search-time analyzer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalTermExpression {
     #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
+    pub value: ::prost::alloc::string::String,
+}
+/// LexicalBooleanExpression carries ordered children. AND and OR use distinct
+/// LexicalExpression oneof branches so their semantics are explicit.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalBooleanExpression {
+    #[prost(message, repeated, tag = "1")]
+    pub children: ::prost::alloc::vec::Vec<LexicalExpression>,
+}
+/// LexicalNotExpression is evaluated relative to the authorized eligible
+/// universe selected by the eventual execution request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalNotExpression {
+    #[prost(message, optional, boxed, tag = "1")]
+    pub child: ::core::option::Option<::prost::alloc::boxed::Box<LexicalExpression>>,
+}
+/// LexicalPhraseExpression is analyzed as one ordered phrase. Phrase matching
+/// never crosses lexical-field boundaries.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalPhraseExpression {
+    #[prost(string, tag = "1")]
+    pub value: ::prost::alloc::string::String,
+}
+/// LexicalFieldExpression restricts its child expression to one stable lexical
+/// field identity from the immutable index version. Display paths are not field
+/// identity.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalFieldExpression {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
+    #[prost(message, optional, boxed, tag = "2")]
+    pub child: ::core::option::Option<::prost::alloc::boxed::Box<LexicalExpression>>,
+}
+/// LexicalKeywordExpression performs exact keyword matching under the immutable
+/// field/analyzer normalization contract. Callers cannot override case or
+/// normalization semantics per request.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalKeywordExpression {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
     #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub semantic_rule_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(bool, tag = "5")]
-    pub include_descendants: bool,
-    #[prost(string, tag = "6")]
-    pub embedding_binding_key: ::prost::alloc::string::String,
-    #[prost(string, tag = "7")]
-    pub procedure_id: ::prost::alloc::string::String,
-    #[prost(int32, tag = "8")]
-    pub procedure_version: i32,
-    #[prost(string, tag = "9")]
-    pub binding_id: ::prost::alloc::string::String,
-    #[prost(int32, tag = "10")]
-    pub binding_version: i32,
-    #[prost(string, tag = "11")]
-    pub invocation_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "12")]
-    pub run_id: ::prost::alloc::string::String,
+    pub value: ::prost::alloc::string::String,
 }
-/// IntelligenceAccessUsageMode describes why mycel is invoking an intelligence
-/// workload.
+/// LexicalFieldRanking configures one stable lexical field for BM25F. weight
+/// must be nonnegative. b, when present, must be between zero and one.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalFieldRanking {
+    #[prost(string, tag = "1")]
+    pub lexical_field_id: ::prost::alloc::string::String,
+    #[prost(double, tag = "2")]
+    pub weight: f64,
+    #[prost(double, optional, tag = "3")]
+    pub b: ::core::option::Option<f64>,
+}
+/// LexicalRankingConfiguration is reusable query-time ranking policy. k1 must be
+/// greater than zero and b must be between zero and one. Omitted values resolve
+/// to explicit server defaults. A compatible ranking change does not rebuild an
+/// index when the required field/statistics features are present.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalRankingConfiguration {
+    #[prost(enumeration = "LexicalRankingAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(double, optional, tag = "2")]
+    pub k1: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "3")]
+    pub b: ::core::option::Option<f64>,
+    #[prost(message, repeated, tag = "4")]
+    pub fields: ::prost::alloc::vec::Vec<LexicalFieldRanking>,
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
-pub enum IntelligenceAccessUsageMode {
+pub enum LexicalRankingAlgorithm {
     Unspecified = 0,
-    Interactive = 1,
-    Automation = 2,
-    Background = 3,
-    Semantic = 4,
+    Bm25 = 1,
+    Bm25f = 2,
 }
-impl IntelligenceAccessUsageMode {
+impl LexicalRankingAlgorithm {
     /// String value of the enum field names used in the ProtoBuf definition.
     ///
     /// The values are not transformed in any way and thus are considered stable
     /// (if the ProtoBuf definition does not change) and safe for programmatic use.
     pub fn as_str_name(&self) -> &'static str {
         match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_USAGE_MODE_UNSPECIFIED",
-            Self::Interactive => "INTELLIGENCE_ACCESS_USAGE_MODE_INTERACTIVE",
-            Self::Automation => "INTELLIGENCE_ACCESS_USAGE_MODE_AUTOMATION",
-            Self::Background => "INTELLIGENCE_ACCESS_USAGE_MODE_BACKGROUND",
-            Self::Semantic => "INTELLIGENCE_ACCESS_USAGE_MODE_SEMANTIC",
+            Self::Unspecified => "LEXICAL_RANKING_ALGORITHM_UNSPECIFIED",
+            Self::Bm25 => "LEXICAL_RANKING_ALGORITHM_BM25",
+            Self::Bm25f => "LEXICAL_RANKING_ALGORITHM_BM25F",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
     pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
         match value {
-            "INTELLIGENCE_ACCESS_USAGE_MODE_UNSPECIFIED" => Some(Self::Unspecified),
-            "INTELLIGENCE_ACCESS_USAGE_MODE_INTERACTIVE" => Some(Self::Interactive),
-            "INTELLIGENCE_ACCESS_USAGE_MODE_AUTOMATION" => Some(Self::Automation),
-            "INTELLIGENCE_ACCESS_USAGE_MODE_BACKGROUND" => Some(Self::Background),
-            "INTELLIGENCE_ACCESS_USAGE_MODE_SEMANTIC" => Some(Self::Semantic),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessCredentialOwnerType identifies the owner of an intelligence
-/// access credential.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessCredentialOwnerType {
-    Unspecified = 0,
-    Principal = 1,
-    Space = 2,
-    System = 3,
-}
-impl IntelligenceAccessCredentialOwnerType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_UNSPECIFIED",
-            Self::Principal => "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_PRINCIPAL",
-            Self::Space => "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_SPACE",
-            Self::System => "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_SYSTEM",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_UNSPECIFIED" => {
-                Some(Self::Unspecified)
-            }
-            "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_PRINCIPAL" => {
-                Some(Self::Principal)
-            }
-            "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_SPACE" => Some(Self::Space),
-            "INTELLIGENCE_ACCESS_CREDENTIAL_OWNER_TYPE_SYSTEM" => Some(Self::System),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessCredentialAuthType identifies the authentication scheme for
-/// an intelligence access credential.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessCredentialAuthType {
-    Unspecified = 0,
-    None = 1,
-    ApiKey = 2,
-    Bearer = 3,
-    Basic = 4,
-}
-impl IntelligenceAccessCredentialAuthType {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_UNSPECIFIED",
-            Self::None => "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_NONE",
-            Self::ApiKey => "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_API_KEY",
-            Self::Bearer => "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_BEARER",
-            Self::Basic => "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_BASIC",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_UNSPECIFIED" => {
-                Some(Self::Unspecified)
-            }
-            "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_NONE" => Some(Self::None),
-            "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_API_KEY" => Some(Self::ApiKey),
-            "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_BEARER" => Some(Self::Bearer),
-            "INTELLIGENCE_ACCESS_CREDENTIAL_AUTH_TYPE_BASIC" => Some(Self::Basic),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessCredentialStatus is the lifecycle state of a credential.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessCredentialStatus {
-    Unspecified = 0,
-    Active = 1,
-    Disabled = 2,
-    Revoked = 3,
-}
-impl IntelligenceAccessCredentialStatus {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_UNSPECIFIED",
-            Self::Active => "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_ACTIVE",
-            Self::Disabled => "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_DISABLED",
-            Self::Revoked => "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_REVOKED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_UNSPECIFIED" => {
-                Some(Self::Unspecified)
-            }
-            "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_ACTIVE" => Some(Self::Active),
-            "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_DISABLED" => Some(Self::Disabled),
-            "INTELLIGENCE_ACCESS_CREDENTIAL_STATUS_REVOKED" => Some(Self::Revoked),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessPolicyAction is the effective policy action.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessPolicyAction {
-    Unspecified = 0,
-    Allow = 1,
-    Restrict = 2,
-    Deny = 3,
-}
-impl IntelligenceAccessPolicyAction {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_POLICY_ACTION_UNSPECIFIED",
-            Self::Allow => "INTELLIGENCE_ACCESS_POLICY_ACTION_ALLOW",
-            Self::Restrict => "INTELLIGENCE_ACCESS_POLICY_ACTION_RESTRICT",
-            Self::Deny => "INTELLIGENCE_ACCESS_POLICY_ACTION_DENY",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_POLICY_ACTION_UNSPECIFIED" => Some(Self::Unspecified),
-            "INTELLIGENCE_ACCESS_POLICY_ACTION_ALLOW" => Some(Self::Allow),
-            "INTELLIGENCE_ACCESS_POLICY_ACTION_RESTRICT" => Some(Self::Restrict),
-            "INTELLIGENCE_ACCESS_POLICY_ACTION_DENY" => Some(Self::Deny),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessPolicyDecisionAction is the result of policy evaluation.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessPolicyDecisionAction {
-    Unspecified = 0,
-    Allowed = 1,
-    Denied = 2,
-}
-impl IntelligenceAccessPolicyDecisionAction {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_POLICY_DECISION_ACTION_UNSPECIFIED",
-            Self::Allowed => "INTELLIGENCE_ACCESS_POLICY_DECISION_ACTION_ALLOWED",
-            Self::Denied => "INTELLIGENCE_ACCESS_POLICY_DECISION_ACTION_DENIED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_POLICY_DECISION_ACTION_UNSPECIFIED" => {
-                Some(Self::Unspecified)
-            }
-            "INTELLIGENCE_ACCESS_POLICY_DECISION_ACTION_ALLOWED" => Some(Self::Allowed),
-            "INTELLIGENCE_ACCESS_POLICY_DECISION_ACTION_DENIED" => Some(Self::Denied),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessGrantState is the lifecycle state of a credential grant.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessGrantState {
-    Unspecified = 0,
-    Active = 1,
-    Expired = 2,
-    Revoked = 3,
-}
-impl IntelligenceAccessGrantState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_GRANT_STATE_UNSPECIFIED",
-            Self::Active => "INTELLIGENCE_ACCESS_GRANT_STATE_ACTIVE",
-            Self::Expired => "INTELLIGENCE_ACCESS_GRANT_STATE_EXPIRED",
-            Self::Revoked => "INTELLIGENCE_ACCESS_GRANT_STATE_REVOKED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_GRANT_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "INTELLIGENCE_ACCESS_GRANT_STATE_ACTIVE" => Some(Self::Active),
-            "INTELLIGENCE_ACCESS_GRANT_STATE_EXPIRED" => Some(Self::Expired),
-            "INTELLIGENCE_ACCESS_GRANT_STATE_REVOKED" => Some(Self::Revoked),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessPolicyState is the lifecycle state of an access policy.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessPolicyState {
-    Unspecified = 0,
-    Active = 1,
-    Expired = 2,
-    Revoked = 3,
-}
-impl IntelligenceAccessPolicyState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_POLICY_STATE_UNSPECIFIED",
-            Self::Active => "INTELLIGENCE_ACCESS_POLICY_STATE_ACTIVE",
-            Self::Expired => "INTELLIGENCE_ACCESS_POLICY_STATE_EXPIRED",
-            Self::Revoked => "INTELLIGENCE_ACCESS_POLICY_STATE_REVOKED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_POLICY_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "INTELLIGENCE_ACCESS_POLICY_STATE_ACTIVE" => Some(Self::Active),
-            "INTELLIGENCE_ACCESS_POLICY_STATE_EXPIRED" => Some(Self::Expired),
-            "INTELLIGENCE_ACCESS_POLICY_STATE_REVOKED" => Some(Self::Revoked),
-            _ => None,
-        }
-    }
-}
-/// IntelligenceAccessUsageStatus is the terminal status of an intelligence
-/// workload inference attempt.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum IntelligenceAccessUsageStatus {
-    Unspecified = 0,
-    Succeeded = 1,
-    Failed = 2,
-    Denied = 3,
-    Canceled = 4,
-}
-impl IntelligenceAccessUsageStatus {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "INTELLIGENCE_ACCESS_USAGE_STATUS_UNSPECIFIED",
-            Self::Succeeded => "INTELLIGENCE_ACCESS_USAGE_STATUS_SUCCEEDED",
-            Self::Failed => "INTELLIGENCE_ACCESS_USAGE_STATUS_FAILED",
-            Self::Denied => "INTELLIGENCE_ACCESS_USAGE_STATUS_DENIED",
-            Self::Canceled => "INTELLIGENCE_ACCESS_USAGE_STATUS_CANCELED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "INTELLIGENCE_ACCESS_USAGE_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
-            "INTELLIGENCE_ACCESS_USAGE_STATUS_SUCCEEDED" => Some(Self::Succeeded),
-            "INTELLIGENCE_ACCESS_USAGE_STATUS_FAILED" => Some(Self::Failed),
-            "INTELLIGENCE_ACCESS_USAGE_STATUS_DENIED" => Some(Self::Denied),
-            "INTELLIGENCE_ACCESS_USAGE_STATUS_CANCELED" => Some(Self::Canceled),
+            "LEXICAL_RANKING_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+            "LEXICAL_RANKING_ALGORITHM_BM25" => Some(Self::Bm25),
+            "LEXICAL_RANKING_ALGORITHM_BM25F" => Some(Self::Bm25f),
             _ => None,
         }
     }

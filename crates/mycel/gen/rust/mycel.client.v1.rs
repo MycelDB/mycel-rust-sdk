@@ -1829,8 +1829,6 @@ pub struct CreateDomainRequest {
     pub discovery_mode: i32,
     #[prost(enumeration = "DomainSearchMode", tag = "6")]
     pub search_mode: i32,
-    #[prost(enumeration = "DomainSemanticMode", tag = "7")]
-    pub semantic_mode: i32,
     #[prost(bool, tag = "8")]
     pub read_only: bool,
 }
@@ -1850,7 +1848,7 @@ pub struct UpdateDomainRequest {
     #[prost(message, optional, tag = "3")]
     pub domain: ::core::option::Option<Domain>,
     /// Mutable field paths currently include "name", "description",
-    /// "discovery_mode", "search_mode", "semantic_mode", and "read_only".
+    /// "discovery_mode", "search_mode", and "read_only".
     /// The default domain name cannot be changed.
     #[prost(message, optional, tag = "4")]
     pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
@@ -1907,9 +1905,6 @@ pub struct Domain {
     /// Controls whether the domain participates in graph query/search operations.
     #[prost(enumeration = "DomainSearchMode", tag = "13")]
     pub search_mode: i32,
-    /// Controls whether the domain participates in semantic generation and search.
-    #[prost(enumeration = "DomainSemanticMode", tag = "14")]
-    pub semantic_mode: i32,
     /// Read-only domains reject normal client/user graph mutations. Admin/import
     /// paths may still replace or update read-only domains.
     #[prost(bool, tag = "15")]
@@ -1975,38 +1970,6 @@ impl DomainSearchMode {
             "DOMAIN_SEARCH_MODE_NORMAL" => Some(Self::Normal),
             "DOMAIN_SEARCH_MODE_EXPLICIT_ONLY" => Some(Self::ExplicitOnly),
             "DOMAIN_SEARCH_MODE_DISABLED" => Some(Self::Disabled),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum DomainSemanticMode {
-    Unspecified = 0,
-    Normal = 1,
-    ExplicitOnly = 2,
-    Disabled = 3,
-}
-impl DomainSemanticMode {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "DOMAIN_SEMANTIC_MODE_UNSPECIFIED",
-            Self::Normal => "DOMAIN_SEMANTIC_MODE_NORMAL",
-            Self::ExplicitOnly => "DOMAIN_SEMANTIC_MODE_EXPLICIT_ONLY",
-            Self::Disabled => "DOMAIN_SEMANTIC_MODE_DISABLED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "DOMAIN_SEMANTIC_MODE_UNSPECIFIED" => Some(Self::Unspecified),
-            "DOMAIN_SEMANTIC_MODE_NORMAL" => Some(Self::Normal),
-            "DOMAIN_SEMANTIC_MODE_EXPLICIT_ONLY" => Some(Self::ExplicitOnly),
-            "DOMAIN_SEMANTIC_MODE_DISABLED" => Some(Self::Disabled),
             _ => None,
         }
     }
@@ -2259,743 +2222,6 @@ pub mod domain_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("mycel.client.v1.DomainService", "DeleteDomain"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchRequest {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    /// Unspecified mode defaults to lexical for backward compatibility. Hybrid mode
-    /// combines lexical and semantic candidate retrieval into one fused ranking.
-    #[prost(enumeration = "SearchMode", tag = "3")]
-    pub mode: i32,
-    /// Optional hard eligibility filters. Filters constrain which candidate nodes
-    /// may be returned and do not contribute to score.
-    #[prost(message, optional, tag = "5")]
-    pub filters: ::core::option::Option<SearchFilters>,
-    /// Maximum number of results to return. The daemon may cap this value.
-    #[prost(int32, tag = "6")]
-    pub page_size: i32,
-    /// Opaque continuation token returned by a previous Search call.
-    #[prost(string, tag = "7")]
-    pub page_token: ::prost::alloc::string::String,
-    /// Include matched terms/fields and scoring diagnostics when available. The
-    /// daemon must redact diagnostics that could leak unauthorized data.
-    #[prost(bool, tag = "8")]
-    pub include_diagnostics: bool,
-    /// Controls whether stale lexical index results may be returned. If false, the
-    /// daemon should fail closed when the index is known to be stale, rebuilding,
-    /// missing, or unsafe for the target consistency policy.
-    #[prost(bool, tag = "9")]
-    pub allow_stale: bool,
-    /// Optional maximum acceptable revision lag when latest graph revision is
-    /// known. A value of 0 leaves the limit unset.
-    #[prost(int64, tag = "10")]
-    pub max_revision_lag: i64,
-    /// Hybrid-specific options. Used when mode is SEARCH_MODE_HYBRID.
-    #[prost(message, optional, tag = "11")]
-    pub hybrid: ::core::option::Option<HybridSearchOptions>,
-    /// Semantic candidate retrieval options used by hybrid mode.
-    #[prost(message, optional, tag = "12")]
-    pub semantic: ::core::option::Option<SemanticSearchOptions>,
-    /// Lexical candidate retrieval options used by lexical and hybrid modes.
-    #[prost(message, optional, tag = "13")]
-    pub lexical: ::core::option::Option<LexicalSearchOptions>,
-    /// Request-level consistency policy for semantic projections in hybrid mode.
-    /// When omitted or unspecified, semantic retrieval remains strict and fails
-    /// when its current projection cannot be certified ready.
-    #[prost(message, optional, tag = "14")]
-    pub semantic_consistency: ::core::option::Option<ProjectionConsistencyPolicy>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub results: ::prost::alloc::vec::Vec<SearchResult>,
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub freshness: ::core::option::Option<SearchFreshness>,
-    /// Non-fatal search warnings such as stale index state, degraded diagnostics,
-    /// or capped page sizes. Warnings must not include secrets or unauthorized
-    /// graph metadata.
-    #[prost(string, repeated, tag = "4")]
-    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag = "5")]
-    pub diagnostics: ::core::option::Option<SearchDiagnostics>,
-    /// Per-channel usage and freshness diagnostics. These fields describe index
-    /// freshness only; authorization and graph visibility remain authoritative.
-    #[prost(message, optional, tag = "6")]
-    pub channel_diagnostics: ::core::option::Option<SearchChannelDiagnostics>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchResult {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(double, tag = "4")]
-    pub score: f64,
-    #[prost(enumeration = "SearchScoreKind", tag = "5")]
-    pub score_kind: i32,
-    /// Graph revision represented by the indexed document when known. A value of 0
-    /// means the daemon did not provide revision diagnostics.
-    #[prost(int64, tag = "6")]
-    pub indexed_graph_revision: i64,
-    /// Optional diagnostics requested by include_diagnostics. These fields must not
-    /// include full source text or unauthorized data.
-    #[prost(string, repeated, tag = "7")]
-    pub matched_terms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag = "8")]
-    pub matched_field_paths: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag = "9")]
-    pub score_components: ::prost::alloc::vec::Vec<SearchScoreComponent>,
-    /// Machine-readable source diagnostics for fused/hybrid results.
-    #[prost(message, repeated, tag = "10")]
-    pub sources: ::prost::alloc::vec::Vec<SearchResultSource>,
-}
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct HybridSearchOptions {
-    /// Defaults to 0.5. The server normalizes non-zero weights, so 2/1 is
-    /// equivalent to 0.6667/0.3333.
-    #[prost(double, tag = "1")]
-    pub lexical_weight: f64,
-    /// Defaults to 0.5. The server normalizes non-zero weights.
-    #[prost(double, tag = "2")]
-    pub semantic_weight: f64,
-    /// Defaults to weighted reciprocal-rank fusion.
-    #[prost(enumeration = "HybridFusionStrategy", tag = "3")]
-    pub fusion_strategy: i32,
-    /// When false, a node may match either lexical or semantic retrieval. When
-    /// true, only nodes present in both result sets are returned.
-    #[prost(bool, tag = "4")]
-    pub require_both: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct LexicalSearchOptions {
-    /// Number of lexical candidates to retrieve before filtering/fusion. If unset,
-    /// the daemon chooses a bounded default.
-    #[prost(int32, tag = "1")]
-    pub candidate_count: i32,
-    /// Lucene-style v1 query string for lexical retrieval. Supported
-    /// syntax includes terms, quoted phrases, AND, OR, NOT, unary '-', and
-    /// parentheses. The implicit operator is AND. Wildcard, fuzzy, range, and
-    /// fielded syntax are reserved and should return structured diagnostics rather
-    /// than partial matches. Required whenever lexical retrieval is enabled.
-    #[prost(string, optional, tag = "2")]
-    pub query: ::core::option::Option<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticSearchOptions {
-    /// Optional. If omitted, the daemon searches all enabled searchable semantic
-    /// rule bindings for the domain that the caller can read.
-    #[prost(string, optional, tag = "1")]
-    pub semantic_rule_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional. Requires semantic_rule_id when set.
-    #[prost(string, optional, tag = "2")]
-    pub embedding_binding_key: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional minimum score threshold. Score meaning is model dependent but
-    /// higher scores should represent more relevant results.
-    #[prost(double, optional, tag = "3")]
-    pub min_score: ::core::option::Option<f64>,
-    /// Number of semantic candidates to retrieve before filtering/fusion. If unset,
-    /// the daemon chooses a bounded default.
-    #[prost(int32, tag = "4")]
-    pub candidate_count: i32,
-    /// Natural-language text to embed for semantic retrieval. Required
-    /// whenever semantic retrieval is enabled.
-    #[prost(string, optional, tag = "5")]
-    pub query: ::core::option::Option<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchFilters {
-    /// All listed labels must be present on a candidate node.
-    #[prost(string, repeated, tag = "1")]
-    pub node_labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// All listed property filters must match a candidate node.
-    #[prost(message, repeated, tag = "2")]
-    pub properties: ::prost::alloc::vec::Vec<PropertyFilter>,
-    /// Optional candidate node allow-list. If set, only these node IDs may be
-    /// returned.
-    #[prost(string, repeated, tag = "3")]
-    pub node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PropertyFilter {
-    /// Dot-separated property path, for example "status" or "metadata.tags".
-    #[prost(string, tag = "1")]
-    pub path: ::prost::alloc::string::String,
-    #[prost(enumeration = "FilterOperator", tag = "2")]
-    pub operator: i32,
-    #[prost(string, repeated, tag = "3")]
-    pub values: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct SearchResultSource {
-    #[prost(enumeration = "SearchResultSourceKind", tag = "1")]
-    pub kind: i32,
-    #[prost(double, tag = "2")]
-    pub raw_score: f64,
-    #[prost(int32, tag = "3")]
-    pub rank: i32,
-    #[prost(double, tag = "4")]
-    pub normalized_score: f64,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchFreshness {
-    #[prost(enumeration = "SearchFreshnessState", tag = "1")]
-    pub state: i32,
-    #[prost(int64, tag = "2")]
-    pub indexed_graph_revision: i64,
-    #[prost(int64, tag = "3")]
-    pub latest_known_graph_revision: i64,
-    #[prost(int64, tag = "4")]
-    pub revision_lag: i64,
-    #[prost(string, tag = "5")]
-    pub updated_at: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub last_error: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchDiagnostics {
-    #[prost(string, tag = "1")]
-    pub analyzer_version: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub index_format_version: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub query_plan: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "4")]
-    pub normalized_terms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag = "5")]
-    pub unsupported_syntax: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(int32, tag = "6")]
-    pub segments_searched: i32,
-    #[prost(int32, tag = "7")]
-    pub postings_lists_scanned: i32,
-    #[prost(int32, tag = "8")]
-    pub candidate_count: i32,
-    #[prost(bool, tag = "9")]
-    pub truncated: bool,
-    #[prost(string, tag = "10")]
-    pub rejected_reason: ::prost::alloc::string::String,
-}
-/// ProjectionConsistencyPolicy controls how a search request handles semantic
-/// projection freshness. It applies to retrieval/index freshness only; graph
-/// authorization, domain authority, and visibility checks remain strict.
-#[derive(Clone, Copy, PartialEq, ::prost::Message)]
-pub struct ProjectionConsistencyPolicy {
-    #[prost(enumeration = "ProjectionConsistency", tag = "1")]
-    pub consistency: i32,
-    /// Minimum graph revision that the semantic projection must represent. A
-    /// value of 0 leaves this lower bound unset.
-    #[prost(int64, tag = "2")]
-    pub min_required_graph_revision: i64,
-    /// Maximum acceptable lag from the latest known graph revision. A value of 0
-    /// leaves this upper bound unset.
-    #[prost(int64, tag = "3")]
-    pub max_revision_lag: i64,
-    /// Optional wall-clock staleness bound for a last-good projection snapshot.
-    #[prost(message, optional, tag = "4")]
-    pub max_staleness: ::core::option::Option<::prost_types::Duration>,
-    /// Behavior when the current semantic projection is not ready. Callers using
-    /// bounded-stale or best-effort modes should set this explicitly.
-    #[prost(enumeration = "StaleProjectionBehavior", tag = "5")]
-    pub stale_behavior: i32,
-}
-/// SearchChannelDiagnostics reports whether each retrieval channel contributed
-/// to the response and the graph freshness of the snapshot it used.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchChannelDiagnostics {
-    #[prost(message, optional, tag = "1")]
-    pub lexical: ::core::option::Option<SearchChannelStatus>,
-    #[prost(message, optional, tag = "2")]
-    pub semantic: ::core::option::Option<SearchChannelStatus>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchChannelStatus {
-    #[prost(bool, tag = "1")]
-    pub used: bool,
-    #[prost(enumeration = "SearchFreshnessState", tag = "2")]
-    pub state: i32,
-    #[prost(int64, tag = "3")]
-    pub served_graph_revision: i64,
-    #[prost(int64, tag = "4")]
-    pub latest_known_graph_revision: i64,
-    #[prost(int64, tag = "5")]
-    pub revision_lag: i64,
-    #[prost(string, tag = "6")]
-    pub reason: ::prost::alloc::string::String,
-    #[prost(bool, tag = "7")]
-    pub retryable: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchScoreComponent {
-    #[prost(string, tag = "1")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(double, tag = "2")]
-    pub value: f64,
-    #[prost(string, tag = "3")]
-    pub description: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetLexicalIndexStatusRequest {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetLexicalIndexStatusResponse {
-    #[prost(message, optional, tag = "1")]
-    pub status: ::core::option::Option<LexicalIndexStatus>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct LexicalIndexStatus {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(enumeration = "SearchFreshnessState", tag = "3")]
-    pub state: i32,
-    #[prost(int64, tag = "4")]
-    pub indexed_graph_revision: i64,
-    #[prost(int64, tag = "5")]
-    pub latest_known_graph_revision: i64,
-    #[prost(int64, tag = "6")]
-    pub revision_lag: i64,
-    #[prost(int64, tag = "7")]
-    pub live_document_count: i64,
-    #[prost(int64, tag = "8")]
-    pub deleted_document_count: i64,
-    #[prost(int32, tag = "9")]
-    pub segment_count: i32,
-    #[prost(string, tag = "10")]
-    pub analyzer_version: ::prost::alloc::string::String,
-    #[prost(string, tag = "11")]
-    pub index_format_version: ::prost::alloc::string::String,
-    #[prost(string, tag = "12")]
-    pub updated_at: ::prost::alloc::string::String,
-    #[prost(string, tag = "13")]
-    pub last_rebuild_at: ::prost::alloc::string::String,
-    #[prost(string, tag = "14")]
-    pub last_error: ::prost::alloc::string::String,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum ProjectionConsistency {
-    Unspecified = 0,
-    Strict = 1,
-    ReadYourWrites = 2,
-    BoundedStale = 3,
-    BestEffort = 4,
-}
-impl ProjectionConsistency {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "PROJECTION_CONSISTENCY_UNSPECIFIED",
-            Self::Strict => "PROJECTION_CONSISTENCY_STRICT",
-            Self::ReadYourWrites => "PROJECTION_CONSISTENCY_READ_YOUR_WRITES",
-            Self::BoundedStale => "PROJECTION_CONSISTENCY_BOUNDED_STALE",
-            Self::BestEffort => "PROJECTION_CONSISTENCY_BEST_EFFORT",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "PROJECTION_CONSISTENCY_UNSPECIFIED" => Some(Self::Unspecified),
-            "PROJECTION_CONSISTENCY_STRICT" => Some(Self::Strict),
-            "PROJECTION_CONSISTENCY_READ_YOUR_WRITES" => Some(Self::ReadYourWrites),
-            "PROJECTION_CONSISTENCY_BOUNDED_STALE" => Some(Self::BoundedStale),
-            "PROJECTION_CONSISTENCY_BEST_EFFORT" => Some(Self::BestEffort),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum StaleProjectionBehavior {
-    Unspecified = 0,
-    Fail = 1,
-    ServeLastGood = 2,
-    SkipChannel = 3,
-}
-impl StaleProjectionBehavior {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "STALE_PROJECTION_BEHAVIOR_UNSPECIFIED",
-            Self::Fail => "STALE_PROJECTION_BEHAVIOR_FAIL",
-            Self::ServeLastGood => "STALE_PROJECTION_BEHAVIOR_SERVE_LAST_GOOD",
-            Self::SkipChannel => "STALE_PROJECTION_BEHAVIOR_SKIP_CHANNEL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "STALE_PROJECTION_BEHAVIOR_UNSPECIFIED" => Some(Self::Unspecified),
-            "STALE_PROJECTION_BEHAVIOR_FAIL" => Some(Self::Fail),
-            "STALE_PROJECTION_BEHAVIOR_SERVE_LAST_GOOD" => Some(Self::ServeLastGood),
-            "STALE_PROJECTION_BEHAVIOR_SKIP_CHANNEL" => Some(Self::SkipChannel),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SearchMode {
-    Unspecified = 0,
-    Lexical = 1,
-    Hybrid = 2,
-}
-impl SearchMode {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEARCH_MODE_UNSPECIFIED",
-            Self::Lexical => "SEARCH_MODE_LEXICAL",
-            Self::Hybrid => "SEARCH_MODE_HYBRID",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEARCH_MODE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEARCH_MODE_LEXICAL" => Some(Self::Lexical),
-            "SEARCH_MODE_HYBRID" => Some(Self::Hybrid),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SearchScoreKind {
-    Unspecified = 0,
-    Bm25 = 1,
-    HybridFused = 2,
-}
-impl SearchScoreKind {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEARCH_SCORE_KIND_UNSPECIFIED",
-            Self::Bm25 => "SEARCH_SCORE_KIND_BM25",
-            Self::HybridFused => "SEARCH_SCORE_KIND_HYBRID_FUSED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEARCH_SCORE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEARCH_SCORE_KIND_BM25" => Some(Self::Bm25),
-            "SEARCH_SCORE_KIND_HYBRID_FUSED" => Some(Self::HybridFused),
-            _ => None,
-        }
-    }
-}
-/// HybridFusionStrategy controls how independently ranked candidate sets are
-/// merged. V1 supports weighted reciprocal-rank fusion.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum HybridFusionStrategy {
-    Unspecified = 0,
-    WeightedReciprocalRank = 1,
-}
-impl HybridFusionStrategy {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "HYBRID_FUSION_STRATEGY_UNSPECIFIED",
-            Self::WeightedReciprocalRank => {
-                "HYBRID_FUSION_STRATEGY_WEIGHTED_RECIPROCAL_RANK"
-            }
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "HYBRID_FUSION_STRATEGY_UNSPECIFIED" => Some(Self::Unspecified),
-            "HYBRID_FUSION_STRATEGY_WEIGHTED_RECIPROCAL_RANK" => {
-                Some(Self::WeightedReciprocalRank)
-            }
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum FilterOperator {
-    Unspecified = 0,
-    Equals = 1,
-    NotEquals = 2,
-    In = 3,
-    Contains = 4,
-    Exists = 5,
-}
-impl FilterOperator {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "FILTER_OPERATOR_UNSPECIFIED",
-            Self::Equals => "FILTER_OPERATOR_EQUALS",
-            Self::NotEquals => "FILTER_OPERATOR_NOT_EQUALS",
-            Self::In => "FILTER_OPERATOR_IN",
-            Self::Contains => "FILTER_OPERATOR_CONTAINS",
-            Self::Exists => "FILTER_OPERATOR_EXISTS",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "FILTER_OPERATOR_UNSPECIFIED" => Some(Self::Unspecified),
-            "FILTER_OPERATOR_EQUALS" => Some(Self::Equals),
-            "FILTER_OPERATOR_NOT_EQUALS" => Some(Self::NotEquals),
-            "FILTER_OPERATOR_IN" => Some(Self::In),
-            "FILTER_OPERATOR_CONTAINS" => Some(Self::Contains),
-            "FILTER_OPERATOR_EXISTS" => Some(Self::Exists),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SearchResultSourceKind {
-    Unspecified = 0,
-    Lexical = 1,
-    Semantic = 2,
-}
-impl SearchResultSourceKind {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEARCH_RESULT_SOURCE_KIND_UNSPECIFIED",
-            Self::Lexical => "SEARCH_RESULT_SOURCE_KIND_LEXICAL",
-            Self::Semantic => "SEARCH_RESULT_SOURCE_KIND_SEMANTIC",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEARCH_RESULT_SOURCE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEARCH_RESULT_SOURCE_KIND_LEXICAL" => Some(Self::Lexical),
-            "SEARCH_RESULT_SOURCE_KIND_SEMANTIC" => Some(Self::Semantic),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SearchFreshnessState {
-    Unspecified = 0,
-    Fresh = 1,
-    Stale = 2,
-    Rebuilding = 3,
-    Unavailable = 4,
-    Error = 5,
-}
-impl SearchFreshnessState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEARCH_FRESHNESS_STATE_UNSPECIFIED",
-            Self::Fresh => "SEARCH_FRESHNESS_STATE_FRESH",
-            Self::Stale => "SEARCH_FRESHNESS_STATE_STALE",
-            Self::Rebuilding => "SEARCH_FRESHNESS_STATE_REBUILDING",
-            Self::Unavailable => "SEARCH_FRESHNESS_STATE_UNAVAILABLE",
-            Self::Error => "SEARCH_FRESHNESS_STATE_ERROR",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEARCH_FRESHNESS_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEARCH_FRESHNESS_STATE_FRESH" => Some(Self::Fresh),
-            "SEARCH_FRESHNESS_STATE_STALE" => Some(Self::Stale),
-            "SEARCH_FRESHNESS_STATE_REBUILDING" => Some(Self::Rebuilding),
-            "SEARCH_FRESHNESS_STATE_UNAVAILABLE" => Some(Self::Unavailable),
-            "SEARCH_FRESHNESS_STATE_ERROR" => Some(Self::Error),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod search_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// SearchService exposes first-class search over graph content. V1 supports
-    /// lexical search for one space/domain and hybrid lexical + semantic search.
-    /// Metadata filters are hard eligibility constraints, not scoring signals.
-    #[derive(Debug, Clone)]
-    pub struct SearchServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl SearchServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> SearchServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::BoxBody>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> SearchServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            SearchServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        /// Search runs a search request for the authenticated caller within the target
-        /// space/domain. Results are discovery candidates from an eventually
-        /// consistent index; callers that require current state should re-read node IDs
-        /// through graph APIs.
-        pub async fn search(
-            &mut self,
-            request: impl tonic::IntoRequest<super::SearchRequest>,
-        ) -> std::result::Result<tonic::Response<super::SearchResponse>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.SearchService/Search",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.SearchService", "Search"));
-            self.inner.unary(req, path, codec).await
-        }
-        /// GetLexicalIndexStatus returns caller-visible lexical index freshness for a
-        /// space/domain. It is safe for applications to use when deciding whether to
-        /// show stale/rebuilding/unavailable warnings.
-        pub async fn get_lexical_index_status(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetLexicalIndexStatusRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::GetLexicalIndexStatusResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.SearchService/GetLexicalIndexStatus",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "mycel.client.v1.SearchService",
-                        "GetLexicalIndexStatus",
-                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
@@ -3288,6 +2514,230 @@ pub mod schema_service_client {
                 .insert(
                     GrpcMethod::new("mycel.client.v1.SchemaService", "ValidateGraph"),
                 );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSpacesRequest {
+    /// Maximum number of spaces to return. The daemon may cap this value.
+    #[prost(int32, tag = "1")]
+    pub page_size: i32,
+    /// Opaque continuation token returned by a previous list call.
+    #[prost(string, tag = "2")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Include archived spaces when true. Active spaces are returned by default.
+    #[prost(bool, tag = "3")]
+    pub include_archived: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSpacesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub spaces: ::prost::alloc::vec::Vec<Space>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSpaceRequest {
+    #[prost(string, tag = "1")]
+    pub space_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetSpaceResponse {
+    #[prost(message, optional, tag = "1")]
+    pub space: ::core::option::Option<Space>,
+}
+/// Space is the client-visible representation of a Mycel space.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Space {
+    #[prost(string, tag = "1")]
+    pub space_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub owner: ::core::option::Option<super::super::common::v1::Principal>,
+    #[prost(enumeration = "SpaceState", tag = "4")]
+    pub state: i32,
+    #[prost(message, optional, tag = "5")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "6")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Access currently effective for the authenticated caller. This is advisory
+    /// for client UI; the daemon still enforces authorization on each request.
+    #[prost(message, optional, tag = "7")]
+    pub caller_access: ::core::option::Option<super::super::common::v1::EffectiveAccess>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SpaceState {
+    Unspecified = 0,
+    Active = 1,
+    Archived = 2,
+}
+impl SpaceState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SPACE_STATE_UNSPECIFIED",
+            Self::Active => "SPACE_STATE_ACTIVE",
+            Self::Archived => "SPACE_STATE_ARCHIVED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SPACE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "SPACE_STATE_ACTIVE" => Some(Self::Active),
+            "SPACE_STATE_ARCHIVED" => Some(Self::Archived),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod space_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// SpaceService lets authenticated clients discover and inspect spaces visible
+    /// to them. Space creation, archival, deletion, and system-owned space
+    /// management belong to the Admin API.
+    #[derive(Debug, Clone)]
+    pub struct SpaceServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl SpaceServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> SpaceServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> SpaceServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            SpaceServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// ListSpaces lists spaces visible to the authenticated caller.
+        pub async fn list_spaces(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListSpacesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListSpacesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.SpaceService/ListSpaces",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.SpaceService", "ListSpaces"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// GetSpace returns one visible space by id.
+        pub async fn get_space(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSpaceRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetSpaceResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.SpaceService/GetSpace",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.SpaceService", "GetSpace"));
             self.inner.unary(req, path, codec).await
         }
     }
@@ -3597,1913 +3047,6 @@ pub mod blob_service_client {
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(GrpcMethod::new("mycel.client.v1.BlobService", "DeleteBlob"));
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetNodeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetNodeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-    #[prost(message, optional, tag = "2")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListNodesRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(int32, tag = "2")]
-    pub page_size: i32,
-    #[prost(string, tag = "3")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "4")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListNodesResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub nodes: ::prost::alloc::vec::Vec<Node>,
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateNodeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub node: ::core::option::Option<NodeCreate>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateNodeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateBlobNodeRequest {
-    #[prost(oneof = "create_blob_node_request::Part", tags = "1, 2")]
-    pub part: ::core::option::Option<create_blob_node_request::Part>,
-}
-/// Nested message and enum types in `CreateBlobNodeRequest`.
-pub mod create_blob_node_request {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Part {
-        #[prost(message, tag = "1")]
-        Metadata(super::CreateBlobNodeMetadata),
-        #[prost(bytes, tag = "2")]
-        Chunk(::prost::alloc::vec::Vec<u8>),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateBlobNodeMetadata {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    /// Optional client-supplied node id. If omitted, the daemon allocates one.
-    #[prost(string, optional, tag = "2")]
-    pub node_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, tag = "4")]
-    pub declared_mime_type: ::prost::alloc::string::String,
-    #[prost(string, tag = "5")]
-    pub original_filename: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "6")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag = "7")]
-    pub properties: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "8")]
-    pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "9")]
-    pub meta: ::core::option::Option<::prost_types::Struct>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateBlobNodeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-    #[prost(message, optional, tag = "2")]
-    pub blob: ::core::option::Option<Blob>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdateNodeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub node: ::core::option::Option<Node>,
-    /// Mutable paths currently include "labels", "properties", "payload", and system-allowed "meta" fields.
-    #[prost(message, optional, tag = "3")]
-    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdateNodeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpsertNodeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub node: ::core::option::Option<NodeCreate>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpsertNodeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DeleteNodeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub node_id: ::prost::alloc::string::String,
-    /// When true, delete the node subtree/content according to daemon graph rules.
-    #[prost(bool, tag = "3")]
-    pub recursive: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DeleteNodeResponse {
-    #[prost(string, repeated, tag = "1")]
-    pub deleted_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag = "2")]
-    pub deleted_edge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetEdgeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub edge_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetEdgeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub edge: ::core::option::Option<Edge>,
-    #[prost(message, optional, tag = "2")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListEdgesRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(int32, tag = "2")]
-    pub page_size: i32,
-    #[prost(string, tag = "3")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "4")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListEdgesResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub edges: ::prost::alloc::vec::Vec<Edge>,
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateEdgeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub edge: ::core::option::Option<EdgeCreate>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreateEdgeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub edge: ::core::option::Option<Edge>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdateEdgeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "2")]
-    pub edge: ::core::option::Option<Edge>,
-    /// Mutable paths currently include "kind" and "props".
-    #[prost(message, optional, tag = "3")]
-    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdateEdgeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub edge: ::core::option::Option<Edge>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DeleteEdgeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub edge_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct DeleteEdgeResponse {
-    #[prost(string, tag = "1")]
-    pub deleted_edge_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListChildrenRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub parent_node_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListChildrenResponse {
-    /// Contains edges from the parent to its children, ordered according to the
-    /// domain/template child ordering policy.
-    #[prost(message, repeated, tag = "1")]
-    pub contains_edges: ::prost::alloc::vec::Vec<Edge>,
-    #[prost(message, optional, tag = "2")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetParentRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub child_node_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub read_options: ::core::option::Option<ReadOptions>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetParentResponse {
-    /// Empty when the node has no parent contains edge.
-    #[prost(message, optional, tag = "1")]
-    pub contains_edge: ::core::option::Option<Edge>,
-    #[prost(message, optional, tag = "2")]
-    pub read_metadata: ::core::option::Option<ReadMetadata>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct MoveSubtreeRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub new_parent_node_id: ::prost::alloc::string::String,
-    /// Optional target order value for implementations that store ordering on the
-    /// contains edge. If omitted, the daemon appends according to policy.
-    #[prost(int32, optional, tag = "4")]
-    pub order: ::core::option::Option<i32>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct MoveSubtreeResponse {
-    #[prost(message, optional, tag = "1")]
-    pub contains_edge: ::core::option::Option<Edge>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReorderChildrenRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub parent_node_id: ::prost::alloc::string::String,
-    /// Complete ordered child id list for the parent.
-    #[prost(string, repeated, tag = "3")]
-    pub child_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReorderChildrenResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub contains_edges: ::prost::alloc::vec::Vec<Edge>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ApplyGraphOperationsRequest {
-    #[prost(string, tag = "1")]
-    pub transaction_id: ::prost::alloc::string::String,
-    /// Operations are applied in order inside the transaction. Transaction commit
-    /// remains the durability/atomicity boundary.
-    #[prost(message, repeated, tag = "2")]
-    pub operations: ::prost::alloc::vec::Vec<GraphOperation>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ApplyGraphOperationsResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub results: ::prost::alloc::vec::Vec<GraphOperationResult>,
-}
-/// ReadOptions carries explicit read-consistency options. Stale reads require
-/// daemon support and are rejected unless both request and daemon config opt in.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReadOptions {
-    #[prost(bool, tag = "1")]
-    pub allow_stale: bool,
-    /// read_context selects latest, exact, minimum or read-only-transaction data.
-    /// When omitted on an existing transaction-scoped RPC, the transaction's
-    /// pinned graph snapshot remains authoritative.
-    #[prost(message, optional, tag = "2")]
-    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
-}
-/// ReadMetadata describes the consistency proof/context for graph-derived reads.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReadMetadata {
-    /// Consistency mode for the read: "strong", "overlay", or "stale".
-    #[prost(string, tag = "1")]
-    pub consistency: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub raft_group_id: ::prost::alloc::string::String,
-    #[prost(uint64, tag = "3")]
-    pub leader_node_id: u64,
-    #[prost(uint64, tag = "4")]
-    pub read_index: u64,
-    #[prost(uint64, tag = "5")]
-    pub applied_index: u64,
-    #[prost(int64, tag = "6")]
-    pub observed_revision: i64,
-    #[prost(bool, tag = "7")]
-    pub stale: bool,
-    /// Opaque read-set witness that can be supplied to a later atomic graph
-    /// commit. It contains no graph payload or credentials and must be treated as
-    /// an uninterpreted value by clients.
-    #[prost(bytes = "vec", tag = "9")]
-    pub revision_witness: ::prost::alloc::vec::Vec<u8>,
-    #[prost(string, tag = "8")]
-    pub stale_reason: ::prost::alloc::string::String,
-    /// Public data revisions are committed consistency-domain transaction
-    /// revisions. Raft read/applied indexes above are transitional diagnostics and
-    /// must not be used as data revisions.
-    #[prost(message, optional, tag = "10")]
-    pub requested_revision: ::core::option::Option<
-        super::super::common::v1::DomainRevision,
-    >,
-    #[prost(message, optional, tag = "11")]
-    pub served_revision: ::core::option::Option<
-        super::super::common::v1::DomainRevision,
-    >,
-    #[prost(message, optional, tag = "12")]
-    pub visible_revision: ::core::option::Option<
-        super::super::common::v1::DomainRevision,
-    >,
-    #[prost(message, optional, tag = "13")]
-    pub security_evidence: ::core::option::Option<
-        super::super::common::v1::ReadSecurityEvidence,
-    >,
-}
-/// Node is the client-visible graph node representation.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Node {
-    #[prost(string, tag = "1")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "4")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag = "5")]
-    pub properties: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "6")]
-    pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "7")]
-    pub meta: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "8")]
-    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag = "9")]
-    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag = "10")]
-    pub entity_revision: ::core::option::Option<
-        super::super::common::v1::DomainRevision,
-    >,
-    #[prost(message, repeated, tag = "11")]
-    pub data_revisions: ::prost::alloc::vec::Vec<
-        super::super::common::v1::DataRevisionEvidence,
-    >,
-}
-/// NodeCreate is the payload used to create or upsert a node.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NodeCreate {
-    /// Optional client-supplied id. If omitted, the daemon allocates one.
-    #[prost(string, optional, tag = "1")]
-    pub node_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag = "3")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag = "4")]
-    pub properties: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "5")]
-    pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "6")]
-    pub meta: ::core::option::Option<::prost_types::Struct>,
-}
-/// Edge is the client-visible graph edge representation.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Edge {
-    #[prost(string, tag = "1")]
-    pub edge_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub from_node_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub to_node_id: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "5")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag = "6")]
-    pub properties: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "7")]
-    pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "8")]
-    pub meta: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "9")]
-    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag = "10")]
-    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag = "11")]
-    pub entity_revision: ::core::option::Option<
-        super::super::common::v1::DomainRevision,
-    >,
-    #[prost(message, repeated, tag = "12")]
-    pub data_revisions: ::prost::alloc::vec::Vec<
-        super::super::common::v1::DataRevisionEvidence,
-    >,
-}
-/// EdgeCreate is the payload used to create an edge.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct EdgeCreate {
-    /// Optional client-supplied id. If omitted, the daemon allocates one.
-    #[prost(string, optional, tag = "1")]
-    pub edge_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, tag = "2")]
-    pub from_node_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub to_node_id: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "4")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag = "5")]
-    pub properties: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "6")]
-    pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "7")]
-    pub meta: ::core::option::Option<::prost_types::Struct>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GraphOperation {
-    #[prost(
-        oneof = "graph_operation::Operation",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
-    )]
-    pub operation: ::core::option::Option<graph_operation::Operation>,
-}
-/// Nested message and enum types in `GraphOperation`.
-pub mod graph_operation {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Operation {
-        #[prost(message, tag = "1")]
-        CreateNode(super::NodeCreate),
-        #[prost(message, tag = "2")]
-        UpdateNode(super::NodeUpdate),
-        #[prost(message, tag = "3")]
-        UpsertNode(super::NodeUpsert),
-        #[prost(message, tag = "4")]
-        DeleteNode(super::NodeDelete),
-        #[prost(message, tag = "5")]
-        CreateEdge(super::EdgeCreate),
-        #[prost(message, tag = "6")]
-        UpdateEdge(super::EdgeUpdate),
-        #[prost(message, tag = "7")]
-        DeleteEdge(super::EdgeDelete),
-        #[prost(message, tag = "8")]
-        MoveSubtree(super::SubtreeMove),
-        #[prost(message, tag = "9")]
-        ReorderChildren(super::ChildrenReorder),
-        #[prost(message, tag = "10")]
-        ReplaceReferences(super::ReferencesReplace),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GraphOperationResult {
-    #[prost(
-        oneof = "graph_operation_result::Result",
-        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
-    )]
-    pub result: ::core::option::Option<graph_operation_result::Result>,
-}
-/// Nested message and enum types in `GraphOperationResult`.
-pub mod graph_operation_result {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Result {
-        #[prost(message, tag = "1")]
-        CreatedNode(super::Node),
-        #[prost(message, tag = "2")]
-        UpdatedNode(super::Node),
-        #[prost(message, tag = "3")]
-        UpsertedNode(super::Node),
-        #[prost(message, tag = "4")]
-        DeletedNode(super::NodeDeleteResult),
-        #[prost(message, tag = "5")]
-        CreatedEdge(super::Edge),
-        #[prost(message, tag = "6")]
-        UpdatedEdge(super::Edge),
-        #[prost(message, tag = "7")]
-        DeletedEdge(super::EdgeDeleteResult),
-        #[prost(message, tag = "8")]
-        MovedSubtreeEdge(super::Edge),
-        #[prost(message, tag = "9")]
-        ReorderedChildren(super::ChildrenReorderResult),
-        #[prost(message, tag = "10")]
-        ReplacedReferences(super::ReferencesReplaceResult),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NodeUpdate {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<Node>,
-    #[prost(message, optional, tag = "2")]
-    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NodeUpsert {
-    #[prost(message, optional, tag = "1")]
-    pub node: ::core::option::Option<NodeCreate>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NodeDelete {
-    #[prost(string, tag = "1")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(bool, tag = "2")]
-    pub recursive: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NodeDeleteResult {
-    #[prost(string, repeated, tag = "1")]
-    pub deleted_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag = "2")]
-    pub deleted_edge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct EdgeUpdate {
-    #[prost(message, optional, tag = "1")]
-    pub edge: ::core::option::Option<Edge>,
-    #[prost(message, optional, tag = "2")]
-    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct EdgeDelete {
-    #[prost(string, tag = "1")]
-    pub edge_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct EdgeDeleteResult {
-    #[prost(string, tag = "1")]
-    pub deleted_edge_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SubtreeMove {
-    #[prost(string, tag = "1")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub new_parent_node_id: ::prost::alloc::string::String,
-    #[prost(int32, optional, tag = "3")]
-    pub order: ::core::option::Option<i32>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ChildrenReorder {
-    #[prost(string, tag = "1")]
-    pub parent_node_id: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "2")]
-    pub child_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ChildrenReorderResult {
-    #[prost(message, repeated, tag = "1")]
-    pub contains_edges: ::prost::alloc::vec::Vec<Edge>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReferencesReplace {
-    #[prost(string, tag = "1")]
-    pub source_node_id: ::prost::alloc::string::String,
-    /// Labels identify the outgoing reference edge set. Existing edges match when
-    /// they contain every label. New edges are created with exactly these labels.
-    #[prost(string, repeated, tag = "2")]
-    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag = "3")]
-    pub targets: ::prost::alloc::vec::Vec<ReferenceTarget>,
-    #[prost(enumeration = "ReferenceReplacementMode", tag = "4")]
-    pub mode: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReferenceTarget {
-    #[prost(string, tag = "1")]
-    pub target_node_id: ::prost::alloc::string::String,
-    /// Optional client-supplied edge id for newly-created references.
-    #[prost(string, optional, tag = "2")]
-    pub edge_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// When present for an existing reference, these fields replace the existing
-    /// edge fields. Omit a field to leave that field unchanged on existing edges.
-    #[prost(message, optional, tag = "3")]
-    pub properties: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "4")]
-    pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(message, optional, tag = "5")]
-    pub meta: ::core::option::Option<::prost_types::Struct>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ReferencesReplaceResult {
-    #[prost(message, repeated, tag = "1")]
-    pub added_edges: ::prost::alloc::vec::Vec<Edge>,
-    #[prost(message, repeated, tag = "2")]
-    pub updated_edges: ::prost::alloc::vec::Vec<Edge>,
-    #[prost(string, repeated, tag = "3")]
-    pub deleted_edge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-}
-/// ReferenceReplacementMode controls how ReferencesReplace reconciles outgoing
-/// reference edges for source_node_id and labels.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum ReferenceReplacementMode {
-    /// Defaults to REFERENCE_REPLACEMENT_MODE_REPLACE for backwards-safe clients.
-    Unspecified = 0,
-    /// Make the matching outgoing reference set exactly match targets.
-    Replace = 1,
-    /// Add/update only listed targets and leave other matching references intact.
-    Add = 2,
-    /// Remove listed targets; if targets is empty, remove all matching references.
-    Remove = 3,
-}
-impl ReferenceReplacementMode {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "REFERENCE_REPLACEMENT_MODE_UNSPECIFIED",
-            Self::Replace => "REFERENCE_REPLACEMENT_MODE_REPLACE",
-            Self::Add => "REFERENCE_REPLACEMENT_MODE_ADD",
-            Self::Remove => "REFERENCE_REPLACEMENT_MODE_REMOVE",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "REFERENCE_REPLACEMENT_MODE_UNSPECIFIED" => Some(Self::Unspecified),
-            "REFERENCE_REPLACEMENT_MODE_REPLACE" => Some(Self::Replace),
-            "REFERENCE_REPLACEMENT_MODE_ADD" => Some(Self::Add),
-            "REFERENCE_REPLACEMENT_MODE_REMOVE" => Some(Self::Remove),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod graph_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// GraphService provides transaction-scoped graph node and edge operations.
-    /// Every request targets transaction_id; sessions and transactions are managed by
-    /// SessionService and TransactionService.
-    #[derive(Debug, Clone)]
-    pub struct GraphServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl GraphServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> GraphServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::BoxBody>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> GraphServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            GraphServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        pub async fn get_node(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetNodeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::GetNodeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/GetNode",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "GetNode"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn list_nodes(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListNodesRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListNodesResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/ListNodes",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "ListNodes"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn create_node(
-            &mut self,
-            request: impl tonic::IntoRequest<super::CreateNodeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::CreateNodeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/CreateNode",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "CreateNode"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn create_blob_node(
-            &mut self,
-            request: impl tonic::IntoStreamingRequest<
-                Message = super::CreateBlobNodeRequest,
-            >,
-        ) -> std::result::Result<
-            tonic::Response<super::CreateBlobNodeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/CreateBlobNode",
-            );
-            let mut req = request.into_streaming_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("mycel.client.v1.GraphService", "CreateBlobNode"),
-                );
-            self.inner.client_streaming(req, path, codec).await
-        }
-        pub async fn update_node(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UpdateNodeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::UpdateNodeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/UpdateNode",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "UpdateNode"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn upsert_node(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UpsertNodeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::UpsertNodeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/UpsertNode",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "UpsertNode"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn delete_node(
-            &mut self,
-            request: impl tonic::IntoRequest<super::DeleteNodeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::DeleteNodeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/DeleteNode",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "DeleteNode"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn get_edge(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetEdgeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::GetEdgeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/GetEdge",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "GetEdge"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn list_edges(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListEdgesRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListEdgesResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/ListEdges",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "ListEdges"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn create_edge(
-            &mut self,
-            request: impl tonic::IntoRequest<super::CreateEdgeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::CreateEdgeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/CreateEdge",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "CreateEdge"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn update_edge(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UpdateEdgeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::UpdateEdgeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/UpdateEdge",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "UpdateEdge"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn delete_edge(
-            &mut self,
-            request: impl tonic::IntoRequest<super::DeleteEdgeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::DeleteEdgeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/DeleteEdge",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "DeleteEdge"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn list_children(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListChildrenRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListChildrenResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/ListChildren",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "ListChildren"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn get_parent(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetParentRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::GetParentResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/GetParent",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "GetParent"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn move_subtree(
-            &mut self,
-            request: impl tonic::IntoRequest<super::MoveSubtreeRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::MoveSubtreeResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/MoveSubtree",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "MoveSubtree"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn reorder_children(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ReorderChildrenRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ReorderChildrenResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/ReorderChildren",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("mycel.client.v1.GraphService", "ReorderChildren"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn apply_graph_operations(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ApplyGraphOperationsRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ApplyGraphOperationsResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.GraphService/ApplyGraphOperations",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "mycel.client.v1.GraphService",
-                        "ApplyGraphOperations",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListSemanticRulesRequest {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(int32, tag = "3")]
-    pub page_size: i32,
-    #[prost(string, tag = "4")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(bool, tag = "5")]
-    pub include_disabled: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListSemanticRulesResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub rules: ::prost::alloc::vec::Vec<SemanticGenerationRuleSummary>,
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticSearchRequest {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub domain_id: ::prost::alloc::string::String,
-    /// Optional. If omitted, the daemon searches all enabled searchable semantic
-    /// rule bindings for the domain that the caller can read.
-    #[prost(string, optional, tag = "3")]
-    pub semantic_rule_id: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional. Requires semantic_rule_id when set.
-    #[prost(string, optional, tag = "4")]
-    pub embedding_binding_key: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, tag = "5")]
-    pub query: ::prost::alloc::string::String,
-    #[prost(int32, tag = "6")]
-    pub limit: i32,
-    /// Optional minimum score threshold. Score meaning is model dependent but
-    /// higher scores should represent more relevant results.
-    #[prost(double, optional, tag = "7")]
-    pub min_score: ::core::option::Option<f64>,
-    /// Opaque direct-semantic continuation. The daemon binds this token to the
-    /// authenticated visibility scope, graph/index view, ranking version,
-    /// continuation position, canonical normalized filter, and every
-    /// result-affecting request field except page_token, including the query,
-    /// limit, score threshold, rule, and binding. A malformed or integrity-invalid
-    /// token fails with INVALID_ARGUMENT. A valid token used with a different
-    /// request/scope or a stale graph, rule, binding, route, generation, ranking,
-    /// or candidate view fails with FAILED_PRECONDITION.
-    #[prost(string, optional, tag = "8")]
-    pub page_token: ::core::option::Option<::prost::alloc::string::String>,
-    /// Optional hard-eligibility filter for direct semantic candidates. The
-    /// daemon authorizes graph visibility before evaluating properties and
-    /// applies eligibility before score thresholding, ranking, and page
-    /// truncation. All labels, node IDs, and property predicates are combined
-    /// with logical AND.
-    #[prost(message, optional, tag = "9")]
-    pub filter: ::core::option::Option<SemanticEligibilityFilter>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticSearchResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub results: ::prost::alloc::vec::Vec<SemanticSearchResult>,
-    /// Non-fatal search warnings such as stale rule state, degraded physical
-    /// search indexes, unavailable vector spaces, or skipped providers. Warnings
-    /// must not include secrets.
-    #[prost(string, repeated, tag = "2")]
-    pub warnings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Opaque continuation for the same direct-semantic request and authorized
-    /// read/index view. See SemanticSearchRequest.page_token for binding and
-    /// error semantics.
-    #[prost(string, tag = "3")]
-    pub next_page_token: ::prost::alloc::string::String,
-    /// Empty when no filter was requested; otherwise
-    /// "semantic_index_pushdown" or "authorized_candidate_post_filter".
-    #[prost(string, tag = "4")]
-    pub filter_execution_mode: ::prost::alloc::string::String,
-    /// Number of caller-visible, authorized semantic candidates examined. This
-    /// never includes candidates hidden by graph or semantic authorization.
-    /// Implementations that cannot produce this count without disclosure return
-    /// zero rather than exposing a pre-authorization count.
-    #[prost(int32, tag = "5")]
-    pub examined_semantic_candidates: i32,
-    /// Number of caller-visible, authorized candidates satisfying the hard
-    /// filter. In authorized_candidate_post_filter mode this is counted before
-    /// minimum-score evaluation, ranking, and page truncation. When execution mode
-    /// is empty because no hard filter was requested, it equals
-    /// examined_semantic_candidates after any backend minimum-score evaluation.
-    /// Implementations that cannot produce this safely return zero.
-    #[prost(int32, tag = "6")]
-    pub eligible_semantic_candidates: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticEligibilityFilter {
-    /// Every listed label is required.
-    #[prost(string, repeated, tag = "1")]
-    pub node_labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// When non-empty, only these exact node IDs are eligible.
-    #[prost(string, repeated, tag = "2")]
-    pub node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// Every property predicate is required. Property keys are top-level payload
-    /// keys. Missing is distinct from a present null value.
-    #[prost(message, repeated, tag = "3")]
-    pub properties: ::prost::alloc::vec::Vec<SemanticPropertyPredicate>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticPropertyPredicate {
-    #[prost(string, tag = "1")]
-    pub key: ::prost::alloc::string::String,
-    /// UNSPECIFIED and unknown operators are invalid and fail with
-    /// INVALID_ARGUMENT.
-    #[prost(enumeration = "SemanticPropertyOperator", tag = "2")]
-    pub operator: i32,
-    /// EQUAL and NOT_EQUAL require value. Equality is exact, type-sensitive
-    /// protobuf Value equality: scalar kinds and values must match, list order and
-    /// elements must match, and struct key/value mappings must match. A missing
-    /// key satisfies neither EQUAL nor NOT_EQUAL. EXISTS and MISSING reject a
-    /// supplied value; EXISTS is true for a present key including null, while
-    /// MISSING is true only when the key is absent.
-    #[prost(message, optional, tag = "3")]
-    pub value: ::core::option::Option<::prost_types::Value>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticSearchResult {
-    #[prost(string, tag = "1")]
-    pub semantic_rule_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub embedding_binding_key: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub record_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub node_id: ::prost::alloc::string::String,
-    #[prost(double, tag = "5")]
-    pub score: f64,
-    /// Included for client convenience. Result visibility still requires graph.read
-    /// and semantic.search authorization.
-    #[prost(message, optional, tag = "6")]
-    pub node: ::core::option::Option<Node>,
-    #[prost(string, repeated, tag = "7")]
-    pub matched_chunk_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, tag = "8")]
-    pub snippet: ::prost::alloc::string::String,
-    /// Safe, authorization-scoped generation evidence. It excludes credentials,
-    /// raw vectors, projected source text, and source-content digests.
-    #[prost(message, optional, tag = "9")]
-    pub provenance: ::core::option::Option<SemanticResultProvenance>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticResultProvenance {
-    #[prost(uint64, tag = "1")]
-    pub source_graph_revision: u64,
-    #[prost(uint64, tag = "2")]
-    pub semantic_generation: u64,
-    #[prost(string, tag = "3")]
-    pub semantic_configuration_hash: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub opaque_source_version: ::prost::alloc::string::String,
-    #[prost(int32, tag = "5")]
-    pub dimensions: i32,
-    #[prost(string, tag = "6")]
-    pub vector_space_key: ::prost::alloc::string::String,
-    #[prost(string, tag = "7")]
-    pub configured_intelligence_profile_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "8")]
-    pub configured_model_endpoint_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "9")]
-    pub configured_model_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "10")]
-    pub configured_capability_id: ::prost::alloc::string::String,
-    #[prost(bool, tag = "11")]
-    pub actual_route_known: bool,
-    #[prost(string, tag = "12")]
-    pub actual_model_endpoint_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "13")]
-    pub actual_model_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "14")]
-    pub actual_capability_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "15")]
-    pub rebuild_epoch: ::prost::alloc::string::String,
-    #[prost(string, tag = "16")]
-    pub generated_at: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticGenerationRuleSummary {
-    #[prost(string, tag = "1")]
-    pub semantic_rule_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub key: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub display_name: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub description: ::prost::alloc::string::String,
-    #[prost(string, tag = "5")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub domain_id: ::prost::alloc::string::String,
-    #[prost(bool, tag = "7")]
-    pub enabled: bool,
-    #[prost(enumeration = "SemanticRuleState", tag = "8")]
-    pub state: i32,
-    #[prost(message, repeated, tag = "9")]
-    pub bindings: ::prost::alloc::vec::Vec<SemanticEmbeddingBindingSummary>,
-    #[prost(message, optional, tag = "10")]
-    pub status: ::core::option::Option<SemanticRuleStatus>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticEmbeddingBindingSummary {
-    #[prost(string, tag = "1")]
-    pub key: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub purpose: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub intelligence_profile_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub intelligence_profile_key: ::prost::alloc::string::String,
-    #[prost(string, tag = "5")]
-    pub vector_store_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub vector_store_key: ::prost::alloc::string::String,
-    #[prost(bool, tag = "7")]
-    pub enabled: bool,
-    #[prost(message, optional, tag = "8")]
-    pub search_index: ::core::option::Option<SearchIndexStatus>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SearchIndexStatus {
-    #[prost(enumeration = "SearchIndexState", tag = "1")]
-    pub state: i32,
-    #[prost(int64, tag = "2")]
-    pub live_record_count: i64,
-    #[prost(string, tag = "3")]
-    pub last_rebuild_at: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub last_error: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticRuleStatus {
-    #[prost(int32, tag = "1")]
-    pub queue_depth_pending: i32,
-    #[prost(int32, tag = "2")]
-    pub queue_depth_running: i32,
-    #[prost(int32, tag = "3")]
-    pub queue_depth_failed_retryable: i32,
-    #[prost(int32, tag = "4")]
-    pub queue_depth_failed_permanent: i32,
-    #[prost(string, tag = "5")]
-    pub last_refresh_at: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub last_backfill_at: ::prost::alloc::string::String,
-    #[prost(string, tag = "7")]
-    pub last_error: ::prost::alloc::string::String,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SemanticPropertyOperator {
-    Unspecified = 0,
-    Equal = 1,
-    NotEqual = 2,
-    Exists = 3,
-    Missing = 4,
-}
-impl SemanticPropertyOperator {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEMANTIC_PROPERTY_OPERATOR_UNSPECIFIED",
-            Self::Equal => "SEMANTIC_PROPERTY_OPERATOR_EQUAL",
-            Self::NotEqual => "SEMANTIC_PROPERTY_OPERATOR_NOT_EQUAL",
-            Self::Exists => "SEMANTIC_PROPERTY_OPERATOR_EXISTS",
-            Self::Missing => "SEMANTIC_PROPERTY_OPERATOR_MISSING",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEMANTIC_PROPERTY_OPERATOR_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEMANTIC_PROPERTY_OPERATOR_EQUAL" => Some(Self::Equal),
-            "SEMANTIC_PROPERTY_OPERATOR_NOT_EQUAL" => Some(Self::NotEqual),
-            "SEMANTIC_PROPERTY_OPERATOR_EXISTS" => Some(Self::Exists),
-            "SEMANTIC_PROPERTY_OPERATOR_MISSING" => Some(Self::Missing),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SemanticRuleState {
-    Unspecified = 0,
-    Active = 1,
-    Building = 2,
-    Stale = 3,
-    Disabled = 4,
-    Error = 5,
-}
-impl SemanticRuleState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEMANTIC_RULE_STATE_UNSPECIFIED",
-            Self::Active => "SEMANTIC_RULE_STATE_ACTIVE",
-            Self::Building => "SEMANTIC_RULE_STATE_BUILDING",
-            Self::Stale => "SEMANTIC_RULE_STATE_STALE",
-            Self::Disabled => "SEMANTIC_RULE_STATE_DISABLED",
-            Self::Error => "SEMANTIC_RULE_STATE_ERROR",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEMANTIC_RULE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEMANTIC_RULE_STATE_ACTIVE" => Some(Self::Active),
-            "SEMANTIC_RULE_STATE_BUILDING" => Some(Self::Building),
-            "SEMANTIC_RULE_STATE_STALE" => Some(Self::Stale),
-            "SEMANTIC_RULE_STATE_DISABLED" => Some(Self::Disabled),
-            "SEMANTIC_RULE_STATE_ERROR" => Some(Self::Error),
-            _ => None,
-        }
-    }
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SearchIndexState {
-    Unspecified = 0,
-    Ready = 1,
-    Building = 2,
-    Degraded = 3,
-    Missing = 4,
-    Error = 5,
-}
-impl SearchIndexState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SEARCH_INDEX_STATE_UNSPECIFIED",
-            Self::Ready => "SEARCH_INDEX_STATE_READY",
-            Self::Building => "SEARCH_INDEX_STATE_BUILDING",
-            Self::Degraded => "SEARCH_INDEX_STATE_DEGRADED",
-            Self::Missing => "SEARCH_INDEX_STATE_MISSING",
-            Self::Error => "SEARCH_INDEX_STATE_ERROR",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SEARCH_INDEX_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SEARCH_INDEX_STATE_READY" => Some(Self::Ready),
-            "SEARCH_INDEX_STATE_BUILDING" => Some(Self::Building),
-            "SEARCH_INDEX_STATE_DEGRADED" => Some(Self::Degraded),
-            "SEARCH_INDEX_STATE_MISSING" => Some(Self::Missing),
-            "SEARCH_INDEX_STATE_ERROR" => Some(Self::Error),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod semantic_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// SemanticService exposes client-facing semantic generation rule discovery and
-    /// semantic search. Rule authoring, provider credentials, policies, maintenance,
-    /// and backfill controls belong to the Admin API.
-    #[derive(Debug, Clone)]
-    pub struct SemanticServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl SemanticServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> SemanticServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::BoxBody>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> SemanticServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            SemanticServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        /// ListSemanticRules lists searchable semantic generation rules available to
-        /// the authenticated caller for a space/domain.
-        pub async fn list_semantic_rules(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListSemanticRulesRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListSemanticRulesResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.SemanticService/ListSemanticRules",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "mycel.client.v1.SemanticService",
-                        "ListSemanticRules",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        /// SemanticSearch searches committed semantic rule binding state for a
-        /// space/domain.
-        pub async fn semantic_search(
-            &mut self,
-            request: impl tonic::IntoRequest<super::SemanticSearchRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::SemanticSearchResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.SemanticService/SemanticSearch",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("mycel.client.v1.SemanticService", "SemanticSearch"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListSpacesRequest {
-    /// Maximum number of spaces to return. The daemon may cap this value.
-    #[prost(int32, tag = "1")]
-    pub page_size: i32,
-    /// Opaque continuation token returned by a previous list call.
-    #[prost(string, tag = "2")]
-    pub page_token: ::prost::alloc::string::String,
-    /// Include archived spaces when true. Active spaces are returned by default.
-    #[prost(bool, tag = "3")]
-    pub include_archived: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListSpacesResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub spaces: ::prost::alloc::vec::Vec<Space>,
-    #[prost(string, tag = "2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetSpaceRequest {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetSpaceResponse {
-    #[prost(message, optional, tag = "1")]
-    pub space: ::core::option::Option<Space>,
-}
-/// Space is the client-visible representation of a Mycel space.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Space {
-    #[prost(string, tag = "1")]
-    pub space_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag = "3")]
-    pub owner: ::core::option::Option<super::super::common::v1::Principal>,
-    #[prost(enumeration = "SpaceState", tag = "4")]
-    pub state: i32,
-    #[prost(message, optional, tag = "5")]
-    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag = "6")]
-    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
-    /// Access currently effective for the authenticated caller. This is advisory
-    /// for client UI; the daemon still enforces authorization on each request.
-    #[prost(message, optional, tag = "7")]
-    pub caller_access: ::core::option::Option<super::super::common::v1::EffectiveAccess>,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum SpaceState {
-    Unspecified = 0,
-    Active = 1,
-    Archived = 2,
-}
-impl SpaceState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "SPACE_STATE_UNSPECIFIED",
-            Self::Active => "SPACE_STATE_ACTIVE",
-            Self::Archived => "SPACE_STATE_ARCHIVED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "SPACE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "SPACE_STATE_ACTIVE" => Some(Self::Active),
-            "SPACE_STATE_ARCHIVED" => Some(Self::Archived),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod space_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// SpaceService lets authenticated clients discover and inspect spaces visible
-    /// to them. Space creation, archival, deletion, and system-owned space
-    /// management belong to the Admin API.
-    #[derive(Debug, Clone)]
-    pub struct SpaceServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl SpaceServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> SpaceServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::BoxBody>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> SpaceServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            SpaceServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        /// ListSpaces lists spaces visible to the authenticated caller.
-        pub async fn list_spaces(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListSpacesRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListSpacesResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.SpaceService/ListSpaces",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.SpaceService", "ListSpaces"));
-            self.inner.unary(req, path, codec).await
-        }
-        /// GetSpace returns one visible space by id.
-        pub async fn get_space(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetSpaceRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::GetSpaceResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic::codec::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.SpaceService/GetSpace",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("mycel.client.v1.SpaceService", "GetSpace"));
             self.inner.unary(req, path, codec).await
         }
     }
@@ -6917,6 +4460,1171 @@ pub mod derived_data_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetNodeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetNodeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListNodesRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListNodesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub nodes: ::prost::alloc::vec::Vec<Node>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateNodeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub node: ::core::option::Option<NodeCreate>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateNodeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBlobNodeRequest {
+    #[prost(oneof = "create_blob_node_request::Part", tags = "1, 2")]
+    pub part: ::core::option::Option<create_blob_node_request::Part>,
+}
+/// Nested message and enum types in `CreateBlobNodeRequest`.
+pub mod create_blob_node_request {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Part {
+        #[prost(message, tag = "1")]
+        Metadata(super::CreateBlobNodeMetadata),
+        #[prost(bytes, tag = "2")]
+        Chunk(::prost::alloc::vec::Vec<u8>),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBlobNodeMetadata {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    /// Optional client-supplied node id. If omitted, the daemon allocates one.
+    #[prost(string, optional, tag = "2")]
+    pub node_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, tag = "4")]
+    pub declared_mime_type: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub original_filename: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "6")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "7")]
+    pub properties: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "8")]
+    pub payload: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "9")]
+    pub meta: ::core::option::Option<::prost_types::Struct>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBlobNodeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+    #[prost(message, optional, tag = "2")]
+    pub blob: ::core::option::Option<Blob>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateNodeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub node: ::core::option::Option<Node>,
+    /// Mutable paths currently include "labels", "properties", "payload", and system-allowed "meta" fields.
+    #[prost(message, optional, tag = "3")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateNodeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpsertNodeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub node: ::core::option::Option<NodeCreate>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpsertNodeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteNodeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub node_id: ::prost::alloc::string::String,
+    /// When true, delete the node subtree/content according to daemon graph rules.
+    #[prost(bool, tag = "3")]
+    pub recursive: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteNodeResponse {
+    #[prost(string, repeated, tag = "1")]
+    pub deleted_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "2")]
+    pub deleted_edge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEdgeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub edge_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetEdgeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub edge: ::core::option::Option<Edge>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEdgesRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "4")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListEdgesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub edges: ::prost::alloc::vec::Vec<Edge>,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEdgeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub edge: ::core::option::Option<EdgeCreate>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateEdgeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub edge: ::core::option::Option<Edge>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateEdgeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub edge: ::core::option::Option<Edge>,
+    /// Mutable paths currently include "kind" and "props".
+    #[prost(message, optional, tag = "3")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateEdgeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub edge: ::core::option::Option<Edge>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEdgeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub edge_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DeleteEdgeResponse {
+    #[prost(string, tag = "1")]
+    pub deleted_edge_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChildrenRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub parent_node_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListChildrenResponse {
+    /// Contains edges from the parent to its children, ordered according to the
+    /// domain/template child ordering policy.
+    #[prost(message, repeated, tag = "1")]
+    pub contains_edges: ::prost::alloc::vec::Vec<Edge>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetParentRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub child_node_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetParentResponse {
+    /// Empty when the node has no parent contains edge.
+    #[prost(message, optional, tag = "1")]
+    pub contains_edge: ::core::option::Option<Edge>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MoveSubtreeRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub new_parent_node_id: ::prost::alloc::string::String,
+    /// Optional target order value for implementations that store ordering on the
+    /// contains edge. If omitted, the daemon appends according to policy.
+    #[prost(int32, optional, tag = "4")]
+    pub order: ::core::option::Option<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MoveSubtreeResponse {
+    #[prost(message, optional, tag = "1")]
+    pub contains_edge: ::core::option::Option<Edge>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReorderChildrenRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub parent_node_id: ::prost::alloc::string::String,
+    /// Complete ordered child id list for the parent.
+    #[prost(string, repeated, tag = "3")]
+    pub child_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReorderChildrenResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub contains_edges: ::prost::alloc::vec::Vec<Edge>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplyGraphOperationsRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    /// Operations are applied in order inside the transaction. Transaction commit
+    /// remains the durability/atomicity boundary.
+    #[prost(message, repeated, tag = "2")]
+    pub operations: ::prost::alloc::vec::Vec<GraphOperation>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplyGraphOperationsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<GraphOperationResult>,
+}
+/// ReadOptions carries explicit read-consistency options. Stale reads require
+/// daemon support and are rejected unless both request and daemon config opt in.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReadOptions {
+    #[prost(bool, tag = "1")]
+    pub allow_stale: bool,
+    /// read_context selects latest, exact, minimum or read-only-transaction data.
+    /// When omitted on an existing transaction-scoped RPC, the transaction's
+    /// pinned graph snapshot remains authoritative.
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+}
+/// ReadMetadata describes the consistency proof/context for graph-derived reads.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReadMetadata {
+    /// Consistency mode for the read: "strong", "overlay", or "stale".
+    #[prost(string, tag = "1")]
+    pub consistency: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub raft_group_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "3")]
+    pub leader_node_id: u64,
+    #[prost(uint64, tag = "4")]
+    pub read_index: u64,
+    #[prost(uint64, tag = "5")]
+    pub applied_index: u64,
+    #[prost(int64, tag = "6")]
+    pub observed_revision: i64,
+    #[prost(bool, tag = "7")]
+    pub stale: bool,
+    /// Opaque read-set witness that can be supplied to a later atomic graph
+    /// commit. It contains no graph payload or credentials and must be treated as
+    /// an uninterpreted value by clients.
+    #[prost(bytes = "vec", tag = "9")]
+    pub revision_witness: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "8")]
+    pub stale_reason: ::prost::alloc::string::String,
+    /// Public data revisions are committed consistency-domain transaction
+    /// revisions. Raft read/applied indexes above are transitional diagnostics and
+    /// must not be used as data revisions.
+    #[prost(message, optional, tag = "10")]
+    pub requested_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub served_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "12")]
+    pub visible_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, optional, tag = "13")]
+    pub security_evidence: ::core::option::Option<
+        super::super::common::v1::ReadSecurityEvidence,
+    >,
+}
+/// Node is the client-visible graph node representation.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Node {
+    #[prost(string, tag = "1")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub domain_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "4")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "5")]
+    pub properties: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "6")]
+    pub payload: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "7")]
+    pub meta: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "8")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "9")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub entity_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, repeated, tag = "11")]
+    pub data_revisions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DataRevisionEvidence,
+    >,
+}
+/// NodeCreate is the payload used to create or upsert a node.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodeCreate {
+    /// Optional client-supplied id. If omitted, the daemon allocates one.
+    #[prost(string, optional, tag = "1")]
+    pub node_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "3")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "4")]
+    pub properties: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "5")]
+    pub payload: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "6")]
+    pub meta: ::core::option::Option<::prost_types::Struct>,
+}
+/// Edge is the client-visible graph edge representation.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Edge {
+    #[prost(string, tag = "1")]
+    pub edge_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub domain_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub from_node_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub to_node_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "5")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "6")]
+    pub properties: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "7")]
+    pub payload: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "8")]
+    pub meta: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "9")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "10")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    #[prost(message, optional, tag = "11")]
+    pub entity_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(message, repeated, tag = "12")]
+    pub data_revisions: ::prost::alloc::vec::Vec<
+        super::super::common::v1::DataRevisionEvidence,
+    >,
+}
+/// EdgeCreate is the payload used to create an edge.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EdgeCreate {
+    /// Optional client-supplied id. If omitted, the daemon allocates one.
+    #[prost(string, optional, tag = "1")]
+    pub edge_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, tag = "2")]
+    pub from_node_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub to_node_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "4")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "5")]
+    pub properties: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "6")]
+    pub payload: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "7")]
+    pub meta: ::core::option::Option<::prost_types::Struct>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GraphOperation {
+    #[prost(
+        oneof = "graph_operation::Operation",
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+    )]
+    pub operation: ::core::option::Option<graph_operation::Operation>,
+}
+/// Nested message and enum types in `GraphOperation`.
+pub mod graph_operation {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Operation {
+        #[prost(message, tag = "1")]
+        CreateNode(super::NodeCreate),
+        #[prost(message, tag = "2")]
+        UpdateNode(super::NodeUpdate),
+        #[prost(message, tag = "3")]
+        UpsertNode(super::NodeUpsert),
+        #[prost(message, tag = "4")]
+        DeleteNode(super::NodeDelete),
+        #[prost(message, tag = "5")]
+        CreateEdge(super::EdgeCreate),
+        #[prost(message, tag = "6")]
+        UpdateEdge(super::EdgeUpdate),
+        #[prost(message, tag = "7")]
+        DeleteEdge(super::EdgeDelete),
+        #[prost(message, tag = "8")]
+        MoveSubtree(super::SubtreeMove),
+        #[prost(message, tag = "9")]
+        ReorderChildren(super::ChildrenReorder),
+        #[prost(message, tag = "10")]
+        ReplaceReferences(super::ReferencesReplace),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GraphOperationResult {
+    #[prost(
+        oneof = "graph_operation_result::Result",
+        tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+    )]
+    pub result: ::core::option::Option<graph_operation_result::Result>,
+}
+/// Nested message and enum types in `GraphOperationResult`.
+pub mod graph_operation_result {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Result {
+        #[prost(message, tag = "1")]
+        CreatedNode(super::Node),
+        #[prost(message, tag = "2")]
+        UpdatedNode(super::Node),
+        #[prost(message, tag = "3")]
+        UpsertedNode(super::Node),
+        #[prost(message, tag = "4")]
+        DeletedNode(super::NodeDeleteResult),
+        #[prost(message, tag = "5")]
+        CreatedEdge(super::Edge),
+        #[prost(message, tag = "6")]
+        UpdatedEdge(super::Edge),
+        #[prost(message, tag = "7")]
+        DeletedEdge(super::EdgeDeleteResult),
+        #[prost(message, tag = "8")]
+        MovedSubtreeEdge(super::Edge),
+        #[prost(message, tag = "9")]
+        ReorderedChildren(super::ChildrenReorderResult),
+        #[prost(message, tag = "10")]
+        ReplacedReferences(super::ReferencesReplaceResult),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodeUpdate {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<Node>,
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodeUpsert {
+    #[prost(message, optional, tag = "1")]
+    pub node: ::core::option::Option<NodeCreate>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodeDelete {
+    #[prost(string, tag = "1")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "2")]
+    pub recursive: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NodeDeleteResult {
+    #[prost(string, repeated, tag = "1")]
+    pub deleted_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "2")]
+    pub deleted_edge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EdgeUpdate {
+    #[prost(message, optional, tag = "1")]
+    pub edge: ::core::option::Option<Edge>,
+    #[prost(message, optional, tag = "2")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EdgeDelete {
+    #[prost(string, tag = "1")]
+    pub edge_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EdgeDeleteResult {
+    #[prost(string, tag = "1")]
+    pub deleted_edge_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SubtreeMove {
+    #[prost(string, tag = "1")]
+    pub node_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub new_parent_node_id: ::prost::alloc::string::String,
+    #[prost(int32, optional, tag = "3")]
+    pub order: ::core::option::Option<i32>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ChildrenReorder {
+    #[prost(string, tag = "1")]
+    pub parent_node_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "2")]
+    pub child_node_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ChildrenReorderResult {
+    #[prost(message, repeated, tag = "1")]
+    pub contains_edges: ::prost::alloc::vec::Vec<Edge>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReferencesReplace {
+    #[prost(string, tag = "1")]
+    pub source_node_id: ::prost::alloc::string::String,
+    /// Labels identify the outgoing reference edge set. Existing edges match when
+    /// they contain every label. New edges are created with exactly these labels.
+    #[prost(string, repeated, tag = "2")]
+    pub labels: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "3")]
+    pub targets: ::prost::alloc::vec::Vec<ReferenceTarget>,
+    #[prost(enumeration = "ReferenceReplacementMode", tag = "4")]
+    pub mode: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReferenceTarget {
+    #[prost(string, tag = "1")]
+    pub target_node_id: ::prost::alloc::string::String,
+    /// Optional client-supplied edge id for newly-created references.
+    #[prost(string, optional, tag = "2")]
+    pub edge_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// When present for an existing reference, these fields replace the existing
+    /// edge fields. Omit a field to leave that field unchanged on existing edges.
+    #[prost(message, optional, tag = "3")]
+    pub properties: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "4")]
+    pub payload: ::core::option::Option<::prost_types::Struct>,
+    #[prost(message, optional, tag = "5")]
+    pub meta: ::core::option::Option<::prost_types::Struct>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReferencesReplaceResult {
+    #[prost(message, repeated, tag = "1")]
+    pub added_edges: ::prost::alloc::vec::Vec<Edge>,
+    #[prost(message, repeated, tag = "2")]
+    pub updated_edges: ::prost::alloc::vec::Vec<Edge>,
+    #[prost(string, repeated, tag = "3")]
+    pub deleted_edge_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// ReferenceReplacementMode controls how ReferencesReplace reconciles outgoing
+/// reference edges for source_node_id and labels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ReferenceReplacementMode {
+    /// Defaults to REFERENCE_REPLACEMENT_MODE_REPLACE for backwards-safe clients.
+    Unspecified = 0,
+    /// Make the matching outgoing reference set exactly match targets.
+    Replace = 1,
+    /// Add/update only listed targets and leave other matching references intact.
+    Add = 2,
+    /// Remove listed targets; if targets is empty, remove all matching references.
+    Remove = 3,
+}
+impl ReferenceReplacementMode {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "REFERENCE_REPLACEMENT_MODE_UNSPECIFIED",
+            Self::Replace => "REFERENCE_REPLACEMENT_MODE_REPLACE",
+            Self::Add => "REFERENCE_REPLACEMENT_MODE_ADD",
+            Self::Remove => "REFERENCE_REPLACEMENT_MODE_REMOVE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "REFERENCE_REPLACEMENT_MODE_UNSPECIFIED" => Some(Self::Unspecified),
+            "REFERENCE_REPLACEMENT_MODE_REPLACE" => Some(Self::Replace),
+            "REFERENCE_REPLACEMENT_MODE_ADD" => Some(Self::Add),
+            "REFERENCE_REPLACEMENT_MODE_REMOVE" => Some(Self::Remove),
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod graph_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// GraphService provides transaction-scoped graph node and edge operations.
+    /// Every request targets transaction_id; sessions and transactions are managed by
+    /// SessionService and TransactionService.
+    #[derive(Debug, Clone)]
+    pub struct GraphServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl GraphServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> GraphServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> GraphServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            GraphServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn get_node(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetNodeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetNodeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/GetNode",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "GetNode"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_nodes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListNodesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListNodesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/ListNodes",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "ListNodes"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_node(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateNodeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateNodeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/CreateNode",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "CreateNode"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_blob_node(
+            &mut self,
+            request: impl tonic::IntoStreamingRequest<
+                Message = super::CreateBlobNodeRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateBlobNodeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/CreateBlobNode",
+            );
+            let mut req = request.into_streaming_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.client.v1.GraphService", "CreateBlobNode"),
+                );
+            self.inner.client_streaming(req, path, codec).await
+        }
+        pub async fn update_node(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateNodeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::UpdateNodeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/UpdateNode",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "UpdateNode"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn upsert_node(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpsertNodeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::UpsertNodeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/UpsertNode",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "UpsertNode"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_node(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteNodeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteNodeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/DeleteNode",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "DeleteNode"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_edge(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetEdgeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetEdgeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/GetEdge",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "GetEdge"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_edges(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListEdgesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListEdgesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/ListEdges",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "ListEdges"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_edge(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateEdgeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::CreateEdgeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/CreateEdge",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "CreateEdge"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn update_edge(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateEdgeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::UpdateEdgeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/UpdateEdge",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "UpdateEdge"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_edge(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteEdgeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::DeleteEdgeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/DeleteEdge",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "DeleteEdge"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_children(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListChildrenRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListChildrenResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/ListChildren",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "ListChildren"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_parent(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetParentRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetParentResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/GetParent",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "GetParent"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn move_subtree(
+            &mut self,
+            request: impl tonic::IntoRequest<super::MoveSubtreeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::MoveSubtreeResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/MoveSubtree",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("mycel.client.v1.GraphService", "MoveSubtree"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reorder_children(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ReorderChildrenRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ReorderChildrenResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/ReorderChildren",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("mycel.client.v1.GraphService", "ReorderChildren"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn apply_graph_operations(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ApplyGraphOperationsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ApplyGraphOperationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.GraphService/ApplyGraphOperations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.GraphService",
+                        "ApplyGraphOperations",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct WatchGraphChangesRequest {
     #[prost(string, tag = "1")]
     pub space_id: ::prost::alloc::string::String,
@@ -8227,13 +6935,1135 @@ pub mod metadata_catalog_service_client {
         }
     }
 }
+/// TypedQueryVector carries exact dense Float32 components. vector_float32_le is
+/// dimensions IEEE-754 binary32 values in little-endian order. The server
+/// resolves and validates the immutable type contract; clients do not supply a
+/// structural fingerprint.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TypedQueryVector {
+    #[prost(string, tag = "1")]
+    pub embedding_type_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub vector_float32_le: ::prost::alloc::vec::Vec<u8>,
+}
+/// NaturalLanguageVectorQuery pins the exact definition and inference profile
+/// used to create one ephemeral query vector. query_text and the resulting raw
+/// vector never appear in tokens, evidence, diagnostics or logs.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NaturalLanguageVectorQuery {
+    #[prost(string, tag = "1")]
+    pub query_text: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub inference_profile_version_id: ::prost::alloc::string::String,
+}
+/// VectorQueryInput accepts exactly one branch and defines no precedence rule.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorQueryInput {
+    #[prost(oneof = "vector_query_input::QueryInput", tags = "1, 2")]
+    pub query_input: ::core::option::Option<vector_query_input::QueryInput>,
+}
+/// Nested message and enum types in `VectorQueryInput`.
+pub mod vector_query_input {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum QueryInput {
+        #[prost(message, tag = "1")]
+        Text(super::NaturalLanguageVectorQuery),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalEntityRef {
+    #[prost(enumeration = "super::super::common::v1::EntityKind", tag = "1")]
+    pub entity_kind: i32,
+    #[prost(string, tag = "2")]
+    pub entity_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorPopulationSelector {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub embedding_definition_version_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+    #[prost(message, repeated, tag = "4")]
+    pub eligible_entities: ::prost::alloc::vec::Vec<RetrievalEntityRef>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorRetrievalSpec {
+    #[prost(message, optional, tag = "1")]
+    pub query: ::core::option::Option<VectorQueryInput>,
+    #[prost(message, optional, tag = "2")]
+    pub population: ::core::option::Option<VectorPopulationSelector>,
+    #[prost(uint32, tag = "3")]
+    pub limit: u32,
+    #[prost(double, optional, tag = "4")]
+    pub minimum_score: ::core::option::Option<f64>,
+    #[prost(message, optional, tag = "5")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+}
+/// LexicalPopulationSelector resolves one immutable lexical index version.
+/// projection_ids optionally narrows logical document projections.
+/// eligible_entities is the explicit authorized candidate universe when a
+/// graph-first caller has already selected one; an empty list selects the full
+/// authorized security population. NOT is always evaluated relative to this
+/// resolved eligible universe.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalPopulationSelector {
+    #[prost(string, tag = "1")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "3")]
+    pub projection_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "4")]
+    pub eligible_entities: ::prost::alloc::vec::Vec<RetrievalEntityRef>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalRetrievalSpec {
+    #[prost(message, optional, tag = "1")]
+    pub expression: ::core::option::Option<super::super::common::v1::LexicalExpression>,
+    #[prost(message, optional, tag = "2")]
+    pub population: ::core::option::Option<LexicalPopulationSelector>,
+    #[prost(message, optional, tag = "3")]
+    pub ranking: ::core::option::Option<
+        super::super::common::v1::LexicalRankingConfiguration,
+    >,
+    #[prost(uint32, tag = "4")]
+    pub limit: u32,
+    #[prost(double, optional, tag = "5")]
+    pub minimum_score: ::core::option::Option<f64>,
+    #[prost(message, optional, tag = "6")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalPath {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalPathFailurePolicy", tag = "2")]
+    pub failure_policy: i32,
+    #[prost(oneof = "composed_retrieval_path::Retrieval", tags = "3, 4")]
+    pub retrieval: ::core::option::Option<composed_retrieval_path::Retrieval>,
+}
+/// Nested message and enum types in `ComposedRetrievalPath`.
+pub mod composed_retrieval_path {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Retrieval {
+        #[prost(message, tag = "3")]
+        Vector(super::VectorRetrievalSpec),
+        #[prost(message, tag = "4")]
+        Lexical(super::LexicalRetrievalSpec),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalGraphTraversal {
+    #[prost(string, tag = "1")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalGraphRole", tag = "2")]
+    pub role: i32,
+    #[prost(string, repeated, tag = "3")]
+    pub input_path_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag = "4")]
+    pub edge_type_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalGraphDirection", tag = "5")]
+    pub direction: i32,
+    #[prost(uint32, tag = "6")]
+    pub minimum_depth: u32,
+    #[prost(uint32, tag = "7")]
+    pub maximum_depth: u32,
+    #[prost(string, tag = "8")]
+    pub target_node_type_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "9")]
+    pub maximum_expanded_entities: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalProjection {
+    #[prost(enumeration = "ComposedRetrievalProjectionTarget", tag = "1")]
+    pub target: i32,
+    #[prost(string, tag = "2")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub deduplicate: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalFusionInput {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(double, tag = "2")]
+    pub weight: f64,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalFusion {
+    #[prost(enumeration = "ComposedRetrievalFusionAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(uint32, tag = "2")]
+    pub reciprocal_rank_constant: u32,
+    #[prost(message, repeated, tag = "3")]
+    pub inputs: ::prost::alloc::vec::Vec<ComposedRetrievalFusionInput>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ComposedRetrievalSpec {
+    #[prost(message, repeated, tag = "1")]
+    pub paths: ::prost::alloc::vec::Vec<ComposedRetrievalPath>,
+    #[prost(message, repeated, tag = "2")]
+    pub graph_traversals: ::prost::alloc::vec::Vec<ComposedRetrievalGraphTraversal>,
+    #[prost(message, optional, tag = "3")]
+    pub projection: ::core::option::Option<ComposedRetrievalProjection>,
+    #[prost(message, optional, tag = "4")]
+    pub fusion: ::core::option::Option<ComposedRetrievalFusion>,
+    #[prost(uint32, tag = "5")]
+    pub limit: u32,
+    #[prost(message, optional, tag = "6")]
+    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
+    #[prost(message, optional, tag = "7")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalSpec {
+    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1, 2, 3")]
+    pub retrieval: ::core::option::Option<retrieval_spec::Retrieval>,
+}
+/// Nested message and enum types in `RetrievalSpec`.
+pub mod retrieval_spec {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Retrieval {
+        #[prost(message, tag = "1")]
+        Vector(super::VectorRetrievalSpec),
+        #[prost(message, tag = "2")]
+        Lexical(super::LexicalRetrievalSpec),
+        #[prost(message, tag = "3")]
+        Composed(super::ComposedRetrievalSpec),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteRetrievalRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(message, optional, tag = "3")]
+    pub retrieval: ::core::option::Option<RetrievalSpec>,
+    /// Stable logical execution identity. Retrying after a provider effect is
+    /// permitted only according to structured retry disposition.
+    #[prost(string, tag = "4")]
+    pub retrieval_request_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "5")]
+    pub page_size: u32,
+    /// Opaque principal/security/snapshot-bound continuation evidence. It never
+    /// contains query text or raw vector bytes.
+    #[prost(bytes = "vec", tag = "6")]
+    pub page_token: ::prost::alloc::vec::Vec<u8>,
+    /// Caller-lowered direct/composed execution ceilings. Profile execution also
+    /// composes these with immutable profile limits.
+    #[prost(message, optional, tag = "7")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct VectorRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub embedding_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub embedding_set_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "super::super::common::v1::VectorMetric", tag = "7")]
+    pub metric: i32,
+    #[prost(double, tag = "8")]
+    pub raw_metric_value: f64,
+    #[prost(enumeration = "super::super::common::v1::MetricOrientation", tag = "9")]
+    pub raw_metric_orientation: i32,
+}
+/// LexicalRetrievalEvidence identifies the stable logical document and immutable
+/// index contract that produced one result. Field identities are schema-stable;
+/// raw query text, normalized terms, source values and corpus statistics are not
+/// returned.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LexicalRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub lexical_document_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub projection_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub index_generation_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::LexicalRankingAlgorithm",
+        tag = "6"
+    )]
+    pub ranking_algorithm: i32,
+    #[prost(string, repeated, tag = "7")]
+    pub matched_lexical_field_ids: ::prost::alloc::vec::Vec<
+        ::prost::alloc::string::String,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalGraphEvidence {
+    #[prost(string, tag = "1")]
+    pub traversal_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "ComposedRetrievalGraphRole", tag = "2")]
+    pub role: i32,
+    #[prost(string, tag = "3")]
+    pub edge_type_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "4")]
+    pub depth: u32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalResultPathEvidence {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "2")]
+    pub original_rank: u32,
+    #[prost(double, tag = "3")]
+    pub raw_score: f64,
+    #[prost(double, tag = "4")]
+    pub reciprocal_rank_contribution: f64,
+    #[prost(message, optional, tag = "5")]
+    pub source_entity: ::core::option::Option<RetrievalEntityRef>,
+    #[prost(message, optional, tag = "6")]
+    pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
+    #[prost(message, optional, tag = "7")]
+    pub lexical_evidence: ::core::option::Option<LexicalRetrievalEvidence>,
+    #[prost(message, repeated, tag = "8")]
+    pub graph_evidence: ::prost::alloc::vec::Vec<RetrievalGraphEvidence>,
+    #[prost(bool, tag = "9")]
+    pub degraded: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalFusionEvidence {
+    #[prost(enumeration = "ComposedRetrievalFusionAlgorithm", tag = "1")]
+    pub algorithm: i32,
+    #[prost(uint32, tag = "2")]
+    pub reciprocal_rank_constant: u32,
+    #[prost(string, repeated, tag = "3")]
+    pub contributing_path_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalResult {
+    #[prost(message, optional, tag = "1")]
+    pub entity: ::core::option::Option<RetrievalEntityRef>,
+    #[prost(double, tag = "2")]
+    pub score: f64,
+    #[prost(uint32, tag = "3")]
+    pub rank: u32,
+    #[prost(enumeration = "super::super::common::v1::Freshness", tag = "4")]
+    pub freshness: i32,
+    #[prost(message, optional, tag = "5")]
+    pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
+    #[prost(message, optional, tag = "6")]
+    pub lexical_evidence: ::core::option::Option<LexicalRetrievalEvidence>,
+    #[prost(message, repeated, tag = "7")]
+    pub path_evidence: ::prost::alloc::vec::Vec<RetrievalResultPathEvidence>,
+    #[prost(message, optional, tag = "8")]
+    pub fusion_evidence: ::core::option::Option<RetrievalFusionEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalCursorEvidence {
+    #[prost(bytes = "vec", tag = "1")]
+    pub token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "2")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteRetrievalResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<RetrievalResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<
+        super::super::common::v1::RetrievalReadEvidence,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub execution_statistics: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionStatistics,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub next_page: ::core::option::Option<RetrievalCursorEvidence>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainRetrievalRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(message, optional, tag = "3")]
+    pub retrieval: ::core::option::Option<RetrievalSpec>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalPlanOperator {
+    #[prost(string, tag = "1")]
+    pub operator_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "RetrievalPlanOperatorKind", tag = "2")]
+    pub kind: i32,
+    #[prost(string, repeated, tag = "3")]
+    pub input_operator_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(uint64, tag = "4")]
+    pub estimated_items: u64,
+    #[prost(uint64, tag = "5")]
+    pub estimated_bytes: u64,
+    #[prost(map = "string, string", tag = "6")]
+    pub properties: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalExecutionPrecondition {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub satisfied: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainRetrievalResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operators: ::prost::alloc::vec::Vec<RetrievalPlanOperator>,
+    #[prost(message, repeated, tag = "2")]
+    pub preconditions: ::prost::alloc::vec::Vec<RetrievalExecutionPrecondition>,
+    #[prost(message, optional, tag = "3")]
+    pub requested_policy: ::core::option::Option<
+        super::super::common::v1::RetrievalPolicy,
+    >,
+    #[prost(enumeration = "super::super::common::v1::RetrievalFallback", tag = "4")]
+    pub planned_fallback: i32,
+    #[prost(string, tag = "5")]
+    pub resolved_index_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub resolved_index_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub resolved_embedding_definition_version_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub resolved_inference_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "9")]
+    pub provider_invocation_required_at_execution: bool,
+    #[prost(bool, tag = "10")]
+    pub executable_in_selected_transaction: bool,
+    #[prost(message, optional, tag = "11")]
+    pub resolved_lexical_ranking: ::core::option::Option<
+        super::super::common::v1::LexicalRankingConfiguration,
+    >,
+    #[prost(string, tag = "12")]
+    pub resolved_search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "13")]
+    pub resolved_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "14")]
+    pub resolved_search_profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "15")]
+    pub resolved_profile_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+}
+/// SearchProfileParameterValue is a strict runtime value for one immutable
+/// profile parameter definition. Query text and vectors are execution-only and
+/// never enter cursors, evidence, cache entries or diagnostics.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SearchProfileParameterValue {
+    #[prost(oneof = "search_profile_parameter_value::Value", tags = "1, 2")]
+    pub value: ::core::option::Option<search_profile_parameter_value::Value>,
+}
+/// Nested message and enum types in `SearchProfileParameterValue`.
+pub mod search_profile_parameter_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "1")]
+        ScalarOrStructured(::prost_types::Value),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(string, tag = "3")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "5")]
+    pub parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        SearchProfileParameterValue,
+    >,
+    #[prost(string, tag = "6")]
+    pub retrieval_request_id: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "7")]
+    pub page_size: u32,
+    #[prost(bytes = "vec", tag = "8")]
+    pub page_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, optional, tag = "9")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteSearchProfileResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub results: ::prost::alloc::vec::Vec<RetrievalResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_evidence: ::core::option::Option<
+        super::super::common::v1::RetrievalReadEvidence,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub execution_statistics: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionStatistics,
+    >,
+    #[prost(message, optional, tag = "4")]
+    pub next_page: ::core::option::Option<RetrievalCursorEvidence>,
+    #[prost(string, tag = "5")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainSearchProfileRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
+    #[prost(string, tag = "3")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(map = "string, message", tag = "5")]
+    pub parameters: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        SearchProfileParameterValue,
+    >,
+    #[prost(message, optional, tag = "6")]
+    pub execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainSearchProfileResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operators: ::prost::alloc::vec::Vec<RetrievalPlanOperator>,
+    #[prost(message, repeated, tag = "2")]
+    pub preconditions: ::prost::alloc::vec::Vec<RetrievalExecutionPrecondition>,
+    #[prost(message, optional, tag = "3")]
+    pub requested_policy: ::core::option::Option<
+        super::super::common::v1::RetrievalPolicy,
+    >,
+    #[prost(enumeration = "super::super::common::v1::RetrievalFallback", tag = "4")]
+    pub planned_fallback: i32,
+    #[prost(bool, tag = "5")]
+    pub provider_invocation_required_at_execution: bool,
+    #[prost(bool, tag = "6")]
+    pub executable_in_selected_transaction: bool,
+    #[prost(string, tag = "7")]
+    pub resolved_search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub resolved_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "9")]
+    pub resolved_search_profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "10")]
+    pub resolved_profile_dependencies: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ResolvedDependency,
+    >,
+    #[prost(message, optional, tag = "11")]
+    pub effective_execution_limits: ::core::option::Option<
+        super::super::common::v1::RetrievalExecutionLimits,
+    >,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalPathFailurePolicy {
+    Unspecified = 0,
+    Required = 1,
+    AllowDegradation = 2,
+}
+impl ComposedRetrievalPathFailurePolicy {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_UNSPECIFIED",
+            Self::Required => "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_REQUIRED",
+            Self::AllowDegradation => {
+                "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_ALLOW_DEGRADATION"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_UNSPECIFIED" => {
+                Some(Self::Unspecified)
+            }
+            "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_REQUIRED" => Some(Self::Required),
+            "COMPOSED_RETRIEVAL_PATH_FAILURE_POLICY_ALLOW_DEGRADATION" => {
+                Some(Self::AllowDegradation)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalGraphRole {
+    Unspecified = 0,
+    Constraint = 1,
+    Discovery = 2,
+    Expansion = 3,
+    Refinement = 4,
+}
+impl ComposedRetrievalGraphRole {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_GRAPH_ROLE_UNSPECIFIED",
+            Self::Constraint => "COMPOSED_RETRIEVAL_GRAPH_ROLE_CONSTRAINT",
+            Self::Discovery => "COMPOSED_RETRIEVAL_GRAPH_ROLE_DISCOVERY",
+            Self::Expansion => "COMPOSED_RETRIEVAL_GRAPH_ROLE_EXPANSION",
+            Self::Refinement => "COMPOSED_RETRIEVAL_GRAPH_ROLE_REFINEMENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_CONSTRAINT" => Some(Self::Constraint),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_DISCOVERY" => Some(Self::Discovery),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_EXPANSION" => Some(Self::Expansion),
+            "COMPOSED_RETRIEVAL_GRAPH_ROLE_REFINEMENT" => Some(Self::Refinement),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalGraphDirection {
+    Unspecified = 0,
+    Outgoing = 1,
+    Incoming = 2,
+    Undirected = 3,
+}
+impl ComposedRetrievalGraphDirection {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNSPECIFIED",
+            Self::Outgoing => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_OUTGOING",
+            Self::Incoming => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_INCOMING",
+            Self::Undirected => "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNDIRECTED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_OUTGOING" => Some(Self::Outgoing),
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_INCOMING" => Some(Self::Incoming),
+            "COMPOSED_RETRIEVAL_GRAPH_DIRECTION_UNDIRECTED" => Some(Self::Undirected),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalProjectionTarget {
+    Unspecified = 0,
+    MatchedEntity = 1,
+    TraversalTarget = 2,
+}
+impl ComposedRetrievalProjectionTarget {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_PROJECTION_TARGET_UNSPECIFIED",
+            Self::MatchedEntity => "COMPOSED_RETRIEVAL_PROJECTION_TARGET_MATCHED_ENTITY",
+            Self::TraversalTarget => {
+                "COMPOSED_RETRIEVAL_PROJECTION_TARGET_TRAVERSAL_TARGET"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_PROJECTION_TARGET_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_PROJECTION_TARGET_MATCHED_ENTITY" => {
+                Some(Self::MatchedEntity)
+            }
+            "COMPOSED_RETRIEVAL_PROJECTION_TARGET_TRAVERSAL_TARGET" => {
+                Some(Self::TraversalTarget)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ComposedRetrievalFusionAlgorithm {
+    Unspecified = 0,
+    WeightedReciprocalRank = 1,
+}
+impl ComposedRetrievalFusionAlgorithm {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_UNSPECIFIED",
+            Self::WeightedReciprocalRank => {
+                "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_WEIGHTED_RECIPROCAL_RANK"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+            "COMPOSED_RETRIEVAL_FUSION_ALGORITHM_WEIGHTED_RECIPROCAL_RANK" => {
+                Some(Self::WeightedReciprocalRank)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalPlanOperatorKind {
+    Unspecified = 0,
+    ResolveQueryEmbedding = 1,
+    ResolveEmbeddings = 2,
+    VectorExactSearch = 3,
+    VectorDeltaSearch = 4,
+    VectorRerank = 5,
+    CandidateFilter = 6,
+    EntityAggregate = 7,
+    TopK = 8,
+    LexicalTermScan = 9,
+    LexicalDictionaryScan = 10,
+    LexicalPostingIntersect = 11,
+    LexicalPostingUnion = 12,
+    LexicalPostingDifference = 13,
+    LexicalPhraseMatch = 14,
+    LexicalScore = 15,
+    LexicalDeltaScan = 16,
+    GraphConstraint = 17,
+    GraphDiscovery = 18,
+    GraphExpansion = 19,
+    ResultProjection = 20,
+    PathDeduplication = 21,
+    WeightedReciprocalRankFusion = 22,
+}
+impl RetrievalPlanOperatorKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED",
+            Self::ResolveQueryEmbedding => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING"
+            }
+            Self::ResolveEmbeddings => "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS",
+            Self::VectorExactSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH",
+            Self::VectorDeltaSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH",
+            Self::VectorRerank => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK",
+            Self::CandidateFilter => "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER",
+            Self::EntityAggregate => "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE",
+            Self::TopK => "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K",
+            Self::LexicalTermScan => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_TERM_SCAN",
+            Self::LexicalDictionaryScan => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DICTIONARY_SCAN"
+            }
+            Self::LexicalPostingIntersect => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_INTERSECT"
+            }
+            Self::LexicalPostingUnion => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_UNION"
+            }
+            Self::LexicalPostingDifference => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_DIFFERENCE"
+            }
+            Self::LexicalPhraseMatch => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_PHRASE_MATCH"
+            }
+            Self::LexicalScore => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_SCORE",
+            Self::LexicalDeltaScan => "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DELTA_SCAN",
+            Self::GraphConstraint => "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_CONSTRAINT",
+            Self::GraphDiscovery => "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_DISCOVERY",
+            Self::GraphExpansion => "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_EXPANSION",
+            Self::ResultProjection => "RETRIEVAL_PLAN_OPERATOR_KIND_RESULT_PROJECTION",
+            Self::PathDeduplication => "RETRIEVAL_PLAN_OPERATOR_KIND_PATH_DEDUPLICATION",
+            Self::WeightedReciprocalRankFusion => {
+                "RETRIEVAL_PLAN_OPERATOR_KIND_WEIGHTED_RECIPROCAL_RANK_FUSION"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING" => {
+                Some(Self::ResolveQueryEmbedding)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS" => {
+                Some(Self::ResolveEmbeddings)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH" => {
+                Some(Self::VectorExactSearch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH" => {
+                Some(Self::VectorDeltaSearch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK" => Some(Self::VectorRerank),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER" => {
+                Some(Self::CandidateFilter)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE" => {
+                Some(Self::EntityAggregate)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K" => Some(Self::TopK),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_TERM_SCAN" => {
+                Some(Self::LexicalTermScan)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DICTIONARY_SCAN" => {
+                Some(Self::LexicalDictionaryScan)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_INTERSECT" => {
+                Some(Self::LexicalPostingIntersect)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_UNION" => {
+                Some(Self::LexicalPostingUnion)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_POSTING_DIFFERENCE" => {
+                Some(Self::LexicalPostingDifference)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_PHRASE_MATCH" => {
+                Some(Self::LexicalPhraseMatch)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_SCORE" => Some(Self::LexicalScore),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_LEXICAL_DELTA_SCAN" => {
+                Some(Self::LexicalDeltaScan)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_CONSTRAINT" => {
+                Some(Self::GraphConstraint)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_DISCOVERY" => Some(Self::GraphDiscovery),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_GRAPH_EXPANSION" => Some(Self::GraphExpansion),
+            "RETRIEVAL_PLAN_OPERATOR_KIND_RESULT_PROJECTION" => {
+                Some(Self::ResultProjection)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_PATH_DEDUPLICATION" => {
+                Some(Self::PathDeduplication)
+            }
+            "RETRIEVAL_PLAN_OPERATOR_KIND_WEIGHTED_RECIPROCAL_RANK_FUSION" => {
+                Some(Self::WeightedReciprocalRankFusion)
+            }
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod retrieval_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// RetrievalService owns direct, composed and reusable Search Profile execution
+    /// plus side-effect-free explanation. Every form compiles through the same
+    /// planner and bounded executor.
+    #[derive(Debug, Clone)]
+    pub struct RetrievalServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RetrievalServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RetrievalServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RetrievalServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RetrievalServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn execute_retrieval(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteRetrievalRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteRetrievalResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExecuteRetrieval",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExecuteRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn explain_retrieval(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainRetrievalRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainRetrievalResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExplainRetrieval",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExplainRetrieval",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn execute_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExecuteSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExecuteSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExecuteSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExecuteSearchProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn explain_search_profile(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainSearchProfileRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainSearchProfileResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.RetrievalService/ExplainSearchProfile",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.RetrievalService",
+                        "ExplainSearchProfile",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetQueryCapabilitiesRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct GetQueryCapabilitiesResponse {
+    /// Absent if bounded predicate negation is unavailable for this transaction.
+    #[prost(message, optional, tag = "1")]
+    pub bounded_predicate_negation: ::core::option::Option<BoundedPredicateNegation>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct BoundedPredicateNegation {
+    /// Maximum size of the exact node ID universe considered by the planner;
+    /// independent of page size and query result limits.
+    #[prost(int32, tag = "1")]
+    pub max_node_ids: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteBoundedQueryRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub query: ::core::option::Option<GraphQuery>,
+    #[prost(int32, tag = "3")]
+    pub page_size: i32,
+    /// Opaque continuation for the same query and transaction.
+    #[prost(string, tag = "4")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "5")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExecuteBoundedQueryResponse {
+    #[prost(message, optional, tag = "1")]
+    pub result: ::core::option::Option<QueryResult>,
+    #[prost(message, optional, tag = "2")]
+    pub read_metadata: ::core::option::Option<ReadMetadata>,
+    #[prost(message, optional, tag = "3")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainBoundedQueryRequest {
+    #[prost(string, tag = "1")]
+    pub transaction_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub query: ::core::option::Option<GraphQuery>,
+    #[prost(message, optional, tag = "3")]
+    pub read_options: ::core::option::Option<ReadOptions>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainBoundedQueryResponse {
+    #[prost(message, optional, tag = "1")]
+    pub diagnostics: ::core::option::Option<QueryDiagnostics>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExecuteQueryRequest {
     #[prost(string, tag = "1")]
     pub transaction_id: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "2")]
     pub query: ::core::option::Option<GraphQuery>,
-    /// Maximum number of rows to return. The daemon may cap this value.
+    /// Maximum number of rows to return. The daemon may cap this value. This is
+    /// not an execution-work budget.
     #[prost(int32, tag = "3")]
     pub page_size: i32,
     /// Opaque continuation token returned by a previous query call.
@@ -8241,6 +8071,8 @@ pub struct ExecuteQueryRequest {
     pub page_token: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "5")]
     pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "6")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExecuteQueryResponse {
@@ -8265,7 +8097,7 @@ pub struct ExecuteGqlRequest {
     #[prost(map = "string, message", tag = "3")]
     pub params: ::std::collections::HashMap<
         ::prost::alloc::string::String,
-        ::prost_types::Value,
+        QueryParameterValue,
     >,
     #[prost(int32, tag = "4")]
     pub page_size: i32,
@@ -8273,6 +8105,8 @@ pub struct ExecuteGqlRequest {
     pub page_token: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "6")]
     pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "7")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExecuteGqlResponse {
@@ -8291,6 +8125,8 @@ pub struct ExplainQueryRequest {
     pub query: ::core::option::Option<GraphQuery>,
     #[prost(message, optional, tag = "3")]
     pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "4")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExplainQueryResponse {
@@ -8306,10 +8142,12 @@ pub struct ExplainGqlRequest {
     #[prost(map = "string, message", tag = "3")]
     pub params: ::std::collections::HashMap<
         ::prost::alloc::string::String,
-        ::prost_types::Value,
+        QueryParameterValue,
     >,
     #[prost(message, optional, tag = "4")]
     pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "5")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExplainGqlResponse {
@@ -8325,7 +8163,7 @@ pub struct ExecuteGqlScriptRequest {
     #[prost(map = "string, message", tag = "3")]
     pub params: ::std::collections::HashMap<
         ::prost::alloc::string::String,
-        ::prost_types::Value,
+        QueryParameterValue,
     >,
     #[prost(bool, tag = "4")]
     pub stop_on_error: bool,
@@ -8333,6 +8171,8 @@ pub struct ExecuteGqlScriptRequest {
     pub page_size: i32,
     #[prost(message, optional, tag = "6")]
     pub read_options: ::core::option::Option<ReadOptions>,
+    #[prost(message, optional, tag = "7")]
+    pub resource_limits: ::core::option::Option<QueryResourceLimits>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExecuteGqlScriptResponse {
@@ -8357,6 +8197,62 @@ pub struct GqlStatementResult {
     pub error: ::prost::alloc::string::String,
     #[prost(message, optional, tag = "6")]
     pub read_metadata: ::core::option::Option<ReadMetadata>,
+}
+/// QueryParameterValue is the typed GQL parameter union. Ordinary values retain
+/// protobuf Value scalar/list/object/null semantics. typed_vector preserves
+/// canonical little-endian Float32 bytes and immutable embedding-type identity.
+/// Retrieval query text and vectors must be supplied through parameters rather
+/// than embedded as structural literals.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryParameterValue {
+    #[prost(oneof = "query_parameter_value::Value", tags = "1, 2")]
+    pub value: ::core::option::Option<query_parameter_value::Value>,
+}
+/// Nested message and enum types in `QueryParameterValue`.
+pub mod query_parameter_value {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Value {
+        #[prost(message, tag = "1")]
+        ScalarOrStructured(::prost_types::Value),
+        #[prost(message, tag = "2")]
+        TypedVector(super::TypedQueryVector),
+    }
+}
+/// QueryResourceLimits contains caller-lowered execution ceilings. Omitted
+/// fields use the strictest server, policy, plan and transaction limits. A
+/// caller cannot raise any effective limit and zero never means unbounded.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryResourceLimits {
+    #[prost(uint64, optional, tag = "1")]
+    pub maximum_retrieval_paths: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "2")]
+    pub maximum_term_expansions: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "3")]
+    pub maximum_postings_or_index_entries: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "4")]
+    pub maximum_candidates_examined: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "5")]
+    pub maximum_vectors_scored: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "6")]
+    pub maximum_graph_start_nodes: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "7")]
+    pub maximum_nodes_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "8")]
+    pub maximum_edges_loaded: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "9")]
+    pub maximum_adjacency_calls: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "10")]
+    pub maximum_intermediate_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "11")]
+    pub maximum_output_rows: ::core::option::Option<u64>,
+    #[prost(uint64, optional, tag = "12")]
+    pub maximum_retained_memory_bytes: ::core::option::Option<u64>,
+    #[prost(uint32, optional, tag = "13")]
+    pub maximum_parallel_workers: ::core::option::Option<u32>,
+    #[prost(uint32, optional, tag = "14")]
+    pub maximum_traversal_depth: ::core::option::Option<u32>,
+    #[prost(message, optional, tag = "15")]
+    pub maximum_execution_time: ::core::option::Option<::prost_types::Duration>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryResult {
@@ -8390,6 +8286,47 @@ pub struct QueryCounters {
     pub edges_inserted: i32,
     #[prost(int32, tag = "6")]
     pub edges_deleted: i32,
+}
+/// QueryResourceLimitEvidence reports one resolved limit and actual usage. Units
+/// are implied by resource; deadline usage and limits are milliseconds.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryResourceLimitEvidence {
+    #[prost(enumeration = "QueryResourceKind", tag = "1")]
+    pub resource: i32,
+    #[prost(uint64, optional, tag = "2")]
+    pub caller_limit: ::core::option::Option<u64>,
+    #[prost(uint64, tag = "3")]
+    pub effective_limit: u64,
+    #[prost(uint64, tag = "4")]
+    pub used: u64,
+    #[prost(bool, tag = "5")]
+    pub exhausted: bool,
+    #[prost(enumeration = "QueryResourceExhaustionReason", tag = "6")]
+    pub exhaustion_reason: i32,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryExecutionPrecondition {
+    #[prost(string, tag = "1")]
+    pub code: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(bool, tag = "3")]
+    pub satisfied: bool,
+}
+/// QueryPlanCacheStatistics contains aggregate daemon-local counters only. It
+/// never contains a query, parameter value, principal, snapshot or cache key.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryPlanCacheStatistics {
+    #[prost(uint64, tag = "1")]
+    pub hits: u64,
+    #[prost(uint64, tag = "2")]
+    pub misses: u64,
+    #[prost(uint64, tag = "3")]
+    pub evictions: u64,
+    #[prost(uint64, tag = "4")]
+    pub entries: u64,
+    #[prost(uint64, tag = "5")]
+    pub retained_bytes: u64,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryDiagnostics {
@@ -8453,6 +8390,26 @@ pub struct QueryDiagnostics {
     pub shaping_millis: i64,
     #[prost(string, tag = "30")]
     pub fallback_mode: ::prost::alloc::string::String,
+    #[prost(string, tag = "31")]
+    pub gql_retrieval_extension_version: ::prost::alloc::string::String,
+    #[prost(string, tag = "32")]
+    pub planner_resource_policy_version: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag = "33")]
+    pub resource_limit_evidence: ::prost::alloc::vec::Vec<QueryResourceLimitEvidence>,
+    #[prost(message, repeated, tag = "34")]
+    pub execution_preconditions: ::prost::alloc::vec::Vec<QueryExecutionPrecondition>,
+    #[prost(bool, tag = "35")]
+    pub executable_in_selected_transaction: bool,
+    #[prost(message, optional, tag = "36")]
+    pub plan_cache_statistics: ::core::option::Option<QueryPlanCacheStatistics>,
+    #[prost(string, tag = "37")]
+    pub resolved_search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "38")]
+    pub resolved_search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "39")]
+    pub resolved_search_profile_structural_fingerprint: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, repeated, tag = "40")]
+    pub operators: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GraphQuery {
@@ -8538,7 +8495,7 @@ pub struct DepthSpec {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Expr {
-    #[prost(oneof = "expr::Expr", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11")]
+    #[prost(oneof = "expr::Expr", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12")]
     pub expr: ::core::option::Option<expr::Expr>,
 }
 /// Nested message and enum types in `Expr`.
@@ -8565,8 +8522,9 @@ pub mod expr {
         StringPredicate(super::StringPredicateExpr),
         #[prost(message, tag = "10")]
         Text(super::TextSearchExpr),
-        #[prost(message, tag = "11")]
-        Semantic(super::SemanticSearchExpr),
+        /// Only valid in ExecuteBoundedQuery and ExplainBoundedQuery.
+        #[prost(message, tag = "12")]
+        Not(::prost::alloc::boxed::Box<super::NotExpr>),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -8595,6 +8553,15 @@ pub struct AndExpr {
 pub struct OrExpr {
     #[prost(message, repeated, tag = "1")]
     pub exprs: ::prost::alloc::vec::Vec<Expr>,
+}
+/// NotExpr inverts the match result of exactly one required child predicate
+/// within a proven bounded set of visible nodes. It does not change inequality
+/// semantics: NOT(property_equals) also matches a missing property, whereas
+/// GQL != requires both operands to be present.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NotExpr {
+    #[prost(message, optional, boxed, tag = "1")]
+    pub expr: ::core::option::Option<::prost::alloc::boxed::Box<Expr>>,
 }
 /// HasTagExpr matches nodes whose user properties include the tag. The daemon
 /// applies Mycel tag normalization rules before evaluating the predicate.
@@ -8653,21 +8620,6 @@ pub struct TextSearchExpr {
     pub field: ::prost::alloc::string::String,
     #[prost(string, tag = "3")]
     pub query: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SemanticSearchExpr {
-    #[prost(string, tag = "1")]
-    pub alias: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub field: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub query: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub rule_ref: ::prost::alloc::string::String,
-    #[prost(int32, tag = "5")]
-    pub limit: i32,
-    #[prost(string, tag = "6")]
-    pub embedding_binding_key: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ValueExpr {
@@ -8764,7 +8716,7 @@ pub struct QueryRow {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryValue {
-    #[prost(oneof = "query_value::Value", tags = "1, 2, 3, 4, 5")]
+    #[prost(oneof = "query_value::Value", tags = "1, 2, 3, 4, 5, 6, 7, 8")]
     pub value: ::core::option::Option<query_value::Value>,
 }
 /// Nested message and enum types in `QueryValue`.
@@ -8781,6 +8733,57 @@ pub mod query_value {
         Edge(super::Edge),
         #[prost(message, tag = "5")]
         Path(super::PathValue),
+        #[prost(message, tag = "6")]
+        Score(super::QueryScoreValue),
+        #[prost(message, tag = "7")]
+        Rank(super::QueryRankValue),
+        #[prost(message, tag = "8")]
+        Evidence(super::QueryRetrievalEvidence),
+    }
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryScoreValue {
+    #[prost(double, tag = "1")]
+    pub value: f64,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct QueryRankValue {
+    #[prost(uint32, tag = "1")]
+    pub value: u32,
+}
+/// QueryRetrievalEvidence is safe for the current caller and contains one
+/// direct retrieval path's public evidence. Raw query text, vectors, unrestricted
+/// corpus statistics and unauthorized identifiers are never returned.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryRetrievalEvidence {
+    #[prost(string, tag = "1")]
+    pub path_id: ::prost::alloc::string::String,
+    #[prost(
+        enumeration = "super::super::common::v1::RetrievalAccessPathKind",
+        tag = "2"
+    )]
+    pub kind: i32,
+    /// Profile retrieval preserves bounded per-path and fusion evidence after
+    /// projection and deduplication. Direct retrieval leaves these fields empty.
+    #[prost(message, repeated, tag = "5")]
+    pub path_evidence: ::prost::alloc::vec::Vec<RetrievalResultPathEvidence>,
+    #[prost(message, optional, tag = "6")]
+    pub fusion_evidence: ::core::option::Option<RetrievalFusionEvidence>,
+    #[prost(string, tag = "7")]
+    pub search_profile_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "8")]
+    pub search_profile_version_id: ::prost::alloc::string::String,
+    #[prost(oneof = "query_retrieval_evidence::Evidence", tags = "3, 4")]
+    pub evidence: ::core::option::Option<query_retrieval_evidence::Evidence>,
+}
+/// Nested message and enum types in `QueryRetrievalEvidence`.
+pub mod query_retrieval_evidence {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Evidence {
+        #[prost(message, tag = "3")]
+        Vector(super::VectorRetrievalEvidence),
+        #[prost(message, tag = "4")]
+        Lexical(super::LexicalRetrievalEvidence),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -8801,6 +8804,268 @@ pub struct TreeNode {
     pub node: ::core::option::Option<Node>,
     #[prost(message, repeated, tag = "2")]
     pub children: ::prost::alloc::vec::Vec<TreeNode>,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QueryResourceKind {
+    Unspecified = 0,
+    GqlBytes = 1,
+    ScriptBytes = 2,
+    ScriptStatements = 3,
+    Parameters = 4,
+    ParameterBytes = 5,
+    QueryTextBytes = 6,
+    RetrievalPaths = 7,
+    TermExpansions = 8,
+    PostingsOrIndexEntries = 9,
+    Candidates = 10,
+    Vectors = 11,
+    GraphStartNodes = 12,
+    Nodes = 13,
+    Edges = 14,
+    AdjacencyCalls = 15,
+    IntermediateRows = 16,
+    OutputRows = 17,
+    RetainedMemoryBytes = 18,
+    ParallelWorkers = 19,
+    TraversalDepth = 20,
+    DeadlineMillis = 21,
+}
+impl QueryResourceKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "QUERY_RESOURCE_KIND_UNSPECIFIED",
+            Self::GqlBytes => "QUERY_RESOURCE_KIND_GQL_BYTES",
+            Self::ScriptBytes => "QUERY_RESOURCE_KIND_SCRIPT_BYTES",
+            Self::ScriptStatements => "QUERY_RESOURCE_KIND_SCRIPT_STATEMENTS",
+            Self::Parameters => "QUERY_RESOURCE_KIND_PARAMETERS",
+            Self::ParameterBytes => "QUERY_RESOURCE_KIND_PARAMETER_BYTES",
+            Self::QueryTextBytes => "QUERY_RESOURCE_KIND_QUERY_TEXT_BYTES",
+            Self::RetrievalPaths => "QUERY_RESOURCE_KIND_RETRIEVAL_PATHS",
+            Self::TermExpansions => "QUERY_RESOURCE_KIND_TERM_EXPANSIONS",
+            Self::PostingsOrIndexEntries => {
+                "QUERY_RESOURCE_KIND_POSTINGS_OR_INDEX_ENTRIES"
+            }
+            Self::Candidates => "QUERY_RESOURCE_KIND_CANDIDATES",
+            Self::Vectors => "QUERY_RESOURCE_KIND_VECTORS",
+            Self::GraphStartNodes => "QUERY_RESOURCE_KIND_GRAPH_START_NODES",
+            Self::Nodes => "QUERY_RESOURCE_KIND_NODES",
+            Self::Edges => "QUERY_RESOURCE_KIND_EDGES",
+            Self::AdjacencyCalls => "QUERY_RESOURCE_KIND_ADJACENCY_CALLS",
+            Self::IntermediateRows => "QUERY_RESOURCE_KIND_INTERMEDIATE_ROWS",
+            Self::OutputRows => "QUERY_RESOURCE_KIND_OUTPUT_ROWS",
+            Self::RetainedMemoryBytes => "QUERY_RESOURCE_KIND_RETAINED_MEMORY_BYTES",
+            Self::ParallelWorkers => "QUERY_RESOURCE_KIND_PARALLEL_WORKERS",
+            Self::TraversalDepth => "QUERY_RESOURCE_KIND_TRAVERSAL_DEPTH",
+            Self::DeadlineMillis => "QUERY_RESOURCE_KIND_DEADLINE_MILLIS",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "QUERY_RESOURCE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "QUERY_RESOURCE_KIND_GQL_BYTES" => Some(Self::GqlBytes),
+            "QUERY_RESOURCE_KIND_SCRIPT_BYTES" => Some(Self::ScriptBytes),
+            "QUERY_RESOURCE_KIND_SCRIPT_STATEMENTS" => Some(Self::ScriptStatements),
+            "QUERY_RESOURCE_KIND_PARAMETERS" => Some(Self::Parameters),
+            "QUERY_RESOURCE_KIND_PARAMETER_BYTES" => Some(Self::ParameterBytes),
+            "QUERY_RESOURCE_KIND_QUERY_TEXT_BYTES" => Some(Self::QueryTextBytes),
+            "QUERY_RESOURCE_KIND_RETRIEVAL_PATHS" => Some(Self::RetrievalPaths),
+            "QUERY_RESOURCE_KIND_TERM_EXPANSIONS" => Some(Self::TermExpansions),
+            "QUERY_RESOURCE_KIND_POSTINGS_OR_INDEX_ENTRIES" => {
+                Some(Self::PostingsOrIndexEntries)
+            }
+            "QUERY_RESOURCE_KIND_CANDIDATES" => Some(Self::Candidates),
+            "QUERY_RESOURCE_KIND_VECTORS" => Some(Self::Vectors),
+            "QUERY_RESOURCE_KIND_GRAPH_START_NODES" => Some(Self::GraphStartNodes),
+            "QUERY_RESOURCE_KIND_NODES" => Some(Self::Nodes),
+            "QUERY_RESOURCE_KIND_EDGES" => Some(Self::Edges),
+            "QUERY_RESOURCE_KIND_ADJACENCY_CALLS" => Some(Self::AdjacencyCalls),
+            "QUERY_RESOURCE_KIND_INTERMEDIATE_ROWS" => Some(Self::IntermediateRows),
+            "QUERY_RESOURCE_KIND_OUTPUT_ROWS" => Some(Self::OutputRows),
+            "QUERY_RESOURCE_KIND_RETAINED_MEMORY_BYTES" => {
+                Some(Self::RetainedMemoryBytes)
+            }
+            "QUERY_RESOURCE_KIND_PARALLEL_WORKERS" => Some(Self::ParallelWorkers),
+            "QUERY_RESOURCE_KIND_TRAVERSAL_DEPTH" => Some(Self::TraversalDepth),
+            "QUERY_RESOURCE_KIND_DEADLINE_MILLIS" => Some(Self::DeadlineMillis),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum QueryResourceExhaustionReason {
+    Unspecified = 0,
+    GqlBytesLimitExceeded = 1,
+    ScriptBytesLimitExceeded = 2,
+    ScriptStatementLimitExceeded = 3,
+    ParameterCountLimitExceeded = 4,
+    ParameterBytesLimitExceeded = 5,
+    QueryTextBytesLimitExceeded = 6,
+    RetrievalPathLimitExceeded = 7,
+    TermExpansionLimitExceeded = 8,
+    PostingsOrIndexEntryLimitExceeded = 9,
+    CandidateLimitExceeded = 10,
+    VectorLimitExceeded = 11,
+    GraphStartLimitExceeded = 12,
+    NodeLimitExceeded = 13,
+    EdgeLimitExceeded = 14,
+    AdjacencyCallLimitExceeded = 15,
+    IntermediateRowLimitExceeded = 16,
+    OutputRowLimitExceeded = 17,
+    RetainedMemoryLimitExceeded = 18,
+    ParallelWorkerLimitExceeded = 19,
+    TraversalDepthLimitExceeded = 20,
+    DeadlineExceeded = 21,
+}
+impl QueryResourceExhaustionReason {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "QUERY_RESOURCE_EXHAUSTION_REASON_UNSPECIFIED",
+            Self::GqlBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_GQL_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::ScriptBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::ScriptStatementLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_STATEMENT_LIMIT_EXCEEDED"
+            }
+            Self::ParameterCountLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_COUNT_LIMIT_EXCEEDED"
+            }
+            Self::ParameterBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::QueryTextBytesLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_QUERY_TEXT_BYTES_LIMIT_EXCEEDED"
+            }
+            Self::RetrievalPathLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_RETRIEVAL_PATH_LIMIT_EXCEEDED"
+            }
+            Self::TermExpansionLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_TERM_EXPANSION_LIMIT_EXCEEDED"
+            }
+            Self::PostingsOrIndexEntryLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_POSTINGS_OR_INDEX_ENTRY_LIMIT_EXCEEDED"
+            }
+            Self::CandidateLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_CANDIDATE_LIMIT_EXCEEDED"
+            }
+            Self::VectorLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_VECTOR_LIMIT_EXCEEDED"
+            }
+            Self::GraphStartLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_GRAPH_START_LIMIT_EXCEEDED"
+            }
+            Self::NodeLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_NODE_LIMIT_EXCEEDED"
+            }
+            Self::EdgeLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_EDGE_LIMIT_EXCEEDED"
+            }
+            Self::AdjacencyCallLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_ADJACENCY_CALL_LIMIT_EXCEEDED"
+            }
+            Self::IntermediateRowLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_INTERMEDIATE_ROW_LIMIT_EXCEEDED"
+            }
+            Self::OutputRowLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_OUTPUT_ROW_LIMIT_EXCEEDED"
+            }
+            Self::RetainedMemoryLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_RETAINED_MEMORY_LIMIT_EXCEEDED"
+            }
+            Self::ParallelWorkerLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_PARALLEL_WORKER_LIMIT_EXCEEDED"
+            }
+            Self::TraversalDepthLimitExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_TRAVERSAL_DEPTH_LIMIT_EXCEEDED"
+            }
+            Self::DeadlineExceeded => {
+                "QUERY_RESOURCE_EXHAUSTION_REASON_DEADLINE_EXCEEDED"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "QUERY_RESOURCE_EXHAUSTION_REASON_UNSPECIFIED" => Some(Self::Unspecified),
+            "QUERY_RESOURCE_EXHAUSTION_REASON_GQL_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::GqlBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::ScriptBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_SCRIPT_STATEMENT_LIMIT_EXCEEDED" => {
+                Some(Self::ScriptStatementLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_COUNT_LIMIT_EXCEEDED" => {
+                Some(Self::ParameterCountLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_PARAMETER_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::ParameterBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_QUERY_TEXT_BYTES_LIMIT_EXCEEDED" => {
+                Some(Self::QueryTextBytesLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_RETRIEVAL_PATH_LIMIT_EXCEEDED" => {
+                Some(Self::RetrievalPathLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_TERM_EXPANSION_LIMIT_EXCEEDED" => {
+                Some(Self::TermExpansionLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_POSTINGS_OR_INDEX_ENTRY_LIMIT_EXCEEDED" => {
+                Some(Self::PostingsOrIndexEntryLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_CANDIDATE_LIMIT_EXCEEDED" => {
+                Some(Self::CandidateLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_VECTOR_LIMIT_EXCEEDED" => {
+                Some(Self::VectorLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_GRAPH_START_LIMIT_EXCEEDED" => {
+                Some(Self::GraphStartLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_NODE_LIMIT_EXCEEDED" => {
+                Some(Self::NodeLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_EDGE_LIMIT_EXCEEDED" => {
+                Some(Self::EdgeLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_ADJACENCY_CALL_LIMIT_EXCEEDED" => {
+                Some(Self::AdjacencyCallLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_INTERMEDIATE_ROW_LIMIT_EXCEEDED" => {
+                Some(Self::IntermediateRowLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_OUTPUT_ROW_LIMIT_EXCEEDED" => {
+                Some(Self::OutputRowLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_RETAINED_MEMORY_LIMIT_EXCEEDED" => {
+                Some(Self::RetainedMemoryLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_PARALLEL_WORKER_LIMIT_EXCEEDED" => {
+                Some(Self::ParallelWorkerLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_TRAVERSAL_DEPTH_LIMIT_EXCEEDED" => {
+                Some(Self::TraversalDepthLimitExceeded)
+            }
+            "QUERY_RESOURCE_EXHAUSTION_REASON_DEADLINE_EXCEEDED" => {
+                Some(Self::DeadlineExceeded)
+            }
+            _ => None,
+        }
+    }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -9189,391 +9454,13 @@ pub mod query_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-    }
-}
-/// TypedQueryVector carries exact dense Float32 components. vector_float32_le is
-/// dimensions IEEE-754 binary32 values in little-endian order. The server
-/// resolves and validates the immutable type contract; clients do not supply a
-/// structural fingerprint.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct TypedQueryVector {
-    #[prost(string, tag = "1")]
-    pub embedding_type_id: ::prost::alloc::string::String,
-    #[prost(bytes = "vec", tag = "2")]
-    pub vector_float32_le: ::prost::alloc::vec::Vec<u8>,
-}
-/// NaturalLanguageVectorQuery pins the exact definition and inference profile
-/// used to create one ephemeral query vector. query_text and the resulting raw
-/// vector never appear in tokens, evidence, diagnostics or logs.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct NaturalLanguageVectorQuery {
-    #[prost(string, tag = "1")]
-    pub query_text: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub embedding_definition_version_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub inference_profile_version_id: ::prost::alloc::string::String,
-}
-/// VectorQueryInput accepts exactly one branch and defines no precedence rule.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct VectorQueryInput {
-    #[prost(oneof = "vector_query_input::QueryInput", tags = "1, 2")]
-    pub query_input: ::core::option::Option<vector_query_input::QueryInput>,
-}
-/// Nested message and enum types in `VectorQueryInput`.
-pub mod vector_query_input {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum QueryInput {
-        #[prost(message, tag = "1")]
-        Text(super::NaturalLanguageVectorQuery),
-        #[prost(message, tag = "2")]
-        TypedVector(super::TypedQueryVector),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrievalEntityRef {
-    #[prost(enumeration = "super::super::common::v1::EntityKind", tag = "1")]
-    pub entity_kind: i32,
-    #[prost(string, tag = "2")]
-    pub entity_id: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct VectorPopulationSelector {
-    #[prost(string, tag = "1")]
-    pub index_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub index_version_id: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag = "3")]
-    pub embedding_definition_version_ids: ::prost::alloc::vec::Vec<
-        ::prost::alloc::string::String,
-    >,
-    #[prost(message, repeated, tag = "4")]
-    pub eligible_entities: ::prost::alloc::vec::Vec<RetrievalEntityRef>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct VectorRetrievalSpec {
-    #[prost(message, optional, tag = "1")]
-    pub query: ::core::option::Option<VectorQueryInput>,
-    #[prost(message, optional, tag = "2")]
-    pub population: ::core::option::Option<VectorPopulationSelector>,
-    #[prost(uint32, tag = "3")]
-    pub limit: u32,
-    #[prost(double, optional, tag = "4")]
-    pub minimum_score: ::core::option::Option<f64>,
-    #[prost(message, optional, tag = "5")]
-    pub policy: ::core::option::Option<super::super::common::v1::RetrievalPolicy>,
-}
-/// RetrievalSpec is intentionally vector-only in Phase 5. Future lexical and
-/// composed branches are not declared until they are functional.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrievalSpec {
-    #[prost(oneof = "retrieval_spec::Retrieval", tags = "1")]
-    pub retrieval: ::core::option::Option<retrieval_spec::Retrieval>,
-}
-/// Nested message and enum types in `RetrievalSpec`.
-pub mod retrieval_spec {
-    #[derive(Clone, PartialEq, ::prost::Oneof)]
-    pub enum Retrieval {
-        #[prost(message, tag = "1")]
-        Vector(super::VectorRetrievalSpec),
-    }
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteRetrievalRequest {
-    #[prost(message, optional, tag = "1")]
-    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
-    #[prost(message, optional, tag = "2")]
-    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
-    #[prost(message, optional, tag = "3")]
-    pub retrieval: ::core::option::Option<RetrievalSpec>,
-    /// Stable logical execution identity. Retrying after a provider effect is
-    /// permitted only according to structured retry disposition.
-    #[prost(string, tag = "4")]
-    pub retrieval_request_id: ::prost::alloc::string::String,
-    #[prost(uint32, tag = "5")]
-    pub page_size: u32,
-    /// Opaque principal/security/snapshot-bound continuation evidence. It never
-    /// contains query text or raw vector bytes.
-    #[prost(bytes = "vec", tag = "6")]
-    pub page_token: ::prost::alloc::vec::Vec<u8>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct VectorRetrievalEvidence {
-    #[prost(string, tag = "1")]
-    pub embedding_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub embedding_set_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "3")]
-    pub embedding_definition_version_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "4")]
-    pub index_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "5")]
-    pub index_version_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub index_generation_id: ::prost::alloc::string::String,
-    #[prost(enumeration = "super::super::common::v1::VectorMetric", tag = "7")]
-    pub metric: i32,
-    #[prost(double, tag = "8")]
-    pub raw_metric_value: f64,
-    #[prost(enumeration = "super::super::common::v1::MetricOrientation", tag = "9")]
-    pub raw_metric_orientation: i32,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrievalResult {
-    #[prost(message, optional, tag = "1")]
-    pub entity: ::core::option::Option<RetrievalEntityRef>,
-    #[prost(double, tag = "2")]
-    pub score: f64,
-    #[prost(uint32, tag = "3")]
-    pub rank: u32,
-    #[prost(enumeration = "super::super::common::v1::Freshness", tag = "4")]
-    pub freshness: i32,
-    #[prost(message, optional, tag = "5")]
-    pub vector_evidence: ::core::option::Option<VectorRetrievalEvidence>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrievalCursorEvidence {
-    #[prost(bytes = "vec", tag = "1")]
-    pub token: ::prost::alloc::vec::Vec<u8>,
-    #[prost(message, optional, tag = "2")]
-    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExecuteRetrievalResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub results: ::prost::alloc::vec::Vec<RetrievalResult>,
-    #[prost(message, optional, tag = "2")]
-    pub read_evidence: ::core::option::Option<
-        super::super::common::v1::RetrievalReadEvidence,
-    >,
-    #[prost(message, optional, tag = "3")]
-    pub execution_statistics: ::core::option::Option<
-        super::super::common::v1::RetrievalExecutionStatistics,
-    >,
-    #[prost(message, optional, tag = "4")]
-    pub next_page: ::core::option::Option<RetrievalCursorEvidence>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExplainRetrievalRequest {
-    #[prost(message, optional, tag = "1")]
-    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
-    #[prost(message, optional, tag = "2")]
-    pub read_context: ::core::option::Option<super::super::common::v1::ReadContext>,
-    #[prost(message, optional, tag = "3")]
-    pub retrieval: ::core::option::Option<RetrievalSpec>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrievalPlanOperator {
-    #[prost(string, tag = "1")]
-    pub operator_id: ::prost::alloc::string::String,
-    #[prost(enumeration = "RetrievalPlanOperatorKind", tag = "2")]
-    pub kind: i32,
-    #[prost(string, repeated, tag = "3")]
-    pub input_operator_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(uint64, tag = "4")]
-    pub estimated_items: u64,
-    #[prost(uint64, tag = "5")]
-    pub estimated_bytes: u64,
-    #[prost(map = "string, string", tag = "6")]
-    pub properties: ::std::collections::HashMap<
-        ::prost::alloc::string::String,
-        ::prost::alloc::string::String,
-    >,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct RetrievalExecutionPrecondition {
-    #[prost(string, tag = "1")]
-    pub code: ::prost::alloc::string::String,
-    #[prost(string, tag = "2")]
-    pub description: ::prost::alloc::string::String,
-    #[prost(bool, tag = "3")]
-    pub satisfied: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ExplainRetrievalResponse {
-    #[prost(message, repeated, tag = "1")]
-    pub operators: ::prost::alloc::vec::Vec<RetrievalPlanOperator>,
-    #[prost(message, repeated, tag = "2")]
-    pub preconditions: ::prost::alloc::vec::Vec<RetrievalExecutionPrecondition>,
-    #[prost(message, optional, tag = "3")]
-    pub requested_policy: ::core::option::Option<
-        super::super::common::v1::RetrievalPolicy,
-    >,
-    #[prost(enumeration = "super::super::common::v1::RetrievalFallback", tag = "4")]
-    pub planned_fallback: i32,
-    #[prost(string, tag = "5")]
-    pub resolved_index_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "6")]
-    pub resolved_index_version_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "7")]
-    pub resolved_embedding_definition_version_id: ::prost::alloc::string::String,
-    #[prost(string, tag = "8")]
-    pub resolved_inference_profile_version_id: ::prost::alloc::string::String,
-    #[prost(bool, tag = "9")]
-    pub provider_invocation_required_at_execution: bool,
-    #[prost(bool, tag = "10")]
-    pub executable_in_selected_transaction: bool,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum RetrievalPlanOperatorKind {
-    Unspecified = 0,
-    ResolveQueryEmbedding = 1,
-    ResolveEmbeddings = 2,
-    VectorExactSearch = 3,
-    VectorDeltaSearch = 4,
-    VectorRerank = 5,
-    CandidateFilter = 6,
-    EntityAggregate = 7,
-    TopK = 8,
-}
-impl RetrievalPlanOperatorKind {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED",
-            Self::ResolveQueryEmbedding => {
-                "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING"
-            }
-            Self::ResolveEmbeddings => "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS",
-            Self::VectorExactSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH",
-            Self::VectorDeltaSearch => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH",
-            Self::VectorRerank => "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK",
-            Self::CandidateFilter => "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER",
-            Self::EntityAggregate => "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE",
-            Self::TopK => "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RETRIEVAL_PLAN_OPERATOR_KIND_UNSPECIFIED" => Some(Self::Unspecified),
-            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_QUERY_EMBEDDING" => {
-                Some(Self::ResolveQueryEmbedding)
-            }
-            "RETRIEVAL_PLAN_OPERATOR_KIND_RESOLVE_EMBEDDINGS" => {
-                Some(Self::ResolveEmbeddings)
-            }
-            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_EXACT_SEARCH" => {
-                Some(Self::VectorExactSearch)
-            }
-            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_DELTA_SEARCH" => {
-                Some(Self::VectorDeltaSearch)
-            }
-            "RETRIEVAL_PLAN_OPERATOR_KIND_VECTOR_RERANK" => Some(Self::VectorRerank),
-            "RETRIEVAL_PLAN_OPERATOR_KIND_CANDIDATE_FILTER" => {
-                Some(Self::CandidateFilter)
-            }
-            "RETRIEVAL_PLAN_OPERATOR_KIND_ENTITY_AGGREGATE" => {
-                Some(Self::EntityAggregate)
-            }
-            "RETRIEVAL_PLAN_OPERATOR_KIND_TOP_K" => Some(Self::TopK),
-            _ => None,
-        }
-    }
-}
-/// Generated client implementations.
-pub mod retrieval_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    /// RetrievalService initially advertises only exact vector execution and
-    /// side-effect-free explanation. Lexical, composed and Search Profile RPCs are
-    /// added only in their owning functional phases.
-    #[derive(Debug, Clone)]
-    pub struct RetrievalServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl RetrievalServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> RetrievalServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::BoxBody>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> RetrievalServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::BoxBody>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            RetrievalServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        pub async fn execute_retrieval(
+        /// GetQueryCapabilities advertises optional query features for the authorized
+        /// transaction. Availability does not imply that every query can be planned.
+        pub async fn get_query_capabilities(
             &mut self,
-            request: impl tonic::IntoRequest<super::ExecuteRetrievalRequest>,
+            request: impl tonic::IntoRequest<super::GetQueryCapabilitiesRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::ExecuteRetrievalResponse>,
+            tonic::Response<super::GetQueryCapabilitiesResponse>,
             tonic::Status,
         > {
             self.inner
@@ -9586,23 +9473,26 @@ pub mod retrieval_service_client {
                 })?;
             let codec = tonic::codec::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.RetrievalService/ExecuteRetrieval",
+                "/mycel.client.v1.QueryService/GetQueryCapabilities",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "mycel.client.v1.RetrievalService",
-                        "ExecuteRetrieval",
+                        "mycel.client.v1.QueryService",
+                        "GetQueryCapabilities",
                     ),
                 );
             self.inner.unary(req, path, codec).await
         }
-        pub async fn explain_retrieval(
+        /// ExecuteBoundedQuery executes a structured read using the bounded predicate
+        /// negation contract. Never retry this request through ExecuteQuery: older
+        /// servers can ignore the unknown negation arm of Expr.
+        pub async fn execute_bounded_query(
             &mut self,
-            request: impl tonic::IntoRequest<super::ExplainRetrievalRequest>,
+            request: impl tonic::IntoRequest<super::ExecuteBoundedQueryRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::ExplainRetrievalResponse>,
+            tonic::Response<super::ExecuteBoundedQueryResponse>,
             tonic::Status,
         > {
             self.inner
@@ -9615,14 +9505,44 @@ pub mod retrieval_service_client {
                 })?;
             let codec = tonic::codec::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/mycel.client.v1.RetrievalService/ExplainRetrieval",
+                "/mycel.client.v1.QueryService/ExecuteBoundedQuery",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "mycel.client.v1.RetrievalService",
-                        "ExplainRetrieval",
+                        "mycel.client.v1.QueryService",
+                        "ExecuteBoundedQuery",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// ExplainBoundedQuery checks the same bounded plan without reading graph data.
+        pub async fn explain_bounded_query(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ExplainBoundedQueryRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ExplainBoundedQueryResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.client.v1.QueryService/ExplainBoundedQuery",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.client.v1.QueryService",
+                        "ExplainBoundedQuery",
                     ),
                 );
             self.inner.unary(req, path, codec).await

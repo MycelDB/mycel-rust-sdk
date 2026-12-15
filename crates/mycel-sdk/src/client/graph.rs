@@ -1,10 +1,11 @@
 use mycel::client::v1::{
     ApplyGraphOperationsRequest, ApplyGraphOperationsResponse, CreateEdgeRequest,
-    CreateNodeRequest, DeleteNodeRequest, Edge, EdgeCreate, ExecuteGqlRequest,
+    CreateNodeRequest, DeleteNodeRequest, Edge, EdgeCreate, ExecuteGqlRequest, ExecuteGqlResponse,
     ExecuteGqlScriptRequest, ExecuteGqlScriptResponse, ExecuteQueryRequest, ExecuteQueryResponse,
     ExplainGqlRequest, ExplainQueryRequest, GetNodeRequest, GetParentRequest, GetParentResponse,
     GraphOperation, GraphQuery, ListChildrenRequest, ListChildrenResponse, ListNodesRequest,
-    ListNodesResponse, Node, NodeCreate, QueryDiagnostics, QueryResult, UpdateNodeRequest,
+    ListNodesResponse, Node, NodeCreate, QueryDiagnostics, QueryParameterValue,
+    QueryResourceLimits, QueryResult, UpdateNodeRequest,
 };
 use prost_types::{value, FieldMask, Struct, Value};
 use std::collections::{BTreeMap, HashMap};
@@ -28,6 +29,22 @@ macro_rules! client_call_with_refresh {
             Err(status) => Err(Error::from(status)),
         }
     }};
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ExecuteGqlOptions {
+    pub params: HashMap<String, QueryParameterValue>,
+    pub page_size: i32,
+    pub page_token: String,
+    pub resource_limits: Option<QueryResourceLimits>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ExecuteGqlScriptOptions {
+    pub params: HashMap<String, QueryParameterValue>,
+    pub stop_on_error: bool,
+    pub page_size: i32,
+    pub resource_limits: Option<QueryResourceLimits>,
 }
 
 fn text_payload(content: String) -> Struct {
@@ -274,41 +291,75 @@ impl Client {
         &mut self,
         transaction_id: impl Into<String>,
         query: impl Into<String>,
-        params: Option<HashMap<String, Value>>,
+        params: Option<HashMap<String, QueryParameterValue>>,
         page_size: i32,
     ) -> Result<QueryResult> {
+        let response = self
+            .execute_gql_with_options(
+                transaction_id,
+                query,
+                ExecuteGqlOptions {
+                    params: params.unwrap_or_default(),
+                    page_size,
+                    ..Default::default()
+                },
+            )
+            .await?;
+        response
+            .result
+            .ok_or_else(|| Error::Message("execute gql response did not include a result".into()))
+    }
+
+    pub async fn execute_gql_with_options(
+        &mut self,
+        transaction_id: impl Into<String>,
+        query: impl Into<String>,
+        options: ExecuteGqlOptions,
+    ) -> Result<ExecuteGqlResponse> {
         let transaction_id = transaction_id.into();
         let query = query.into();
-        let params = params.unwrap_or_default();
+        let retry_options = options.clone();
         let res = client_call_with_refresh!(
             self,
             self.query.execute_gql(self.auth_request(ExecuteGqlRequest {
                 transaction_id: transaction_id.clone(),
                 query: query.clone(),
-                params: params.clone(),
-                page_size,
-                page_token: String::new(),
+                params: options.params,
+                page_size: options.page_size,
+                page_token: options.page_token,
                 read_options: None,
+                resource_limits: options.resource_limits,
             })),
             self.query.execute_gql(self.auth_request(ExecuteGqlRequest {
                 transaction_id,
                 query,
-                params,
-                page_size,
-                page_token: String::new(),
+                params: retry_options.params,
+                page_size: retry_options.page_size,
+                page_token: retry_options.page_token,
                 read_options: None,
+                resource_limits: retry_options.resource_limits,
             }))
         )?
         .into_inner();
-        res.result
-            .ok_or_else(|| Error::Message("execute gql response did not include a result".into()))
+        Ok(res)
     }
 
     pub async fn explain_gql(
         &mut self,
         transaction_id: impl Into<String>,
         query: impl Into<String>,
-        params: Option<HashMap<String, Value>>,
+        params: Option<HashMap<String, QueryParameterValue>>,
+    ) -> Result<QueryDiagnostics> {
+        self.explain_gql_with_limits(transaction_id, query, params, None)
+            .await
+    }
+
+    pub async fn explain_gql_with_limits(
+        &mut self,
+        transaction_id: impl Into<String>,
+        query: impl Into<String>,
+        params: Option<HashMap<String, QueryParameterValue>>,
+        resource_limits: Option<QueryResourceLimits>,
     ) -> Result<QueryDiagnostics> {
         let transaction_id = transaction_id.into();
         let query = query.into();
@@ -320,12 +371,14 @@ impl Client {
                 query: query.clone(),
                 params: params.clone(),
                 read_options: None,
+                resource_limits,
             })),
             self.query.explain_gql(self.auth_request(ExplainGqlRequest {
                 transaction_id,
                 query,
                 params,
                 read_options: None,
+                resource_limits,
             }))
         )?
         .into_inner();
@@ -338,32 +391,53 @@ impl Client {
         &mut self,
         transaction_id: impl Into<String>,
         script: impl Into<String>,
-        params: Option<HashMap<String, Value>>,
+        params: Option<HashMap<String, QueryParameterValue>>,
         stop_on_error: bool,
         page_size: i32,
     ) -> Result<ExecuteGqlScriptResponse> {
+        self.execute_gql_script_with_options(
+            transaction_id,
+            script,
+            ExecuteGqlScriptOptions {
+                params: params.unwrap_or_default(),
+                stop_on_error,
+                page_size,
+                ..Default::default()
+            },
+        )
+        .await
+    }
+
+    pub async fn execute_gql_script_with_options(
+        &mut self,
+        transaction_id: impl Into<String>,
+        script: impl Into<String>,
+        options: ExecuteGqlScriptOptions,
+    ) -> Result<ExecuteGqlScriptResponse> {
         let transaction_id = transaction_id.into();
         let script = script.into();
-        let params = params.unwrap_or_default();
+        let retry_options = options.clone();
         let res = client_call_with_refresh!(
             self,
             self.query
                 .execute_gql_script(self.auth_request(ExecuteGqlScriptRequest {
                     transaction_id: transaction_id.clone(),
                     script: script.clone(),
-                    params: params.clone(),
-                    stop_on_error,
-                    page_size,
+                    params: options.params,
+                    stop_on_error: options.stop_on_error,
+                    page_size: options.page_size,
                     read_options: None,
+                    resource_limits: options.resource_limits,
                 })),
             self.query
                 .execute_gql_script(self.auth_request(ExecuteGqlScriptRequest {
                     transaction_id,
                     script,
-                    params,
-                    stop_on_error,
-                    page_size,
+                    params: retry_options.params,
+                    stop_on_error: retry_options.stop_on_error,
+                    page_size: retry_options.page_size,
                     read_options: None,
+                    resource_limits: retry_options.resource_limits,
                 }))
         )?
         .into_inner();
@@ -472,12 +546,14 @@ impl Client {
                     transaction_id: transaction_id.clone(),
                     query: Some(query.clone()),
                     read_options: None,
+                    resource_limits: None,
                 })),
             self.query
                 .explain_query(self.auth_request(ExplainQueryRequest {
                     transaction_id,
                     query: Some(query),
                     read_options: None,
+                    resource_limits: None,
                 }))
         )?
         .into_inner();
@@ -502,6 +578,7 @@ impl Client {
                     page_size,
                     page_token: String::new(),
                     read_options: None,
+                    resource_limits: None,
                 })),
             self.query
                 .execute_query(self.auth_request(ExecuteQueryRequest {
@@ -510,6 +587,7 @@ impl Client {
                     page_size,
                     page_token: String::new(),
                     read_options: None,
+                    resource_limits: None,
                 }))
         )?
         .into_inner();

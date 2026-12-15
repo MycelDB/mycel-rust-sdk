@@ -7,6 +7,7 @@ use prost_types::Any;
 
 use mycel::common::v1::{
     AccuracyPolicy, IndexCoveragePolicy, MycelErrorDetail, RetrievalFallback, RetryDisposition,
+    StorageCompatibilityClassification,
 };
 
 #[derive(Clone, PartialEq, Message)]
@@ -210,6 +211,19 @@ pub struct StructuredInferenceErrorDetail {
     pub provider_effect_may_have_started: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredStorageCompatibilityErrorDetail {
+    pub classification: StorageCompatibilityClassification,
+    pub plan_id: String,
+    pub expected_inventory_digest: Vec<u8>,
+    pub observed_inventory_digest: Vec<u8>,
+    pub expected_plan_digest: Vec<u8>,
+    pub action: String,
+    pub requires_domain_quiescence: bool,
+    pub requires_verified_backup: bool,
+    pub requires_external_data_acknowledgement: bool,
+}
+
 /// SDK expected-error shape preserving stable unknown reasons and bounded typed
 /// details without parsing human-readable messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -225,6 +239,7 @@ pub struct StructuredError {
     pub retrieval: Option<StructuredRetrievalErrorDetail>,
     pub limit: Option<StructuredLimitErrorDetail>,
     pub inference: Option<StructuredInferenceErrorDetail>,
+    pub storage_compatibility: Option<StructuredStorageCompatibilityErrorDetail>,
 }
 
 /// Decodes Mycel's stable expected-error details without relying on message text.
@@ -245,6 +260,7 @@ pub fn structured_error(err: &Error) -> Option<StructuredError> {
         retrieval: None,
         limit: None,
         inference: None,
+        storage_compatibility: None,
     };
     for detail in rpc_status.details {
         match detail.type_url.as_str() {
@@ -305,6 +321,23 @@ pub fn structured_error(err: &Error) -> Option<StructuredError> {
                             provider_effect_may_have_started: detail
                                 .provider_effect_may_have_started,
                         });
+                    out.storage_compatibility = value.storage_compatibility.map(|detail| {
+                        StructuredStorageCompatibilityErrorDetail {
+                            classification: StorageCompatibilityClassification::try_from(
+                                detail.classification,
+                            )
+                            .unwrap_or(StorageCompatibilityClassification::Unspecified),
+                            plan_id: detail.plan_id,
+                            expected_inventory_digest: detail.expected_inventory_digest,
+                            observed_inventory_digest: detail.observed_inventory_digest,
+                            expected_plan_digest: detail.expected_plan_digest,
+                            action: detail.action,
+                            requires_domain_quiescence: detail.requires_domain_quiescence,
+                            requires_verified_backup: detail.requires_verified_backup,
+                            requires_external_data_acknowledgement: detail
+                                .requires_external_data_acknowledgement,
+                        }
+                    });
                 }
             }
             _ => {}
@@ -956,6 +989,72 @@ mod tests {
     }
 
     #[test]
+    fn phase13_interoperability_fixture_preserves_structured_error_wire_shape() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../tests/testdata/phase13_sdk_interoperability_v1.json"
+        ))
+        .unwrap();
+        assert_eq!(
+            fixture["contract"].as_str(),
+            Some("semantic-refactoring-phase13-sdk-interoperability-v1")
+        );
+        let wire = &fixture["structuredError"];
+        assert_eq!(
+            wire["grpcCode"].as_i64(),
+            Some(tonic::Code::ResourceExhausted as i64)
+        );
+        let status = tonic::Status::with_details(
+            tonic::Code::ResourceExhausted,
+            wire["message"].as_str().unwrap(),
+            phase13_fixture_bytes(&wire["statusDetailsBytes"]).into(),
+        );
+        let parsed = structured_error(&Error::from(status)).unwrap();
+        let expected = &wire["expected"];
+        assert_eq!(parsed.code, tonic::Code::ResourceExhausted);
+        assert_eq!(parsed.reason, expected["reason"].as_str().unwrap());
+        assert_eq!(parsed.domain, expected["domain"].as_str().unwrap());
+        assert_eq!(
+            parsed.retry_disposition as i32,
+            expected["retryDisposition"].as_i64().unwrap() as i32
+        );
+        assert_eq!(
+            parsed.resource_type,
+            expected["resourceType"].as_str().unwrap()
+        );
+        assert_eq!(parsed.resource_id, expected["resourceId"].as_str().unwrap());
+        assert_eq!(
+            parsed.revision.as_ref().unwrap().revision,
+            expected["revision"].as_str().unwrap()
+        );
+        let retrieval = parsed.retrieval.as_ref().unwrap();
+        assert_eq!(
+            retrieval.requested_coverage as i32,
+            expected["requestedCoverage"].as_i64().unwrap() as i32
+        );
+        assert_eq!(
+            retrieval.searchable_revision.as_ref().unwrap().revision,
+            expected["searchableRevision"].as_str().unwrap()
+        );
+        let limit = parsed.limit.as_ref().unwrap();
+        assert_eq!(limit.limit_name, expected["limitName"].as_str().unwrap());
+        assert_eq!(limit.requested, expected["requested"].as_str().unwrap());
+        assert_eq!(
+            limit.effective_limit,
+            expected["effectiveLimit"].as_str().unwrap()
+        );
+        assert_eq!(limit.unit, expected["unit"].as_str().unwrap());
+    }
+
+    fn phase13_fixture_bytes(value: &serde_json::Value) -> Vec<u8> {
+        value
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|value| u8::try_from(value.as_u64().unwrap()).unwrap())
+            .collect()
+    }
+
+    #[test]
     fn structured_error_preserves_phase5_typed_details() {
         let info = ErrorInfo {
             reason: "COVERAGE_MEMORY_LIMIT_EXCEEDED".into(),
@@ -976,6 +1075,14 @@ mod tests {
                 limit_name: "maximum_working_memory_bytes".into(),
                 effective_limit: 1024,
                 unit: "bytes".into(),
+                ..Default::default()
+            }),
+            storage_compatibility: Some(mycel::common::v1::StorageCompatibilityErrorDetail {
+                classification: StorageCompatibilityClassification::AmbiguousLegacy as i32,
+                plan_id: "plan-1".into(),
+                expected_inventory_digest: vec![1; 32],
+                action: "ARCHIVE_AMBIGUOUS_LEGACY".into(),
+                requires_domain_quiescence: true,
                 ..Default::default()
             }),
             ..Default::default()
@@ -1007,6 +1114,13 @@ mod tests {
             IndexCoveragePolicy::SnapshotComplete
         );
         assert_eq!(parsed.limit.unwrap().effective_limit, "1024");
+        let storage = parsed.storage_compatibility.unwrap();
+        assert_eq!(storage.plan_id, "plan-1");
+        assert_eq!(
+            storage.classification,
+            StorageCompatibilityClassification::AmbiguousLegacy
+        );
+        assert!(storage.requires_domain_quiescence);
     }
 
     fn status_with_error_info(code: tonic::Code, domain: &str, reason: &str) -> tonic::Status {
