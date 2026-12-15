@@ -1030,7 +1030,7 @@ impl AdminClient {
                 .validate_backup_set(self.auth_request(ValidateBackupSetRequest {
                     repository_id: repository_id.clone(),
                     backup_set_id: backup_set_id.clone(),
-                    validation_options: validation_options.clone(),
+                    validation_options,
                 })),
             self.backup
                 .validate_backup_set(self.auth_request(ValidateBackupSetRequest {

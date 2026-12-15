@@ -64,7 +64,7 @@ pub fn encode_float64_le(values: &[f64]) -> Result<Vec<u8>> {
 }
 
 pub fn decode_float32_le(raw: &[u8]) -> Result<Vec<f32>> {
-    if raw.is_empty() || raw.len() % 4 != 0 {
+    if raw.is_empty() || !raw.len().is_multiple_of(4) {
         return Err(Error::Message(
             "vector bytes must contain complete Float32 components".into(),
         ));
