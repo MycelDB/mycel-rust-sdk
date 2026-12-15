@@ -7,6 +7,7 @@ use prost_types::Any;
 
 use mycel::common::v1::{
     AccuracyPolicy, IndexCoveragePolicy, MycelErrorDetail, RetrievalFallback, RetryDisposition,
+    StorageCompatibilityClassification,
 };
 
 #[derive(Clone, PartialEq, Message)]
@@ -210,6 +211,19 @@ pub struct StructuredInferenceErrorDetail {
     pub provider_effect_may_have_started: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StructuredStorageCompatibilityErrorDetail {
+    pub classification: StorageCompatibilityClassification,
+    pub plan_id: String,
+    pub expected_inventory_digest: Vec<u8>,
+    pub observed_inventory_digest: Vec<u8>,
+    pub expected_plan_digest: Vec<u8>,
+    pub action: String,
+    pub requires_domain_quiescence: bool,
+    pub requires_verified_backup: bool,
+    pub requires_external_data_acknowledgement: bool,
+}
+
 /// SDK expected-error shape preserving stable unknown reasons and bounded typed
 /// details without parsing human-readable messages.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -225,6 +239,7 @@ pub struct StructuredError {
     pub retrieval: Option<StructuredRetrievalErrorDetail>,
     pub limit: Option<StructuredLimitErrorDetail>,
     pub inference: Option<StructuredInferenceErrorDetail>,
+    pub storage_compatibility: Option<StructuredStorageCompatibilityErrorDetail>,
 }
 
 /// Decodes Mycel's stable expected-error details without relying on message text.
@@ -245,6 +260,7 @@ pub fn structured_error(err: &Error) -> Option<StructuredError> {
         retrieval: None,
         limit: None,
         inference: None,
+        storage_compatibility: None,
     };
     for detail in rpc_status.details {
         match detail.type_url.as_str() {
@@ -305,6 +321,23 @@ pub fn structured_error(err: &Error) -> Option<StructuredError> {
                             provider_effect_may_have_started: detail
                                 .provider_effect_may_have_started,
                         });
+                    out.storage_compatibility = value.storage_compatibility.map(|detail| {
+                        StructuredStorageCompatibilityErrorDetail {
+                            classification: StorageCompatibilityClassification::try_from(
+                                detail.classification,
+                            )
+                            .unwrap_or(StorageCompatibilityClassification::Unspecified),
+                            plan_id: detail.plan_id,
+                            expected_inventory_digest: detail.expected_inventory_digest,
+                            observed_inventory_digest: detail.observed_inventory_digest,
+                            expected_plan_digest: detail.expected_plan_digest,
+                            action: detail.action,
+                            requires_domain_quiescence: detail.requires_domain_quiescence,
+                            requires_verified_backup: detail.requires_verified_backup,
+                            requires_external_data_acknowledgement: detail
+                                .requires_external_data_acknowledgement,
+                        }
+                    });
                 }
             }
             _ => {}
@@ -978,6 +1011,14 @@ mod tests {
                 unit: "bytes".into(),
                 ..Default::default()
             }),
+            storage_compatibility: Some(mycel::common::v1::StorageCompatibilityErrorDetail {
+                classification: StorageCompatibilityClassification::AmbiguousLegacy as i32,
+                plan_id: "plan-1".into(),
+                expected_inventory_digest: vec![1; 32],
+                action: "ARCHIVE_AMBIGUOUS_LEGACY".into(),
+                requires_domain_quiescence: true,
+                ..Default::default()
+            }),
             ..Default::default()
         };
         let rpc_status = RpcStatus {
@@ -1007,6 +1048,13 @@ mod tests {
             IndexCoveragePolicy::SnapshotComplete
         );
         assert_eq!(parsed.limit.unwrap().effective_limit, "1024");
+        let storage = parsed.storage_compatibility.unwrap();
+        assert_eq!(storage.plan_id, "plan-1");
+        assert_eq!(
+            storage.classification,
+            StorageCompatibilityClassification::AmbiguousLegacy
+        );
+        assert!(storage.requires_domain_quiescence);
     }
 
     fn status_with_error_info(code: tonic::Code, domain: &str, reason: &str) -> tonic::Status {

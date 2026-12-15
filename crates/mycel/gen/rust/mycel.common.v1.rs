@@ -1300,6 +1300,8 @@ pub struct MycelErrorDetail {
     pub limit: ::core::option::Option<LimitErrorDetail>,
     #[prost(message, optional, tag = "9")]
     pub inference: ::core::option::Option<InferenceErrorDetail>,
+    #[prost(message, optional, tag = "10")]
+    pub storage_compatibility: ::core::option::Option<StorageCompatibilityErrorDetail>,
 }
 /// RetrievalErrorDetail carries bounded policy and revision evidence without
 /// unauthorized population statistics or query inputs.
@@ -1348,6 +1350,29 @@ pub struct InferenceErrorDetail {
     #[prost(bool, tag = "5")]
     pub provider_effect_may_have_started: bool,
 }
+/// StorageCompatibilityErrorDetail carries bounded plan/inventory evidence. The
+/// digests are opaque and contain no path, credential, source text, or vector.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StorageCompatibilityErrorDetail {
+    #[prost(enumeration = "StorageCompatibilityClassification", tag = "1")]
+    pub classification: i32,
+    #[prost(string, tag = "2")]
+    pub plan_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub expected_inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub observed_inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub expected_plan_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, tag = "6")]
+    pub action: ::prost::alloc::string::String,
+    #[prost(bool, tag = "7")]
+    pub requires_domain_quiescence: bool,
+    #[prost(bool, tag = "8")]
+    pub requires_verified_backup: bool,
+    #[prost(bool, tag = "9")]
+    pub requires_external_data_acknowledgement: bool,
+}
 /// RetryDisposition tells clients whether and how an expected failure may be
 /// retried. It never authorizes automatic mutation replay by itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -1384,6 +1409,50 @@ impl RetryDisposition {
             "RETRY_DISPOSITION_AFTER_STATE_CHANGE" => Some(Self::AfterStateChange),
             "RETRY_DISPOSITION_OPERATOR_ACTION" => Some(Self::OperatorAction),
             "RETRY_DISPOSITION_NO_RETRY" => Some(Self::NoRetry),
+            _ => None,
+        }
+    }
+}
+/// StorageCompatibilityClassification mirrors the safe high-level class of an
+/// incompatible retrieval-storage item without exposing local paths.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum StorageCompatibilityClassification {
+    Unspecified = 0,
+    Authoritative = 1,
+    RebuildableDerived = 2,
+    AmbiguousLegacy = 3,
+}
+impl StorageCompatibilityClassification {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "STORAGE_COMPATIBILITY_CLASSIFICATION_UNSPECIFIED",
+            Self::Authoritative => "STORAGE_COMPATIBILITY_CLASSIFICATION_AUTHORITATIVE",
+            Self::RebuildableDerived => {
+                "STORAGE_COMPATIBILITY_CLASSIFICATION_REBUILDABLE_DERIVED"
+            }
+            Self::AmbiguousLegacy => {
+                "STORAGE_COMPATIBILITY_CLASSIFICATION_AMBIGUOUS_LEGACY"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_UNSPECIFIED" => Some(Self::Unspecified),
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_AUTHORITATIVE" => {
+                Some(Self::Authoritative)
+            }
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_REBUILDABLE_DERIVED" => {
+                Some(Self::RebuildableDerived)
+            }
+            "STORAGE_COMPATIBILITY_CLASSIFICATION_AMBIGUOUS_LEGACY" => {
+                Some(Self::AmbiguousLegacy)
+            }
             _ => None,
         }
     }

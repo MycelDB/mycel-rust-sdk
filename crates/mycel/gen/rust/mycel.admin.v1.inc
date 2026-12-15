@@ -19109,6 +19109,802 @@ pub mod admin_retrieval_maintenance_service_client {
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalStorageInventoryItem {
+    /// item_id is a stable opaque inventory identity, not a filesystem path.
+    #[prost(string, tag = "1")]
+    pub item_id: ::prost::alloc::string::String,
+    #[prost(enumeration = "RetrievalStorageClassification", tag = "2")]
+    pub classification: i32,
+    #[prost(enumeration = "RetrievalStorageItemKind", tag = "3")]
+    pub kind: i32,
+    #[prost(enumeration = "RetrievalStorageItemState", tag = "4")]
+    pub state: i32,
+    #[prost(message, optional, tag = "5")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "6")]
+    pub resource_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "7")]
+    pub version_id: ::prost::alloc::string::String,
+    #[prost(uint64, tag = "8")]
+    pub node_id: u64,
+    #[prost(string, tag = "9")]
+    pub format_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "10")]
+    pub regenerable: bool,
+    #[prost(bool, tag = "11")]
+    pub externally_generated: bool,
+    #[prost(message, repeated, tag = "12")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalStorageInspection {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(message, optional, tag = "2")]
+    pub inspected_revision: ::core::option::Option<
+        super::super::common::v1::DomainRevision,
+    >,
+    #[prost(bytes = "vec", tag = "3")]
+    pub inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(message, repeated, tag = "4")]
+    pub items: ::prost::alloc::vec::Vec<RetrievalStorageInventoryItem>,
+    #[prost(bool, tag = "5")]
+    pub readiness_blocked: bool,
+    #[prost(message, repeated, tag = "6")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(message, optional, tag = "7")]
+    pub inspect_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InspectRetrievalStorageRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct InspectRetrievalStorageResponse {
+    #[prost(message, optional, tag = "1")]
+    pub inspection: ::core::option::Option<RetrievalStorageInspection>,
+}
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct RetrievalStorageActionRequirements {
+    #[prost(bool, tag = "1")]
+    pub requires_domain_quiescence: bool,
+    #[prost(bool, tag = "2")]
+    pub requires_verified_backup: bool,
+    #[prost(bool, tag = "3")]
+    pub requires_external_data_acknowledgement: bool,
+    #[prost(bool, tag = "4")]
+    pub development_only: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RetrievalStorageActionPlan {
+    #[prost(string, tag = "1")]
+    pub plan_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "2")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "RetrievalStorageAction", tag = "3")]
+    pub action: i32,
+    #[prost(message, optional, tag = "4")]
+    pub base_revision: ::core::option::Option<super::super::common::v1::DomainRevision>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "6")]
+    pub plan_digest: ::prost::alloc::vec::Vec<u8>,
+    /// confirmation_token is opaque, daemon-local, scope/action/digest bound, and
+    /// consumed after a successful apply. Clients must not construct it.
+    #[prost(bytes = "vec", tag = "7")]
+    pub confirmation_token: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, repeated, tag = "8")]
+    pub selected_item_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(enumeration = "RetrievalStorageConsequence", repeated, tag = "9")]
+    pub consequences: ::prost::alloc::vec::Vec<i32>,
+    #[prost(message, optional, tag = "10")]
+    pub requirements: ::core::option::Option<RetrievalStorageActionRequirements>,
+    #[prost(message, repeated, tag = "11")]
+    pub diagnostics: ::prost::alloc::vec::Vec<
+        super::super::common::v1::ValidationDiagnostic,
+    >,
+    #[prost(bool, tag = "12")]
+    pub applicable: bool,
+    #[prost(message, optional, tag = "13")]
+    pub expire_time: ::core::option::Option<::prost_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlanRetrievalStorageActionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "RetrievalStorageAction", tag = "2")]
+    pub action: i32,
+    /// inventory_digest must come from a current inspection.
+    #[prost(bytes = "vec", tag = "3")]
+    pub inventory_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(string, repeated, tag = "4")]
+    pub selected_item_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PlanRetrievalStorageActionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub plan: ::core::option::Option<RetrievalStorageActionPlan>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplyRetrievalStorageActionRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub plan_id: ::prost::alloc::string::String,
+    #[prost(bytes = "vec", tag = "3")]
+    pub plan_digest: ::prost::alloc::vec::Vec<u8>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub confirmation_token: ::prost::alloc::vec::Vec<u8>,
+    /// verified_backup_set_id is an opaque server-known backup identity, not a
+    /// path, URI, credential, or caller assertion.
+    #[prost(string, tag = "5")]
+    pub verified_backup_set_id: ::prost::alloc::string::String,
+    #[prost(bool, tag = "6")]
+    pub acknowledge_external_data_cannot_be_regenerated: bool,
+    #[prost(string, tag = "7")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApplyRetrievalStorageActionResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetRetrievalStorageOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetRetrievalStorageOperationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRetrievalStorageOperationsRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(enumeration = "RetrievalStorageAction", repeated, tag = "2")]
+    pub action: ::prost::alloc::vec::Vec<i32>,
+    #[prost(
+        enumeration = "super::super::common::v1::OperationState",
+        repeated,
+        tag = "3"
+    )]
+    pub state: ::prost::alloc::vec::Vec<i32>,
+    #[prost(int32, tag = "4")]
+    pub page_size: i32,
+    #[prost(string, tag = "5")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRetrievalStorageOperationsResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub operations: ::prost::alloc::vec::Vec<
+        super::super::common::v1::LongRunningOperation,
+    >,
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WatchRetrievalStorageOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag = "3")]
+    pub cursor: ::core::option::Option<super::super::common::v1::OperationWatchCursor>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WatchRetrievalStorageOperationResponse {
+    #[prost(uint64, tag = "1")]
+    pub event_sequence: u64,
+    #[prost(message, optional, tag = "2")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+    #[prost(message, optional, tag = "3")]
+    pub cursor: ::core::option::Option<super::super::common::v1::OperationWatchCursor>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelRetrievalStorageOperationRequest {
+    #[prost(message, optional, tag = "1")]
+    pub scope: ::core::option::Option<super::super::common::v1::ResourceScope>,
+    #[prost(string, tag = "2")]
+    pub operation_id: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CancelRetrievalStorageOperationResponse {
+    #[prost(message, optional, tag = "1")]
+    pub operation: ::core::option::Option<
+        super::super::common::v1::LongRunningOperation,
+    >,
+}
+/// RetrievalStorageClassification controls whether an item may be rebuilt or
+/// requires authoritative migration/reset safeguards.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalStorageClassification {
+    Unspecified = 0,
+    Authoritative = 1,
+    RebuildableDerived = 2,
+    AmbiguousLegacy = 3,
+}
+impl RetrievalStorageClassification {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_STORAGE_CLASSIFICATION_UNSPECIFIED",
+            Self::Authoritative => "RETRIEVAL_STORAGE_CLASSIFICATION_AUTHORITATIVE",
+            Self::RebuildableDerived => {
+                "RETRIEVAL_STORAGE_CLASSIFICATION_REBUILDABLE_DERIVED"
+            }
+            Self::AmbiguousLegacy => "RETRIEVAL_STORAGE_CLASSIFICATION_AMBIGUOUS_LEGACY",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_STORAGE_CLASSIFICATION_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_STORAGE_CLASSIFICATION_AUTHORITATIVE" => Some(Self::Authoritative),
+            "RETRIEVAL_STORAGE_CLASSIFICATION_REBUILDABLE_DERIVED" => {
+                Some(Self::RebuildableDerived)
+            }
+            "RETRIEVAL_STORAGE_CLASSIFICATION_AMBIGUOUS_LEGACY" => {
+                Some(Self::AmbiguousLegacy)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalStorageItemKind {
+    Unspecified = 0,
+    DomainCatalog = 1,
+    EmbeddingSet = 2,
+    AuthoritativeVectorSegment = 3,
+    InferenceAttemptLog = 4,
+    TransactionLog = 5,
+    IndexGeneration = 6,
+    LexicalGeneration = 7,
+    LegacySemanticRoot = 8,
+    LegacyLexicalRoot = 9,
+    UnknownRoot = 10,
+}
+impl RetrievalStorageItemKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_STORAGE_ITEM_KIND_UNSPECIFIED",
+            Self::DomainCatalog => "RETRIEVAL_STORAGE_ITEM_KIND_DOMAIN_CATALOG",
+            Self::EmbeddingSet => "RETRIEVAL_STORAGE_ITEM_KIND_EMBEDDING_SET",
+            Self::AuthoritativeVectorSegment => {
+                "RETRIEVAL_STORAGE_ITEM_KIND_AUTHORITATIVE_VECTOR_SEGMENT"
+            }
+            Self::InferenceAttemptLog => {
+                "RETRIEVAL_STORAGE_ITEM_KIND_INFERENCE_ATTEMPT_LOG"
+            }
+            Self::TransactionLog => "RETRIEVAL_STORAGE_ITEM_KIND_TRANSACTION_LOG",
+            Self::IndexGeneration => "RETRIEVAL_STORAGE_ITEM_KIND_INDEX_GENERATION",
+            Self::LexicalGeneration => "RETRIEVAL_STORAGE_ITEM_KIND_LEXICAL_GENERATION",
+            Self::LegacySemanticRoot => {
+                "RETRIEVAL_STORAGE_ITEM_KIND_LEGACY_SEMANTIC_ROOT"
+            }
+            Self::LegacyLexicalRoot => "RETRIEVAL_STORAGE_ITEM_KIND_LEGACY_LEXICAL_ROOT",
+            Self::UnknownRoot => "RETRIEVAL_STORAGE_ITEM_KIND_UNKNOWN_ROOT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_STORAGE_ITEM_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_STORAGE_ITEM_KIND_DOMAIN_CATALOG" => Some(Self::DomainCatalog),
+            "RETRIEVAL_STORAGE_ITEM_KIND_EMBEDDING_SET" => Some(Self::EmbeddingSet),
+            "RETRIEVAL_STORAGE_ITEM_KIND_AUTHORITATIVE_VECTOR_SEGMENT" => {
+                Some(Self::AuthoritativeVectorSegment)
+            }
+            "RETRIEVAL_STORAGE_ITEM_KIND_INFERENCE_ATTEMPT_LOG" => {
+                Some(Self::InferenceAttemptLog)
+            }
+            "RETRIEVAL_STORAGE_ITEM_KIND_TRANSACTION_LOG" => Some(Self::TransactionLog),
+            "RETRIEVAL_STORAGE_ITEM_KIND_INDEX_GENERATION" => Some(Self::IndexGeneration),
+            "RETRIEVAL_STORAGE_ITEM_KIND_LEXICAL_GENERATION" => {
+                Some(Self::LexicalGeneration)
+            }
+            "RETRIEVAL_STORAGE_ITEM_KIND_LEGACY_SEMANTIC_ROOT" => {
+                Some(Self::LegacySemanticRoot)
+            }
+            "RETRIEVAL_STORAGE_ITEM_KIND_LEGACY_LEXICAL_ROOT" => {
+                Some(Self::LegacyLexicalRoot)
+            }
+            "RETRIEVAL_STORAGE_ITEM_KIND_UNKNOWN_ROOT" => Some(Self::UnknownRoot),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalStorageItemState {
+    Unspecified = 0,
+    Healthy = 1,
+    Stale = 2,
+    Corrupt = 3,
+    Quarantined = 4,
+    MigrationRequired = 5,
+    Unknown = 6,
+}
+impl RetrievalStorageItemState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_STORAGE_ITEM_STATE_UNSPECIFIED",
+            Self::Healthy => "RETRIEVAL_STORAGE_ITEM_STATE_HEALTHY",
+            Self::Stale => "RETRIEVAL_STORAGE_ITEM_STATE_STALE",
+            Self::Corrupt => "RETRIEVAL_STORAGE_ITEM_STATE_CORRUPT",
+            Self::Quarantined => "RETRIEVAL_STORAGE_ITEM_STATE_QUARANTINED",
+            Self::MigrationRequired => "RETRIEVAL_STORAGE_ITEM_STATE_MIGRATION_REQUIRED",
+            Self::Unknown => "RETRIEVAL_STORAGE_ITEM_STATE_UNKNOWN",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_STORAGE_ITEM_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_STORAGE_ITEM_STATE_HEALTHY" => Some(Self::Healthy),
+            "RETRIEVAL_STORAGE_ITEM_STATE_STALE" => Some(Self::Stale),
+            "RETRIEVAL_STORAGE_ITEM_STATE_CORRUPT" => Some(Self::Corrupt),
+            "RETRIEVAL_STORAGE_ITEM_STATE_QUARANTINED" => Some(Self::Quarantined),
+            "RETRIEVAL_STORAGE_ITEM_STATE_MIGRATION_REQUIRED" => {
+                Some(Self::MigrationRequired)
+            }
+            "RETRIEVAL_STORAGE_ITEM_STATE_UNKNOWN" => Some(Self::Unknown),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalStorageAction {
+    Unspecified = 0,
+    /// Revalidates the current inventory and performs no mutation.
+    Validate = 1,
+    /// Fences/quarantines selected rebuildable artifacts and schedules rebuilds.
+    RebuildDerived = 2,
+    /// Archives selected ambiguous legacy roots before removing their serving use.
+    ArchiveAmbiguousLegacy = 3,
+    /// Deletes authoritative embedding data only through replicated tombstone or
+    /// deletion transactions after every mandatory safeguard is satisfied.
+    ResetAuthoritativeEmbeddings = 4,
+}
+impl RetrievalStorageAction {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_STORAGE_ACTION_UNSPECIFIED",
+            Self::Validate => "RETRIEVAL_STORAGE_ACTION_VALIDATE",
+            Self::RebuildDerived => "RETRIEVAL_STORAGE_ACTION_REBUILD_DERIVED",
+            Self::ArchiveAmbiguousLegacy => {
+                "RETRIEVAL_STORAGE_ACTION_ARCHIVE_AMBIGUOUS_LEGACY"
+            }
+            Self::ResetAuthoritativeEmbeddings => {
+                "RETRIEVAL_STORAGE_ACTION_RESET_AUTHORITATIVE_EMBEDDINGS"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_STORAGE_ACTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_STORAGE_ACTION_VALIDATE" => Some(Self::Validate),
+            "RETRIEVAL_STORAGE_ACTION_REBUILD_DERIVED" => Some(Self::RebuildDerived),
+            "RETRIEVAL_STORAGE_ACTION_ARCHIVE_AMBIGUOUS_LEGACY" => {
+                Some(Self::ArchiveAmbiguousLegacy)
+            }
+            "RETRIEVAL_STORAGE_ACTION_RESET_AUTHORITATIVE_EMBEDDINGS" => {
+                Some(Self::ResetAuthoritativeEmbeddings)
+            }
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RetrievalStorageConsequence {
+    Unspecified = 0,
+    ReadinessBlockedDuringAction = 1,
+    DerivedRebuildRequired = 2,
+    LegacyArchiveCreated = 3,
+    AuthoritativeEmbeddingsRemoved = 4,
+    ExternalDataMayNotRegenerate = 5,
+    BackupRestoreRequiredForRollback = 6,
+}
+impl RetrievalStorageConsequence {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RETRIEVAL_STORAGE_CONSEQUENCE_UNSPECIFIED",
+            Self::ReadinessBlockedDuringAction => {
+                "RETRIEVAL_STORAGE_CONSEQUENCE_READINESS_BLOCKED_DURING_ACTION"
+            }
+            Self::DerivedRebuildRequired => {
+                "RETRIEVAL_STORAGE_CONSEQUENCE_DERIVED_REBUILD_REQUIRED"
+            }
+            Self::LegacyArchiveCreated => {
+                "RETRIEVAL_STORAGE_CONSEQUENCE_LEGACY_ARCHIVE_CREATED"
+            }
+            Self::AuthoritativeEmbeddingsRemoved => {
+                "RETRIEVAL_STORAGE_CONSEQUENCE_AUTHORITATIVE_EMBEDDINGS_REMOVED"
+            }
+            Self::ExternalDataMayNotRegenerate => {
+                "RETRIEVAL_STORAGE_CONSEQUENCE_EXTERNAL_DATA_MAY_NOT_REGENERATE"
+            }
+            Self::BackupRestoreRequiredForRollback => {
+                "RETRIEVAL_STORAGE_CONSEQUENCE_BACKUP_RESTORE_REQUIRED_FOR_ROLLBACK"
+            }
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RETRIEVAL_STORAGE_CONSEQUENCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "RETRIEVAL_STORAGE_CONSEQUENCE_READINESS_BLOCKED_DURING_ACTION" => {
+                Some(Self::ReadinessBlockedDuringAction)
+            }
+            "RETRIEVAL_STORAGE_CONSEQUENCE_DERIVED_REBUILD_REQUIRED" => {
+                Some(Self::DerivedRebuildRequired)
+            }
+            "RETRIEVAL_STORAGE_CONSEQUENCE_LEGACY_ARCHIVE_CREATED" => {
+                Some(Self::LegacyArchiveCreated)
+            }
+            "RETRIEVAL_STORAGE_CONSEQUENCE_AUTHORITATIVE_EMBEDDINGS_REMOVED" => {
+                Some(Self::AuthoritativeEmbeddingsRemoved)
+            }
+            "RETRIEVAL_STORAGE_CONSEQUENCE_EXTERNAL_DATA_MAY_NOT_REGENERATE" => {
+                Some(Self::ExternalDataMayNotRegenerate)
+            }
+            "RETRIEVAL_STORAGE_CONSEQUENCE_BACKUP_RESTORE_REQUIRED_FOR_ROLLBACK" => {
+                Some(Self::BackupRestoreRequiredForRollback)
+            }
+            _ => None,
+        }
+    }
+}
+/// Generated client implementations.
+pub mod admin_retrieval_storage_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// AdminRetrievalStorageService provides read-only classified storage inventory
+    /// and confirmation-gated actions. It never exposes absolute local paths,
+    /// credentials, source/query text, provider bodies, or raw vectors.
+    #[derive(Debug, Clone)]
+    pub struct AdminRetrievalStorageServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl AdminRetrievalStorageServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> AdminRetrievalStorageServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::BoxBody>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> AdminRetrievalStorageServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::BoxBody>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::BoxBody>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            AdminRetrievalStorageServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn inspect_retrieval_storage(
+            &mut self,
+            request: impl tonic::IntoRequest<super::InspectRetrievalStorageRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::InspectRetrievalStorageResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/InspectRetrievalStorage",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "InspectRetrievalStorage",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn plan_retrieval_storage_action(
+            &mut self,
+            request: impl tonic::IntoRequest<super::PlanRetrievalStorageActionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::PlanRetrievalStorageActionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/PlanRetrievalStorageAction",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "PlanRetrievalStorageAction",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn apply_retrieval_storage_action(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ApplyRetrievalStorageActionRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ApplyRetrievalStorageActionResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/ApplyRetrievalStorageAction",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "ApplyRetrievalStorageAction",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_retrieval_storage_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRetrievalStorageOperationRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetRetrievalStorageOperationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/GetRetrievalStorageOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "GetRetrievalStorageOperation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_retrieval_storage_operations(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::ListRetrievalStorageOperationsRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRetrievalStorageOperationsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/ListRetrievalStorageOperations",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "ListRetrievalStorageOperations",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn watch_retrieval_storage_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::WatchRetrievalStorageOperationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<
+                tonic::codec::Streaming<super::WatchRetrievalStorageOperationResponse>,
+            >,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/WatchRetrievalStorageOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "WatchRetrievalStorageOperation",
+                    ),
+                );
+            self.inner.server_streaming(req, path, codec).await
+        }
+        pub async fn cancel_retrieval_storage_operation(
+            &mut self,
+            request: impl tonic::IntoRequest<
+                super::CancelRetrievalStorageOperationRequest,
+            >,
+        ) -> std::result::Result<
+            tonic::Response<super::CancelRetrievalStorageOperationResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/mycel.admin.v1.AdminRetrievalStorageService/CancelRetrievalStorageOperation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "mycel.admin.v1.AdminRetrievalStorageService",
+                        "CancelRetrievalStorageOperation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetDomainSchemaRequest {
     #[prost(string, tag = "1")]
     pub domain_id: ::prost::alloc::string::String,

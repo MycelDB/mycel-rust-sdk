@@ -13,6 +13,7 @@ mod phase3_admin;
 pub mod query;
 pub mod retrieval;
 pub mod retrieval_maintenance;
+pub mod retrieval_storage;
 pub mod revision;
 pub mod search_profile;
 pub mod semantic;
@@ -26,9 +27,10 @@ pub use error::{
     is_usage_limit_exceeded, is_usage_write_gate_blocked, structured_error, usage_admission_reason,
     ClassifiedError, Error, ErrorKind, ErrorSeverity, Result, StructuredDomainRevision,
     StructuredError, StructuredInferenceErrorDetail, StructuredLimitErrorDetail,
-    StructuredRetrievalErrorDetail, AUTH_ERROR_INFO_DOMAIN, AUTH_REASON_AUTH_SESSION_EXPIRED,
-    AUTH_REASON_AUTH_SESSION_INVALID, AUTH_REASON_AUTH_SESSION_REVOKED,
-    AUTH_REASON_REFRESH_SESSION_INVALID, BACKUP_ERROR_INFO_DOMAIN, BACKUP_REASON_CLUSTER_QUIESCED,
+    StructuredRetrievalErrorDetail, StructuredStorageCompatibilityErrorDetail,
+    AUTH_ERROR_INFO_DOMAIN, AUTH_REASON_AUTH_SESSION_EXPIRED, AUTH_REASON_AUTH_SESSION_INVALID,
+    AUTH_REASON_AUTH_SESSION_REVOKED, AUTH_REASON_REFRESH_SESSION_INVALID,
+    BACKUP_ERROR_INFO_DOMAIN, BACKUP_REASON_CLUSTER_QUIESCED,
     BACKUP_REASON_TRANSACTION_ABORTED_BY_QUIESCE, USAGE_ERROR_INFO_DOMAIN,
     USAGE_REASON_LIMIT_EXCEEDED, USAGE_REASON_WRITE_GATE_BLOCKED,
 };
@@ -83,6 +85,7 @@ pub use retrieval::{
     LEXICAL_REASON_SNAPSHOT_EXPIRED, MAXIMUM_RETRIEVAL_PAGE_SIZE,
 };
 pub use retrieval_maintenance::RetrievalMaintenanceWatchOptions;
+pub use retrieval_storage::{RetrievalStorageApplyOptions, RetrievalStorageWatchOptions};
 pub use revision::{
     exact_read_context, latest_read_context, minimum_read_context, read_only_transaction_context,
     DomainRevision, OpaqueAuthorizationRevision,

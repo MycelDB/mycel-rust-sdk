@@ -201,6 +201,13 @@ runtime parameters. `AdminClient.search_profiles`, list-all helpers, and
 `validate_and_activate_search_profile_version` preserve ETag and validation-plan
 evidence across immutable lifecycle operations.
 
+Phase 11 adds `AdminClient` helpers for read-only retrieval-storage inspection,
+digest-bound planning, explicit confirmation-gated apply, list/get/watch/cancel,
+and typed storage-compatibility error evidence. `RetrievalStorageApplyOptions`
+requires idempotency and any backup or non-regenerable-data acknowledgement
+specified by the daemon plan; the SDK never constructs plan digests or
+confirmation tokens.
+
 Phase 7 added lexical configuration builders. They validate stable
 projection/field identities, analyzer-version bindings, BM25/BM25F settings,
 and structured TERM/AND/OR/NOT/PHRASE/FIELD/KEYWORD expressions. Phase 8
