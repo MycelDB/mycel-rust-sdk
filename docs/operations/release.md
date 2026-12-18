@@ -55,9 +55,11 @@ and tested daemon compatibility.
    settings, and the resolved path dependency. Update `CHANGELOG.md`,
    the README compatibility table, and
    `.release/mycel-compatibility.json` using its existing schema. Record the API
-   tag and SHA, and distinguish the manifest's `source_revision` from the final
-   tag commit (a file cannot record its own containing commit). Check notice and
-   dependency inventory requirements for dependency changes.
+   tag and SHA. The commit lives in the API submodule gitlink; when the SDK
+   source includes `.release/mycel-api-tag`, keep it at the matching API tag.
+   Distinguish the manifest's `source_revision` from the final tag commit (a
+   file cannot record its own containing commit). Check notice and dependency
+   inventory requirements for dependency changes.
 
 2. **Regenerate and validate the exact candidate.** In a fresh, disposable SDK
    checkout at the approved `sdk_sha`, check the committed `third_party/mycel-api`
@@ -105,12 +107,17 @@ and tested daemon compatibility.
    Do not run the move/regenerate step in a working development checkout. The
    empty target directory makes Cargo rerun generation rather than reuse cached
    build-script output. The absolute API path bypasses the sibling-checkout
-   fallback. Stop on drift;
-   review regenerated code in the source PR, not during tag publication.
-   `make ci` runs the removed-surface check, `cargo fmt --check`, `cargo test`,
-   and `cargo build`. The `test` job in `.github/workflows/ci.yml` runs that target
-   on PRs, `develop` and `v*` pushes (also dispatchable). It builds the committed
-   bindings and does **not** verify submodule provenance or regeneration drift.
+   fallback. Stop on drift; review regenerated code in the source PR, not during
+   tag publication. `make ci` runs the removed-surface check, `cargo fmt --check`,
+   `cargo test`, and `cargo build`. The `test` job in `.github/workflows/ci.yml`
+   runs it on PRs, `develop` and `v*` pushes (also dispatchable). A run that only
+   builds committed bindings does not prove API provenance or regeneration
+   parity. If the pinned CI gates are present, require the `Verify API pin` and
+   `Check pinned regeneration drift` steps to pass on the exact candidate.
+   For a disposable local check that leaves the checkout unchanged, resolve a
+   `Cargo.lock` and use `bash scripts/check-generated-bindings.sh "$api_root"`
+   when available; the script verifies the gitlink and compares a fresh
+   regeneration against the committed files.
 
    SDK behavior, dependency/toolchain, or contract changes need fresh tests
    for affected behavior and supported toolchains. For RPC or wire changes,
@@ -127,9 +134,10 @@ and tested daemon compatibility.
    `hotfix/*`. Require `test` and `validate-pr-source`
    (`.github/workflows/validate-pr-source.yml`), plus all other active required
    checks. Read back the promoted `main` commit. Use
-   `git rev-parse "$source_sha^{tree}"` to compare it with the qualified tree. Record both the tested and
-   promoted commits. If the tree or other tested input changed, stop and
-   requalify affected checks. Promotion is not permission to publish.
+   `git rev-parse "$source_sha^{tree}"` to compare it with the qualified tree.
+   Record both the tested and promoted commits. If the tree or other tested
+   input changed, stop and requalify affected checks. Promotion is not
+   permission to publish.
 
 4. **Push only the approved tag.** The release maintainer approves `tag` and
    `source_sha` (the reviewed `main` commit, not manifest `source_revision`).
