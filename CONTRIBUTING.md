@@ -36,13 +36,16 @@ Run the full CI target before opening a PR:
 make ci
 ```
 
-This runs:
+This checks removed surfaces and runs `cargo fmt --check`, `cargo test`, and
+`cargo build` against the committed bindings. CI also checks regeneration drift
+from the exact `third_party/mycel-api` gitlink. To reproduce the drift check
+locally, resolve a `Cargo.lock`, then run
+`bash scripts/check-generated-bindings.sh "$PWD/third_party/mycel-api"` on a
+committed candidate. The check uses a disposable archive and build directory.
 
-```sh
-cargo fmt --check
-cargo test
-cargo build
-```
+Development can test an exact API commit without a published tag. Before
+promoting or tagging an SDK release, `.release/mycel-api-tag` must identify the
+pinned commit on the corresponding API major/minor line.
 
 For logic changes, also consider running:
 

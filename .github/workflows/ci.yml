@@ -14,17 +14,53 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mycel-rust-sdk
     steps:
       - name: Checkout SDK
         uses: actions/checkout@v4
         with:
           path: mycel-rust-sdk
+          persist-credentials: false
+
+      - name: Resolve committed API pin
+        id: api
+        run: |
+          sha=$(bash scripts/check-api-pin.sh commit)
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout pinned API commit
+        uses: actions/checkout@v4
+        with:
+          repository: MycelDB/mycel-api
+          ref: ${{ steps.api.outputs.sha }}
+          path: mycel-api
+          persist-credentials: false
+
+      - name: Verify API pin
+        run: |
+          args=(verify "$GITHUB_WORKSPACE/mycel-api")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            args+=("$GITHUB_REF_NAME")
+          elif [[ "$GITHUB_BASE_REF" == main || "$GITHUB_REF" == refs/heads/main ]]; then
+            tag=$(jq -er '.component_release' .release/mycel-compatibility.json)
+            args+=("$tag")
+          fi
+          bash scripts/check-api-pin.sh "${args[@]}"
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
 
-      - name: CI
-        working-directory: mycel-rust-sdk
-        run: make ci
+      - name: Test and build committed bindings
+        run: |
+          unset MYCEL_GENERATE_PROTO MYCEL_API_ROOT
+          cargo generate-lockfile
+          cp Cargo.lock "$RUNNER_TEMP/rust-sdk-Cargo.lock"
+          make ci
+          cmp Cargo.lock "$RUNNER_TEMP/rust-sdk-Cargo.lock"
+
+      - name: Check pinned regeneration drift
+        run: bash scripts/check-generated-bindings.sh "$GITHUB_WORKSPACE/mycel-api"
